@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Charlie Hsu · Robotics</title>
-<meta name="description" content="Charlie Hsu builds robots that map a room and then drive it. SLAM and Nav2 on the XLeRobot at the Correll Lab, University of Notre Dame.">
+<title>Charlie Hsu</title>
+<meta name="description" content="Charlie Hsu: Notre Dame CS student working on robot SLAM and navigation at the Correll Lab, with past work on AI agents at NIST, computer vision and VR research.">
 <meta name="theme-color" content="#09080d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=14">
 <!-- import map must come before any module preload, or Firefox ignores it -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
@@ -20,144 +20,175 @@
   <a class="brand" href="#top">Charlie Hsu</a>
   <nav>
     <a href="#work">Work</a>
-    <a href="#experience">Experience</a>
     <a href="#publications">Papers</a>
     <a href="assets/Charlie_Hsu_Resume.pdf">Resume</a>
   </nav>
 </header>
 
 <main id="top">
-  <!-- HERO: type + 3D model -->
+  <!-- NOW: always what I'm working on at the moment -->
   <section class="hero">
     <div class="hero-copy">
-      <p class="kicker rise">Robotics · Correll Lab · Notre Dame</p>
+      <p class="kicker rise"><span class="live"></span>Now · Correll Lab · Notre Dame</p>
       <h1 class="rise">Charlie<br>Hsu</h1>
-      <p class="hero-line rise">I build robots that <em>map a room</em>, then drive it.</p>
+      <p class="hero-line rise">Right now I'm teaching a robot to <em>map a room</em>, then drive it.</p>
       <div class="cta rise">
-        <a class="btn solid" href="#work">See how</a>
+        <a class="btn solid" href="#work">See my work</a>
         <a class="btn" href="https://github.com/Plaqard">GitHub</a>
         <a class="btn" href="https://www.linkedin.com/in/charlie-hsu/">LinkedIn</a>
       </div>
     </div>
     <div id="hero-3d" class="hero-model" role="img" aria-label="3D model of the XLeRobot picking up a block and moving it across a table. Drag to look around."></div>
-    <a class="scroll-cue" href="#work" aria-label="Scroll to the project"><span></span></a>
+    <a class="scroll-cue" href="#work" aria-label="Scroll to my work"><span></span></a>
   </section>
 
-  <!-- INTRO statement -->
+  <!-- WORK intro + index -->
   <section class="statement" id="work">
-    <p class="kicker reveal">Featured project</p>
-    <h2 class="mega reveal">XLeRobot learns<br>its way <span class="accent">around.</span></h2>
-    <p class="sub reveal">SLAM and autonomous navigation for a low-cost mobile manipulator, on one depth camera and a Jetson.</p>
+    <p class="kicker reveal">What I've worked on</p>
+    <h2 class="mega reveal">Robots, agents,<br>vision and <span class="accent">VR.</span></h2>
+    <p class="sub reveal">Newest first. Scroll through, or jump to one.</p>
+    <ol class="index reveal">
+      <li><a href="#w-xlerobot"><span>2026 – now</span>XLeRobot</a></li>
+      <li><a href="#w-rover"><span>2026 – now</span>Domer Rover</a></li>
+      <li><a href="#w-theater"><span>2026 – now</span>Planetarium</a></li>
+      <li><a href="#w-nist"><span>2026</span>NIST</a></li>
+      <li><a href="#exp-huibin"><span>2025 – 26</span>Huibin Lab</a></li>
+      <li><a href="#exp-nycu"><span>2023 – 24</span>NYCU</a></li>
+    </ol>
   </section>
 
-  <!-- CHAPTERS: sticky visual + scrolling story -->
+  <!-- JOURNEY: sticky visual per chapter -->
   <section class="story">
     <div class="stage" aria-hidden="true">
       <div class="stage-inner">
-        <img class="stage-photo" src="assets/realsense.jpg" alt="" width="1200" height="847" loading="lazy">
-        <canvas id="map" width="1090" height="582"></canvas>
-        <p class="stage-label" id="stage-label">Intel RealSense depth camera</p>
+        <div class="panel" data-for="xlerobot"><canvas id="map" width="1090" height="582"></canvas></div>
+
+        <div class="panel" data-for="rover">
+          <div class="vis rover">
+            <div class="eye"><i class="box"></i></div>
+            <div class="eye"><i class="box"></i></div>
+            <div class="flow"><span>ZED stereo</span><span>YOLOv8</span><span>ROS</span></div>
+          </div>
+        </div>
+
+        <div class="panel" data-for="theater">
+          <div class="vis dome"><svg id="stars" viewBox="-100 -100 200 200" preserveAspectRatio="xMidYMid slice"></svg>
+            <div class="flow"><span>Digistar</span><span>Python</span></div>
+          </div>
+        </div>
+
+        <div class="panel" data-for="nist">
+          <div class="vis nist">
+            <div class="flow"><span>AI agent</span><span>MCP server</span><span>Databases</span></div>
+            <div class="bars-h">
+              <div><label>Before</label><i style="--to:1"></i><b>100%</b></div>
+              <div><label>After</label><i class="acc" style="--to:.598"></i><b>59.8%</b></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" data-for="huibin">
+          <div class="vis dots"><div id="dotgrid"></div></div>
+        </div>
+
+        <div class="panel" data-for="nycu">
+          <div class="vis fps">
+            <div class="col"><i class="acc" style="--to:1"></i><b>72</b><label>3D Gaussian Splatting</label></div>
+            <div class="col"><i style="--to:.125"></i><b>9</b><label>Mesh</label></div>
+          </div>
+        </div>
+
+        <p class="stage-label" id="stage-label"></p>
       </div>
     </div>
 
     <div class="chapters">
-      <article class="chapter" data-ch="problem">
-        <p class="num">01 · Problem</p>
-        <h3>No LiDAR.<br>One camera.</h3>
-        <p>The robot has three omniwheels and no laser scanner. To move on its own it needs a map, its place on that map, and a way to turn a path into wheel speeds.</p>
-        <div class="stat"><b>1</b><span>depth camera is the only sensor used for mapping</span></div>
-      </article>
-
-      <article class="chapter" data-ch="mapping">
-        <p class="num">02 · Mapping</p>
-        <h3>Depth in.<br>Walls out.</h3>
-        <p>RTAB-Map tracks the camera with visual odometry. A 0.1–1.5&nbsp;m slice of the point cloud becomes a pseudo-LiDAR scan that draws the 2D map.</p>
-      </article>
-
-      <article class="chapter" data-ch="localization">
-        <p class="num">03 · Localization</p>
-        <h3>Know where<br>you are.</h3>
-        <p>On the saved map, RTAB-Map stops adding to it and locks to 2D, publishing the robot's pose for the planner.</p>
-      </article>
-
-      <article class="chapter" data-ch="navigation">
-        <p class="num">04 · Navigation</p>
-        <h3>Plan.<br>Follow. Stop.</h3>
-        <p>Nav2 plans with Smac Hybrid and follows with MPPI, using a footprint sized to the cart. A wheels-only bridge clamps speed and halts after 0.25&nbsp;s of silence.</p>
+      <article class="chapter tall" data-ch="xlerobot" id="w-xlerobot">
+        <p class="num">2026 – now · Correll Lab</p>
+        <h3>Teaching a robot<br>to find its way.</h3>
+        <p>I built the XLeRobot Pro and its software stack, then gave it SLAM and autonomous navigation from a single depth camera. RTAB-Map draws the room; Nav2 plans a path and drives the omniwheel base.</p>
         <ol class="pipeline">
-          <li>RealSense</li><li>RTAB-Map</li><li>Nav2</li><li>/cmd_vel bridge</li><li>3 omniwheels</li>
+          <li>RealSense</li><li>RTAB-Map</li><li>Nav2</li><li>3 omniwheels</li>
         </ol>
+        <div class="stats">
+          <div class="stat"><b>3&nbsp;weeks</b><span>to build and bring up the robot, against a projected 6 months</span></div>
+          <div class="stat"><b>5&nbsp;×&nbsp;2.5&nbsp;m</b><span>first room mapped, 9 Nov 2026</span></div>
+        </div>
+        <p class="note">The drawn route illustrates a planned path through free space; it isn't a logged run.</p>
       </article>
 
-      <article class="chapter" data-ch="result">
-        <p class="num">05 · Result</p>
-        <h3>The first<br>map.</h3>
-        <p>Built on the robot on 9 November 2026. Autonomous driving on this map is next.</p>
+      <article class="chapter" data-ch="rover" id="w-rover">
+        <p class="num">2026 – now · Domer Rover</p>
+        <h3>Eyes for<br>a rover.</h3>
+        <p>A low-latency ROS vision pipeline on NVIDIA Jetson with a ZED stereo camera, plus a tester that benchmarks camera settings under load. I merged datasets from several sources and fine-tuned YOLOv8 to recognise the rover's targets.</p>
+        <ol class="pipeline"><li>Python</li><li>C++</li><li>YOLOv8</li><li>Jetson</li></ol>
+      </article>
+
+      <article class="chapter" data-ch="theater" id="w-theater">
+        <p class="num">2026 – now · Digital Visualization Theater</p>
+        <h3>Python for<br>the planetarium.</h3>
+        <p>A Python wrapper for the Digistar engine that inspects the live scene and turns its entities, classes and attributes into Python objects. I also run live shows, reshaping them around audience questions.</p>
+        <ol class="pipeline"><li>Python</li><li>JavaScript</li><li>Digistar</li></ol>
+      </article>
+
+      <article class="chapter" data-ch="nist" id="w-nist">
+        <p class="num">Summer 2026 · NIST</p>
+        <h3>Agents that<br>read the schema.</h3>
+        <p>An MCP server (FastMCP, asyncio) that lets AI agents query databases by inspecting their schemas instead of relying on hard-coded endpoints. Token-aware compaction turns large results into summaries and representative samples.</p>
+        <div class="stat"><b class="accent">−40.2%</b><span>agent context consumption</span></div>
+      </article>
+
+      <article class="chapter" data-ch="huibin" id="exp-huibin">
+        <p class="num">2025 – 2026 · Huibin Lab</p>
+        <h3>Grading food<br>with a CNN.</h3>
+        <p>A multi-task ResNet-18 that classifies food-sample quality and predicts storage time, fed by an image pipeline that standardized collection across 42,936 images.</p>
         <div class="stats">
-          <div class="stat"><b>5&nbsp;×&nbsp;2.5&nbsp;m</b><span>room mapped</span></div>
-          <div class="stat"><b>5&nbsp;cm</b><span>per map cell</span></div>
-          <div class="stat"><b>3&nbsp;weeks</b><span>to build and bring up the robot, against a projected 6 months</span></div>
+          <div class="stat"><b class="accent">99.5%</b><span>classification accuracy</span></div>
+          <div class="stat"><b>1.4&nbsp;h</b><span>storage-time error (MAE) across 72 h</span></div>
         </div>
-        <p class="note">The drawn route is an illustration of a planned path through free space, not a logged run.</p>
+        <p class="xlinks"><a class="xlink" href="#pub-microneedles">Paper →</a><a class="xlink" href="#pub-fiberpro">Preprint →</a></p>
+      </article>
+
+      <article class="chapter" data-ch="nycu" id="exp-nycu">
+        <p class="num">2023 – 2024 · NYCU, Taiwan</p>
+        <h3>Is Gaussian Splatting<br>VR's silver bullet?</h3>
+        <p>A 252-session VR user study comparing four 3D representations across 0, 3 and 6 degrees of freedom, on a Unity testbed I built. Gaussian Splatting held 72 FPS against 9 for meshes, with 99% less storage.</p>
+        <div class="stat"><b class="accent">8×</b><span>frame rate over meshes, for mobile VR</span></div>
+        <p class="xlinks"><a class="xlink" href="#pub-mipr">Paper →</a></p>
       </article>
     </div>
   </section>
 
-
-  <!-- Experience -->
-  <section class="experience" id="experience">
-    <p class="kicker reveal">Experience</p>
-    <h2 class="big reveal">Before the robot.</h2>
-    <ol class="timeline">
-      <li class="reveal">
-        <span class="when">2026 – now</span>
-        <div><h4>Correll Lab <i>Undergraduate Researcher</i></h4><p>Built the XLeRobot Pro and its SLAM and Nav2 stack, the base for vision-language-action work.</p></div>
+  <!-- PUBLICATIONS + EDUCATION -->
+  <section class="experience" id="publications">
+    <p class="kicker reveal">Publications</p>
+    <h2 class="big reveal">Papers.</h2>
+    <ol class="pubs">
+      <li class="reveal" id="pub-microneedles">
+        <span class="venue">Nature Food · under review · 2026</span>
+        <h4>Edible dual-reservoir microneedles for food preservation and risk-aware freshness assessment</h4>
+        <p>L. Li, Q. Cao, <b>C. Hsu</b>, et al. · U.S. Provisional Patent 64/187,236</p>
+        <span class="links-row"><span class="nolink">Not yet public</span><a class="xlink" href="#exp-huibin">← Huibin Lab work</a></span>
       </li>
-      <li class="reveal">
-        <span class="when">Summer 2026</span>
-        <div><h4>NIST <i>Software Developer Intern</i></h4><p>An MCP server that lets AI agents query databases by inspecting their schemas.</p></div>
-        <div class="pill"><b>−40.2%</b> agent context</div>
+      <li class="reveal" id="pub-fiberpro">
+        <span class="venue">bioRxiv · 2026</span>
+        <h4><a href="https://doi.org/10.64898/2026.09.18.752775">FiberPro 1.0: Multiagent AI-Guided Design for High-Throughput Production and Conformal Deposition of Functional Protein Micro/Nanofibers</a></h4>
+        <p>L. Li, C. Moses, Y. Noh, <b>C. Hsu</b>, et al.</p>
+        <span class="links-row"><a class="xlink" href="https://doi.org/10.64898/2026.09.18.752775">Preprint ↗</a><a class="xlink" href="#exp-huibin">← Huibin Lab work</a></span>
       </li>
-      <li class="reveal" id="exp-huibin">
-        <span class="when">2025 – 2026</span>
-        <div><h4>Huibin Lab <i>Undergraduate Researcher</i></h4><p>A multi-task ResNet-18 for food-sample quality control across 42,936 images.</p><a class="xlink" href="#pub-microneedles">Paper →</a><a class="xlink" href="#pub-fiberpro">Preprint →</a></div>
-        <div class="pill"><b>99.5%</b> accuracy</div>
-      </li>
-      <li class="reveal" id="exp-nycu">
-        <span class="when">2023 – 2024</span>
-        <div><h4>NYCU, Taiwan <i>Research Assistant</i></h4><p>A 252-session VR study of 3D representations; Gaussian Splatting ran at 72 FPS versus 9 for meshes. Published at IEEE MIPR 2024.</p><a class="xlink" href="#pub-mipr">Paper →</a></div>
-        <div class="pill"><b>8×</b> frame rate</div>
+      <li class="reveal" id="pub-mipr">
+        <span class="venue">IEEE MIPR · 2024</span>
+        <h4><a href="https://doi.org/10.1109/MIPR62202.2024.00043">Will Neural 3D Object Representations be the Silver Bullet for Improving VR Experience in HMDs?</a></h4>
+        <p><b>C. Hsu</b>, Y.-C. Sun, K.-Y. Lee, C.-Y. Huang</p>
+        <span class="links-row"><a class="xlink" href="https://doi.org/10.1109/MIPR62202.2024.00043">IEEE Xplore ↗</a><a class="xlink" href="https://people.cs.nycu.edu.tw/~chuang/pubs/pdf/2024mipr1.pdf">PDF ↗</a><a class="xlink" href="#exp-nycu">← NYCU work</a></span>
       </li>
     </ol>
-
-    <div class="pubs-wrap" id="publications">
-      <p class="kicker reveal">Publications</p>
-      <ol class="pubs">
-        <li class="reveal" id="pub-microneedles">
-          <span class="venue">Nature Food · under review · 2026</span>
-          <h4>Edible dual-reservoir microneedles for food preservation and risk-aware freshness assessment</h4>
-          <p>L. Li, Q. Cao, <b>C. Hsu</b>, et al. · U.S. Provisional Patent 64/187,236</p>
-          <span class="links-row"><span class="nolink">Not yet public</span><a class="xlink" href="#exp-huibin">← Huibin Lab work</a></span>
-        </li>
-        <li class="reveal" id="pub-fiberpro">
-          <span class="venue">bioRxiv · 2026</span>
-          <h4><a href="https://doi.org/10.64898/2026.09.18.752775">FiberPro 1.0: Multiagent AI-Guided Design for High-Throughput Production and Conformal Deposition of Functional Protein Micro/Nanofibers</a></h4>
-          <p>L. Li, C. Moses, Y. Noh, <b>C. Hsu</b>, et al.</p>
-          <span class="links-row"><a class="xlink" href="https://doi.org/10.64898/2026.09.18.752775">Preprint ↗</a><a class="xlink" href="#exp-huibin">← Huibin Lab work</a></span>
-        </li>
-        <li class="reveal" id="pub-mipr">
-          <span class="venue">IEEE MIPR · 2024</span>
-          <h4><a href="https://doi.org/10.1109/MIPR62202.2024.00043">Will Neural 3D Object Representations be the Silver Bullet for Improving VR Experience in HMDs?</a></h4>
-          <p><b>C. Hsu</b>, Y.-C. Sun, K.-Y. Lee, C.-Y. Huang</p>
-          <span class="links-row"><a class="xlink" href="https://doi.org/10.1109/MIPR62202.2024.00043">IEEE Xplore ↗</a><a class="xlink" href="https://people.cs.nycu.edu.tw/~chuang/pubs/pdf/2024mipr1.pdf">PDF ↗</a><a class="xlink" href="#exp-nycu">← NYCU work</a></span>
-        </li>
-      </ol>
-    </div>
 
     <div class="edu reveal">
       <p class="kicker">Education</p>
       <h4>University of Notre Dame</h4>
       <p>B.S. Computer Science · expected December 2028</p>
+      <p class="skills"><b>Languages</b> Python, C, C++, C#, Swift, R · <b>ML</b> PyTorch, TensorFlow, OpenCV, YOLOv8 · <b>Robotics</b> ROS 2, NVIDIA Jetson, Unity</p>
     </div>
   </section>
 
@@ -177,7 +208,7 @@
   <span>© 2026 Charlie Hsu</span>
   <span>Built by hand. Map by RTAB-Map.</span>
 </footer>
-<script src="main.js?v=10" defer></script>
+<script src="main.js?v=13" defer></script>
 <script type="module" src="hero3d.js?v=11"></script>
 </body>
 </html>

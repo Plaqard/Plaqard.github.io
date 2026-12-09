@@ -13,13 +13,37 @@
   const story = document.querySelector('.story');
   const chapters = [...document.querySelectorAll('.chapter')];
   const label = document.getElementById('stage-label');
+  const panels = [...document.querySelectorAll('.panel')];
   const LABELS = {
-    problem: 'Intel RealSense depth camera',
-    mapping: 'RTAB-Map occupancy grid, drawn as the camera explores',
-    localization: 'Robot pose on the saved map',
-    navigation: 'Planned route through free space (illustrative)',
-    result: 'First map · 9 Nov 2026 · 0.05 m per cell',
+    xlerobot: 'First RTAB-Map room map, 0.05 m per cell. Route is illustrative.',
+    rover: 'Stereo detection pipeline (illustrative)',
+    theater: 'Planetarium scenes, scripted from Python',
+    nist: 'Agent context use, before and after compaction',
+    huibin: 'Each dot is about 128 of the 42,936 images',
+    nycu: 'Frame rate in mobile VR (FPS)',
   };
+
+  /* dot grid: 336 dots for 42,936 images */
+  const grid = document.getElementById('dotgrid');
+  const DOTS = 24 * 14;
+  grid.innerHTML = '<i></i>'.repeat(DOTS);
+  const dots = [...grid.children];
+  let litCount = -1;
+  function lightDots(n) {
+    if (n === litCount) return;
+    dots.forEach((d, i) => d.classList.toggle('lit', i < n));
+    litCount = n;
+  }
+
+  /* star field for the planetarium panel (seeded so it is stable) */
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  let stars = '';
+  for (let i = 0; i < 220; i++) {
+    const r = Math.sqrt(rnd()) * 140, a = rnd() * Math.PI * 2, s = rnd();
+    stars += `<circle cx="${(r * Math.cos(a)).toFixed(1)}" cy="${(r * Math.sin(a)).toFixed(1)}" r="${(0.25 + s * s * 1.1).toFixed(2)}" fill="${s > 0.93 ? '#b8a4ff' : '#fff'}" opacity="${(0.35 + s * 0.65).toFixed(2)}"/>`;
+  }
+  document.getElementById('stars').innerHTML = `<g>${stars}</g>`;
   const ctx = canvas.getContext('2d');
   const S = 3; // canvas px per map cell
   let W = 0, H = 0, walls = [], freeLayer = null, path = [], start = null;
@@ -158,20 +182,23 @@
     }
     chapters.forEach((c) => c.classList.toggle('on', c === active));
     const name = active.dataset.ch;
-    story.dataset.active = name;
-    label.textContent = LABELS[name];
-    if (reduce) { draw(1, 1, name === 'navigation' || name === 'result' ? 1 : 0, 0); return; }
-    const p = Object.fromEntries(chapters.map((c) => [c.dataset.ch, progress(c)]));
-    const mapping = name === 'problem' ? 0 : clamp(p.mapping * 1.15);
-    draw(mapping, p.localization, p.navigation, t);
+    if (story.dataset.active !== name) {
+      story.dataset.active = name;
+      panels.forEach((p) => p.classList.toggle('on', p.dataset.for === name));
+      label.textContent = LABELS[name];
+    }
+    if (reduce) { draw(1, 1, 1, 0); lightDots(DOTS); return; }
+    const px = progress(chapters[0]);
+    if (name === 'xlerobot') draw(clamp(px * 2), clamp((px - 0.4) * 4), clamp((px - 0.5) * 2.2), t);
+    const ph = progress(document.querySelector('[data-ch="huibin"]'));
+    lightDots(Math.round(clamp(ph * 1.5) * DOTS));
   }
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
-  // gentle pulse on the robot's pose while localizing
   // gentle pulse on the robot's pose, only while that chapter is on screen
   let pulsing = false;
-  function pulse(t) { if (story.dataset.active !== 'localization') { pulsing = false; return; } update(t); requestAnimationFrame(pulse); }
-  if (!reduce) addEventListener('scroll', () => { if (!pulsing && story.dataset.active === 'localization') { pulsing = true; requestAnimationFrame(pulse); } }, { passive: true });
+  function pulse(t) { if (story.dataset.active !== 'xlerobot') { pulsing = false; return; } update(t); requestAnimationFrame(pulse); }
+  if (!reduce) addEventListener('scroll', () => { if (!pulsing && story.dataset.active === 'xlerobot') { pulsing = true; requestAnimationFrame(pulse); } }, { passive: true });
   update();
 })();
