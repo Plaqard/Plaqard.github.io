@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 <!-- import map must come before any module preload, or Firefox ignores it -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
@@ -79,16 +79,21 @@
                 <path d="M0 98 H320 M0 112 H320 M0 132 H320 M0 160 H320 M0 198 H320"/>
               </g>
               <path d="M0 92 Q60 80 110 88 T210 84 T320 90" fill="none" stroke="#b8a4ff" stroke-opacity=".5" stroke-width=".8"/>
-              <!-- objects -->
+              <!-- scenery: rocks, not targets -->
               <g fill="#d9d4ea">
-                <path d="M92 168 l14 -40 l14 40z" opacity=".9"/><rect x="88" y="166" width="36" height="5" rx="1" opacity=".7"/>
-                <ellipse cx="236" cy="150" rx="20" ry="11" opacity=".55"/>
-                <rect x="178" y="104" width="4" height="22" opacity=".7"/><rect x="172" y="100" width="16" height="9" rx="1" opacity=".85"/>
+                <ellipse cx="252" cy="160" rx="18" ry="9" opacity=".35"/>
+                <ellipse cx="62" cy="122" rx="9" ry="4.5" opacity=".25"/>
+                <ellipse cx="214" cy="106" rx="6" ry="3" opacity=".2"/>
               </g>
-              <!-- detections -->
-              <g class="det d1"><path d="M82 122 h8 M82 122 v8 M130 122 h-8 M130 122 v8 M82 176 h8 M82 176 v-8 M130 176 h-8 M130 176 v-8"/><rect x="82" y="112" width="34" height="9" rx="1.5"/><text x="85" y="119">target</text></g>
-              <g class="det d2"><path d="M166 94 h6 M166 94 v6 M194 94 h-6 M194 94 v6 M166 130 h6 M166 130 v-6 M194 130 h-6 M194 130 v-6"/><rect x="166" y="84" width="34" height="9" rx="1.5"/><text x="169" y="91">target</text></g>
-              <g class="det d3"><path d="M210 134 h7 M210 134 v7 M262 134 h-7 M262 134 v7 M210 166 h7 M210 166 v-7 M262 166 h-7 M262 166 v-7"/><rect x="210" y="124" width="34" height="9" rx="1.5"/><text x="213" y="131">target</text></g>
+              <!-- the one target: a hammer lying on the ground -->
+              <g class="hammer">
+                <ellipse cx="146" cy="160" rx="34" ry="5" fill="#000" opacity=".35"/>
+                <rect x="112" y="150" width="56" height="5.5" rx="2.5" fill="#b9a27a" transform="rotate(-12 140 153)"/>
+                <rect x="164" y="134" width="11" height="24" rx="2" fill="#d9d4ea" transform="rotate(-12 170 146)"/>
+                <rect x="160" y="137" width="6" height="8" rx="1" fill="#bdb6d6" transform="rotate(-12 163 141)"/>
+              </g>
+              <!-- detection -->
+              <g class="det d1"><path d="M104 126 h9 M104 126 v9 M184 126 h-9 M184 126 v9 M104 170 h9 M104 170 v-9 M184 170 h-9 M184 170 v-9"/><rect x="104" y="115" width="38" height="10" rx="1.5"/><text x="107" y="122.5">hammer</text></g>
               <line class="scan" x1="0" x2="320" y1="0" y2="0" stroke="#b8a4ff" stroke-opacity=".35"/>
               <g class="hudtxt"><text x="12" y="18">ZED · LEFT</text><text x="308" y="18" text-anchor="end">YOLOv8</text>
                 <path d="M154 110 h12 M160 104 v12" stroke="#f4f2fa" stroke-opacity=".5"/></g>
@@ -171,7 +176,7 @@
       <article class="chapter" data-ch="rover" id="w-rover">
         <p class="num">2026 – now · Domer Rover</p>
         <h3>Eyes for<br>a rover.</h3>
-        <p>A low-latency ROS vision pipeline on NVIDIA Jetson with a ZED stereo camera, plus a tester that benchmarks camera settings under load. I merged datasets from several sources and fine-tuned YOLOv8 to recognise the rover's targets.</p>
+        <p>A low-latency ROS vision pipeline on NVIDIA Jetson with a ZED stereo camera, plus a tester that benchmarks camera settings under load. I merged datasets from several sources and fine-tuned YOLOv8 to recognise the rover's target, a hammer.</p>
         <ol class="pipeline"><li>Python</li><li>C++</li><li>YOLOv8</li><li>Jetson</li></ol>
       </article>
 
@@ -259,7 +264,7 @@
   <span>© 2026 Charlie Hsu</span>
   <span>Built by hand. Map by RTAB-Map.</span>
 </footer>
-<script src="main.js?v=15" defer></script>
+<script src="main.js?v=18" defer></script>
 <script type="module" src="hero3d.js?v=11"></script>
 </body>
 </html>

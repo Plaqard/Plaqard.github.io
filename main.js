@@ -16,7 +16,7 @@
   const panels = [...document.querySelectorAll('.panel')];
   const LABELS = {
     xlerobot: 'First RTAB-Map room map, 0.05 m per cell. Route is illustrative.',
-    rover: 'Detections on the rover camera feed (illustrative)',
+    rover: 'Hammer detection on the rover camera feed (illustrative)',
     theater: 'Live Digistar scene entities as Python objects (illustrative)',
     nist: 'Schema lookup, query, then token-aware compaction',
     huibin: 'Samples across the 72 h window, scored by one network with two heads',

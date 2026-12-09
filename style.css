@@ -80,8 +80,7 @@ h1{font-size:clamp(76px,13vw,184px);line-height:.86;letter-spacing:-.035em;font-
 .hud .det rect{fill:var(--accent)}
 .hud .det text{font-size:6.5px;fill:#150f2e}
 .hud .det{opacity:0;transform-box:fill-box;transform-origin:center;animation:lock 6s var(--ease) infinite}
-.hud .d2{animation-delay:.5s}.hud .d3{animation-delay:1s}
-@keyframes lock{0%{opacity:0;transform:scale(1.35)}10%{opacity:1;transform:scale(1)}80%{opacity:1;transform:scale(1)}92%,100%{opacity:0;transform:scale(1)}}
+@keyframes lock{0%,8%{opacity:0;transform:scale(1.5)}18%{opacity:1;transform:scale(1)}85%{opacity:1;transform:scale(1)}95%,100%{opacity:0;transform:scale(1)}}
 .hud .scan{animation:scan 3s linear infinite}
 @keyframes scan{from{transform:translateY(0)}to{transform:translateY(220px)}}
 .hud .hudtxt text{font-size:7.5px;fill:#8f8aa3;letter-spacing:.08em}
