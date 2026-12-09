@@ -3,26 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>[Your Name] · Robotics</title>
+<title>Charlie · Robotics</title>
 <meta name="description" content="Robotics portfolio: SLAM and autonomous navigation on the XLeRobot mobile manipulator.">
 <link rel="stylesheet" href="style.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 </head>
 <body>
 <header class="nav">
-  <a class="brand" href="#">[Your Name]</a>
+  <a class="brand" href="#">Charlie</a>
   <nav><a href="#project">Project</a><a href="#about">About</a></nav>
 </header>
 
 <main>
   <section class="hero">
+    <div class="hero-text">
     <p class="eyebrow">Robotics · SLAM · Navigation</p>
-    <h1>[Your Name]</h1>
+    <h1>Charlie</h1>
     <p class="tagline">I build robots that map their surroundings and find their own way through them.</p>
     <div class="links">
       <a class="btn" href="https://github.com/Plaqard">GitHub</a>
       <a class="btn" href="#" title="Placeholder: add your LinkedIn URL">LinkedIn</a>
       <a class="btn" href="#" title="Placeholder: add a link to your CV PDF">CV</a>
     </div>
+    </div>
+    <img class="hero-img" src="assets/photos/full-robot.jpg" alt="The XLeRobot on its three-tier cart, with two arms and a RealSense camera on a central mast" width="1200" height="1600">
   </section>
 
   <section id="project" class="project">
@@ -35,9 +39,9 @@
         <img src="assets/rtabmap.png" alt="2D occupancy grid of a room built by RTAB-Map. White is free floor, black is walls, grey is unknown.">
         <figcaption>First map from the robot (9 Nov 2026): a room of about 5 × 2.5 m at 0.05 m per pixel. White is open floor, black is walls and obstacles, grey is unexplored.</figcaption>
       </figure>
-      <figure class="placeholder">
-        <div class="ph">PLACEHOLDER<br>Robot photo</div>
-        <figcaption>Photo of the XLeRobot with the RealSense mount.</figcaption>
+      <figure>
+        <img class="photo" src="assets/photos/realsense-mast.jpg" alt="Intel RealSense depth camera mounted on top of the robot's mast" loading="lazy" width="1020" height="1600">
+        <figcaption>The RealSense depth camera on the mast: the only sensor used for mapping.</figcaption>
       </figure>
     </div>
 
@@ -55,6 +59,22 @@
           <li><strong>Drive:</strong> a <code>/cmd_vel</code> bridge that talks only to the three wheel motors, with omniwheel kinematics, speed clamps and a 0.25 s stop timeout.</li>
         </ul>
       </article>
+    </div>
+
+    <h3>The robot in 3D</h3>
+    <model-viewer class="model" src="assets/xlerobot.glb" alt="Interactive 3D model of the XLeRobot" camera-controls auto-rotate auto-rotate-delay="1500" rotation-per-second="20deg" shadow-intensity="0.8" exposure="1.1" touch-action="pan-y" loading="lazy">
+      <div slot="progress-bar"></div>
+      <div class="ph" slot="poster">Loading 3D model…</div>
+    </model-viewer>
+    <p class="muted small">Drag to rotate, scroll or pinch to zoom. Built from the robot's URDF meshes.</p>
+
+    <h3>Hardware</h3>
+    <div class="gallery">
+      <figure><img src="assets/photos/omniwheel-base.jpg" alt="Three-omniwheel base under the cart" loading="lazy" width="1600" height="840"><figcaption>Omniwheel base driven by the <code>/cmd_vel</code> bridge.</figcaption></figure>
+      <figure><img src="assets/photos/jetson.jpg" alt="NVIDIA Jetson board mounted in the cart's middle tier" loading="lazy" width="1200" height="1600"><figcaption>NVIDIA Jetson on its open frame, running the whole ROS 2 stack.</figcaption></figure>
+      <figure><img src="assets/photos/arms-folded.jpg" alt="The robot's two arms folded beside the central mast" loading="lazy" width="960" height="1600"><figcaption>Two arms folded beside the mast.</figcaption></figure>
+      <figure><img src="assets/photos/gripper.jpg" alt="Close-up of an arm's gripper" loading="lazy" width="1200" height="1600"><figcaption>Arm and gripper.</figcaption></figure>
+      <figure><img src="assets/photos/wrist-camera.jpg" alt="Wrist camera on a white mount next to the gripper" loading="lazy" width="1200" height="1600"><figcaption>Wrist camera on its mount.</figcaption></figure>
     </div>
 
     <h3>Stack</h3>
@@ -94,12 +114,12 @@
 
   <section id="about" class="about">
     <p class="eyebrow">About</p>
-    <h2>Hi, I'm [Your Name]</h2>
+    <h2>Hi, I'm Charlie</h2>
     <p>[Placeholder bio: who you are, where you study or work, what draws you to robotics, and what you are looking for next.]</p>
     <p>[Placeholder: email or other contact.]</p>
   </section>
 </main>
 
-<footer>© 2026 [Your Name]</footer>
+<footer>© 2026 Charlie</footer>
 </body>
 </html>
