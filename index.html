@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[Your Name] · Robotics</title>
+<meta name="description" content="Robotics portfolio: SLAM and autonomous navigation on the XLeRobot mobile manipulator.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#">[Your Name]</a>
+  <nav><a href="#project">Project</a><a href="#about">About</a></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">Robotics · SLAM · Navigation</p>
+    <h1>[Your Name]</h1>
+    <p class="tagline">I build robots that map their surroundings and find their own way through them.</p>
+    <div class="links">
+      <a class="btn" href="https://github.com/Plaqard">GitHub</a>
+      <a class="btn" href="#" title="Placeholder: add your LinkedIn URL">LinkedIn</a>
+      <a class="btn" href="#" title="Placeholder: add a link to your CV PDF">CV</a>
+    </div>
+  </section>
+
+  <section id="project" class="project">
+    <p class="eyebrow">Featured project</p>
+    <h2>XLeRobot: room mapping and Nav2 navigation</h2>
+    <p class="lead">A ROS 2 stack that lets the XLeRobot, a low-cost omniwheel mobile manipulator, build a 2D map of a room with a single RealSense depth camera and then plan and drive routes through it with Nav2. Built at the Correll Lab.</p>
+
+    <div class="media">
+      <figure class="map">
+        <img src="assets/rtabmap.png" alt="2D occupancy grid of a room built by RTAB-Map. White is free floor, black is walls, grey is unknown.">
+        <figcaption>First map from the robot (9 Nov 2026): a room of about 5 × 2.5 m at 0.05 m per pixel. White is open floor, black is walls and obstacles, grey is unexplored.</figcaption>
+      </figure>
+      <figure class="placeholder">
+        <div class="ph">PLACEHOLDER<br>Robot photo</div>
+        <figcaption>Photo of the XLeRobot with the RealSense mount.</figcaption>
+      </figure>
+    </div>
+
+    <div class="grid">
+      <article>
+        <h3>The problem</h3>
+        <p>The XLeRobot base has three omniwheels and no LiDAR. To move around a room on its own it needs a map, a way to know where it is on that map, and a controller that turns planned paths into wheel speeds, all on a Jetson and a single depth camera.</p>
+      </article>
+      <article>
+        <h3>The approach</h3>
+        <ul>
+          <li><strong>Mapping:</strong> RTAB-Map with visual odometry from a RealSense. The point cloud is sliced (0.1–1.5 m high) into a pseudo-LiDAR <code>/scan</code> that draws the 2D grid.</li>
+          <li><strong>Localization:</strong> RTAB-Map on the saved map, locked to 2D, publishing <code>map → odom</code>.</li>
+          <li><strong>Navigation:</strong> Nav2 with a Smac Hybrid planner and an MPPI controller, with a footprint sized to the cart the robot carries.</li>
+          <li><strong>Drive:</strong> a <code>/cmd_vel</code> bridge that talks only to the three wheel motors, with omniwheel kinematics, speed clamps and a 0.25 s stop timeout.</li>
+        </ul>
+      </article>
+    </div>
+
+    <h3>Stack</h3>
+    <ul class="tags">
+      <li>ROS 2 Humble</li><li>Ubuntu 22.04</li><li>NVIDIA Jetson</li><li>Intel RealSense</li>
+      <li>RTAB-Map</li><li>pointcloud_to_laserscan</li><li>Nav2 · MPPI · Smac Hybrid</li>
+      <li>Python · lerobot</li><li>Feetech STS3215 servos</li>
+    </ul>
+
+    <div class="grid">
+      <article>
+        <h3>Challenges</h3>
+        <ul>
+          <li><strong>A silent QoS mismatch.</strong> The scan was published best-effort while RTAB-Map subscribed reliably, so it never received a scan. Matching the QoS was the fix that made mapping work.</li>
+          <li><strong>Lost odometry.</strong> Visual odometry could stick at quality 0 and leave the map empty; letting it reset and loosening topic sync fixed it.</li>
+          <li><strong>Driver quirks.</strong> The RealSense driver ignored the point-cloud flag at launch, so the cloud is switched on after start-up.</li>
+          <li><strong>Hardware on a Jetson.</strong> Wheel IDs and forward direction differed from the code, and the ARM64 PyTorch wheel failed to load, so the bridge runs on a CPU build.</li>
+          <li><strong>Footprint.</strong> The base carries a cart (0.391 × 0.459 m), so the Nav2 footprint is a 0.46 m square with inflation above its circumscribed radius.</li>
+        </ul>
+      </article>
+      <article>
+        <h3>Results</h3>
+        <ul>
+          <li>A complete mapping pipeline on the robot, from setup to a saved map, with a step-by-step guide and troubleshooting table.</li>
+          <li>The first successful room map on 9 Nov 2026 (shown above).</li>
+          <li>Nav2 configuration and launch files for localization and goal-driven driving on the saved map.</li>
+        </ul>
+        <p class="muted">Next: bring up autonomous navigation on the saved map and measure how well it reaches goals.</p>
+      </article>
+    </div>
+
+    <figure class="placeholder video">
+      <div class="ph">PLACEHOLDER<br>Demo video (e.g. YouTube embed)</div>
+      <figcaption>Mapping run, and Nav2 driving to goals set in RViz.</figcaption>
+    </figure>
+  </section>
+
+  <section id="about" class="about">
+    <p class="eyebrow">About</p>
+    <h2>Hi, I'm [Your Name]</h2>
+    <p>[Placeholder bio: who you are, where you study or work, what draws you to robotics, and what you are looking for next.]</p>
+    <p>[Placeholder: email or other contact.]</p>
+  </section>
+</main>
+
+<footer>© 2026 [Your Name]</footer>
+</body>
+</html>
