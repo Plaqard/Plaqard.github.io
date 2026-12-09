@@ -105,7 +105,7 @@ h1{font-size:clamp(76px,13vw,184px);line-height:.86;letter-spacing:-.035em;font-
 .pubs h4 a:hover{background-size:100% 1px}
 .pubs p{color:var(--muted);margin:10px 0 0}.pubs p b{color:var(--fg);font-weight:600}
 .venue,.nolink{font:500 12px/1 var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
-.nolink{display:inline-block;margin-top:14px;opacity:.7}
+.nolink{display:inline-block;margin-top:14px;margin-right:18px;opacity:.7}
 :target{scroll-margin-top:90px}
 li:target{animation:flash 1.6s var(--ease)}
 @keyframes flash{0%{background:var(--accent-dim)}100%{background:transparent}}
