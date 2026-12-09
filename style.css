@@ -136,16 +136,23 @@ h1{font-size:clamp(76px,13vw,184px);line-height:.86;letter-spacing:-.035em;font-
 .hlbox{position:absolute;left:0;top:-3px;width:calc((100% - 40px)/9 + 0px);aspect-ratio:1;margin-top:0;border:2px solid var(--accent);border-radius:8px;box-sizing:content-box;padding:1px;transform:translateX(-3px);animation:hop 9s steps(9) infinite}
 @keyframes hop{from{left:0}to{left:calc(100% + 5px)}}
 .axis-lab{display:flex;justify-content:space-between}
-.net{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;gap:5px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-.net .layer{width:12px;border-radius:3px;background:linear-gradient(var(--accent),#6b5fb0);animation:fire 1.8s ease-in-out infinite}
-.net .layer:nth-child(1){height:56px}.net .layer:nth-child(2){height:44px;animation-delay:.15s}.net .layer:nth-child(3){height:32px;animation-delay:.3s}.net .layer:nth-child(4){height:20px;animation-delay:.45s}
-@keyframes fire{50%{opacity:.35}}
-.net b{margin-left:14px;font:700 15px/1.2 var(--display);color:var(--fg)}.net b em{font:500 10px var(--mono);color:var(--muted);font-style:normal}
+.net{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:6px;padding:12px 12px 8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .heads{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .heads div{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .heads b{display:block;margin:8px 0 4px;font:800 22px/1 var(--display);color:var(--fg)}
 .heads b.accent{color:var(--accent)}
 .heads em{font-style:normal;font-size:10px}
+
+/* resnet-18 diagram */
+.net .tag{font:500 10px/1 var(--mono);color:var(--muted)}
+.resnet{width:100%;height:auto;max-height:100%;overflow:visible}
+.resnet .lb{font-size:7.5px;fill:#8f8aa3}
+.resnet .hd{font-size:8.5px;fill:#f4f2fa}
+.resnet .wire2{fill:none;stroke:#8f8aa3;stroke-opacity:.7;stroke-width:1}
+.resnet .pulse{fill:none;stroke-dasharray:6 100;stroke-dashoffset:6;opacity:.85;animation:pulse-run 2.6s linear infinite}
+@keyframes pulse-run{to{stroke-dashoffset:-100}}
+.resnet .skip{stroke-dasharray:40;animation:skipglow 2.6s ease-in-out infinite}
+@keyframes skipglow{50%{stroke-opacity:1}}
 
 /* nycu: same object, 72 vs 9 FPS */
 .fpsvis{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:22px}
@@ -235,7 +242,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
   .vis{aspect-ratio:16/10}
   .nistvis,.cnn{padding:14px 16px;gap:9px}.fpsvis{padding:12px;gap:10px}
   .vis.cnn,.vis.fpsvis{aspect-ratio:auto}
-  .cnn .net{padding:8px}.cnn .net .layer{transform:scaleY(.7)}.heads div{padding:9px 10px}.heads b{font-size:18px;margin:6px 0 2px}
+  .cnn .net{padding:8px}.cnn .heads div{padding:9px 10px}.heads b{font-size:18px;margin:6px 0 2px}
   .fpscan{width:110px}.cell{padding:10px 6px}.cell b{margin-top:6px;font-size:18px}.heads b{font-size:18px}
   .timeline li{grid-template-columns:1fr;gap:6px}
   .stats{grid-template-columns:1fr 1fr}
