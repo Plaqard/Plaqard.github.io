@@ -169,6 +169,9 @@
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
   // gentle pulse on the robot's pose while localizing
-  if (!reduce) (function loop(t) { if (story.dataset.active === 'localization') update(t); requestAnimationFrame(loop); })();
+  // gentle pulse on the robot's pose, only while that chapter is on screen
+  let pulsing = false;
+  function pulse(t) { if (story.dataset.active !== 'localization') { pulsing = false; return; } update(t); requestAnimationFrame(pulse); }
+  if (!reduce) addEventListener('scroll', () => { if (!pulsing && story.dataset.active === 'localization') { pulsing = true; requestAnimationFrame(pulse); } }, { passive: true });
   update();
 })();

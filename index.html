@@ -8,8 +8,10 @@
 <meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=8">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
+<link rel="preload" href="assets/xlerobot-rig.glb?v=8" as="fetch" crossorigin>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -35,7 +37,7 @@
         <a class="btn" href="https://www.linkedin.com/in/charlie-hsu/">LinkedIn</a>
       </div>
     </div>
-    <div id="hero-3d" class="hero-model" role="img" aria-label="3D model of the XLeRobot picking up a block and moving it across a table. Drag to rotate."></div>
+    <div id="hero-3d" class="hero-model" role="img" aria-label="3D model of the XLeRobot picking up a block and moving it across a table. Drag to look around."></div>
     <a class="scroll-cue" href="#work" aria-label="Scroll to the project"><span></span></a>
   </section>
 
@@ -50,7 +52,7 @@
   <section class="story">
     <div class="stage" aria-hidden="true">
       <div class="stage-inner">
-        <img class="stage-photo" src="assets/realsense.jpg" alt="" width="1600" height="1129" loading="lazy">
+        <img class="stage-photo" src="assets/realsense.jpg" alt="" width="1200" height="847" loading="lazy">
         <canvas id="map" width="1090" height="582"></canvas>
         <p class="stage-label" id="stage-label">Intel RealSense depth camera</p>
       </div>
@@ -99,20 +101,6 @@
     </div>
   </section>
 
-  <!-- Challenges as short statements -->
-  <section class="lessons">
-    <p class="kicker reveal">What broke</p>
-    <h2 class="big reveal">Four bugs<br>between us and a map.</h2>
-    <ul class="lesson-list">
-      <li class="reveal"><b>QoS mismatch.</b> The scan was best-effort, RTAB-Map listened reliably. It never heard a thing.</li>
-      <li class="reveal"><b>Lost odometry.</b> Stuck at quality 0. Fixed by letting it reset and loosening sync.</li>
-      <li class="reveal"><b>Driver quirk.</b> The camera ignored its point-cloud flag, so it's switched on after launch.</li>
-      <li class="reveal"><b>Jetson PyTorch.</b> The ARM64 wheel wouldn't load; the motor bridge runs on CPU.</li>
-    </ul>
-    <ul class="stack reveal">
-      <li>ROS 2 Humble</li><li>RTAB-Map</li><li>Nav2</li><li>NVIDIA Jetson</li><li>Intel RealSense</li><li>LeRobot</li><li>Python</li>
-    </ul>
-  </section>
 
   <!-- Experience -->
   <section class="experience" id="experience">
@@ -162,7 +150,7 @@
   <span>© 2026 Charlie Hsu</span>
   <span>Built by hand. Map by RTAB-Map.</span>
 </footer>
-<script src="main.js?v=7" defer></script>
-<script type="module" src="hero3d.js?v=7"></script>
+<script src="main.js?v=8" defer></script>
+<script type="module" src="hero3d.js?v=8"></script>
 </body>
 </html>

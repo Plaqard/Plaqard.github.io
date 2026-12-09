@@ -44,7 +44,7 @@ h1{font-size:clamp(76px,13vw,184px);line-height:.86;letter-spacing:-.055em;font-
 @keyframes rise{to{opacity:1;transform:none}}
 
 /* statement */
-.statement,.lessons,.experience,.closing{padding:clamp(120px,18vw,240px) var(--gutter)}
+.statement,.experience,.closing{padding:clamp(120px,18vw,240px) var(--gutter)}
 .statement{text-align:center}
 .mega{font-size:clamp(48px,9vw,128px);line-height:.95;letter-spacing:-.045em;font-weight:800}
 .big{font-size:clamp(40px,6.4vw,88px);line-height:.98;letter-spacing:-.04em;font-weight:800;margin-bottom:64px}
@@ -80,11 +80,6 @@ h1{font-size:clamp(76px,13vw,184px);line-height:.86;letter-spacing:-.055em;font-
 .pipeline li{white-space:nowrap;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg2)}
 .pipeline li:not(:last-child)::after{content:"→";margin-left:16px;margin-right:-6px;color:var(--accent)}
 
-/* lessons */
-.lesson-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 64px}
-.lesson-list li{font:500 clamp(20px,2vw,26px)/1.35 var(--display);letter-spacing:-.015em;color:var(--muted);border-top:1px solid var(--line);padding-top:24px}
-.lesson-list b{color:var(--fg);font-weight:700}
-.stack{list-style:none;padding:0;margin:96px 0 0;display:flex;flex-wrap:wrap;gap:10px 28px;font:600 14px/1 var(--text);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 
 /* experience */
 .timeline{list-style:none;padding:0;margin:0}
@@ -124,7 +119,6 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
   .stage-label{bottom:0}
   .chapters{grid-column:1;grid-row:2}
   .chapter{min-height:72svh;padding:48px 0}
-  .lesson-list{grid-template-columns:1fr;gap:32px}
   .timeline li{grid-template-columns:1fr;gap:6px}
   .stats{grid-template-columns:1fr 1fr}
   footer{justify-content:center;text-align:center}

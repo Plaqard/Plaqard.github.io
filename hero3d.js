@@ -7,7 +7,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ACCENT = 0x4ff0c9;
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true;
@@ -22,8 +22,7 @@ controls.target.set(-0.12, 0.62, 0.05);
 controls.enableZoom = false;
 controls.enablePan = false;
 controls.enableDamping = true;
-controls.autoRotate = !reduce;
-controls.autoRotateSpeed = -0.5;
+controls.autoRotate = false;
 controls.minPolarAngle = 0.6;
 controls.maxPolarAngle = 1.55;
 
@@ -53,8 +52,8 @@ new ResizeObserver(resize).observe(el);
 resize();
 
 const [gltf, demo] = await Promise.all([
-  new GLTFLoader().loadAsync('assets/xlerobot-rig.glb?v=7'),
-  fetch('assets/xlerobot-demo.json?v=7').then((r) => r.json()),
+  new GLTFLoader().loadAsync('assets/xlerobot-rig.glb?v=8'),
+  fetch('assets/xlerobot-demo.json?v=8').then((r) => r.json()),
 ]);
 const robot = gltf.scene;
 scene.add(robot);
@@ -116,16 +115,22 @@ cube.position.copy(A);
 
 // grasp point between the jaws, in the fixed jaw's frame
 const jaw = robot.getObjectByName('Fixed_Jaw_2');
-const GRASP = new THREE.Vector3(0, -0.085, 0);
+const GRASP = new THREE.Vector3(...demo.grasp);
 const v = new THREE.Vector3();
+const qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
 function graspInWorld() {
   robot.updateMatrixWorld(true);
   return world.worldToLocal(jaw.localToWorld(v.copy(GRASP)));
 }
+// block orientation matching the gripper, so its faces stay square to the fingers
+function jawQuatInWorld() {
+  world.getWorldQuaternion(qa).invert();
+  return qa.multiply(jaw.getWorldQuaternion(qb));
+}
 
 // keyframes: pose, jaw (0 closed, 1 open), seconds to reach it, event on arrival
 const P = demo.poses, R0 = demo.rest;
-const OPEN = 0.9, CLOSED = 0.28;
+const OPEN = demo.jaw_open, CLOSED = demo.jaw_closed;
 const keys = [
   { q: R0, jaw: 0, t: 0.01 },
   { q: P.hoverA, jaw: 1, t: 1.8 },
@@ -159,7 +164,7 @@ function step(dt) {
   elapsed += dt;
   const u = ease(Math.min(1, elapsed / b.t));
   pose(a.q.map((x, i) => x + (b.q[i] - x) * u), a.jaw + (b.jaw - a.jaw) * u);
-  if (held) cube.position.copy(graspInWorld());
+  if (held) { cube.position.copy(graspInWorld()); cube.quaternion.copy(jawQuatInWorld()); }
   if (elapsed >= b.t) {
     if (b.ev === 'grab') held = true;
     if (b.ev === 'drop') { held = false; cube.position.z = tz + cs / 2; }
@@ -168,8 +173,10 @@ function step(dt) {
   }
 }
 
+pose(P.graspA, 0);
+cube.quaternion.copy(jawQuatInWorld());
 const freeze = new URLSearchParams(location.search).get('pose');
-if (freeze && P[freeze]) { pose(P[freeze], 0.5); controls.autoRotate = false; }
+if (freeze && P[freeze]) pose(P[freeze], 0);
 else if (reduce) pose(P.hoverA, 1);
 else pose(R0, 0);
 
