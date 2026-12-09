@@ -1,1 +1,42 @@
-# Plaqard.github.io
+# plaqard.github.io
+
+Charlie Hsu's site. Plain HTML, CSS and JS on GitHub Pages: no build step.
+
+## Layout
+
+| File | What it is |
+|---|---|
+| `index.html` | All content: the "Now" hero, the work index, the six journey chapters, papers, contact |
+| `style.css` | All styles, including the journey visuals |
+| `main.js` | Scroll logic: reveals, the sticky journey stage, the SLAM map, the progress rail, count-ups |
+| `hero3d.js` | The three.js XLeRobot demo in the hero |
+| `404.html` | "Off the map" page |
+| `assets/` | Rig + demo poses, RTAB-Map scan, redacted resume, social card, touch icon |
+
+## Keeping "Now" current
+
+The first screen should always be what I'm working on right now.
+
+1. In `index.html`, edit the hero: the kicker (`Now · …`) and the `hero-line` sentence.
+2. Add the new work as the **first** chapter, and move the old one down (see below).
+3. Update `Updated <month year>` in the footer.
+4. If the hero visual changes, swap or remove `#hero-3d` and the `hero3d.js` script tag.
+
+## Adding a journey chapter
+
+Each chapter shares one key, e.g. `rover`. Add, in order:
+
+1. `index.html` → an `<article class="chapter" data-ch="KEY" id="…">` in `.chapters`.
+2. `index.html` → a `<div class="panel" data-for="KEY" aria-hidden="true">` visual in `.stage-inner`.
+3. `index.html` → a rail link `<a href="#id" data-to="KEY">` and an `.index` entry; bump the `/ 06` count.
+4. `main.js` → `NAMES` and `LABELS` entries for the key.
+
+## Cache busting
+
+GitHub Pages caches for about 10 minutes. After changing `style.css` or `main.js`,
+bump the `?v=N` on its tag in `index.html` (and on `style.css` in `404.html`).
+
+## Facts
+
+Every figure on the site comes from the resume. Visuals marked "illustrative" in
+their captions are drawings of what the work does, not logged data.

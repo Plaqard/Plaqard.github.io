@@ -14,6 +14,42 @@
   const chapters = [...document.querySelectorAll('.chapter')];
   const label = document.getElementById('stage-label');
   const panels = [...document.querySelectorAll('.panel')];
+  const NAMES = { xlerobot: 'XLeRobot', rover: 'Domer Rover', theater: 'Planetarium', nist: 'NIST', huibin: 'Huibin Lab', nycu: 'NYCU' };
+  const railLinks = [...document.querySelectorAll('.rail a')];
+  const railN = document.getElementById('rail-n'), railName = document.getElementById('rail-name');
+
+  /* count-up for headline numbers, once, the first time a chapter becomes active */
+  const counted = new Set();
+  function countUp(ch) {
+    if (reduce || counted.has(ch)) return;
+    counted.add(ch);
+    ch.querySelectorAll('.stat b').forEach((el) => {
+      const txt = el.textContent, m = txt.match(/^([−-]?)(\d+(?:\.\d+)?)(\D*)$/);
+      if (!m) return; // e.g. "5 × 2.5 m": leave as is
+      const [, sign, num, rest] = m, end = parseFloat(num), dec = (num.split('.')[1] || '').length;
+      const t0 = performance.now(), dur = 1100;
+      el.style.fontVariantNumeric = 'tabular-nums';
+      (function step(t) {
+        const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+        el.textContent = sign + (end * e).toFixed(dec) + rest;
+        if (k < 1) requestAnimationFrame(step); else { el.textContent = txt; el.style.fontVariantNumeric = ''; }
+      })(t0);
+    });
+  }
+
+  /* nav: underline the section in view */
+  const navLinks = [...document.querySelectorAll('.nav a[data-sec]')];
+  const secs = [['work', document.getElementById('work'), document.getElementById('journey')], ['publications', document.getElementById('publications')]];
+  function navState() {
+    const y = innerHeight * 0.4;
+    let cur = '';
+    for (const [name, ...els] of secs) {
+      const top = els[0].getBoundingClientRect().top, bot = els[els.length - 1].getBoundingClientRect().bottom;
+      if (top < y && bot > y) cur = name;
+    }
+    navLinks.forEach((a) => a.classList.toggle('cur', a.dataset.sec === cur));
+  }
+
   const LABELS = {
     xlerobot: 'First RTAB-Map room map, 0.05 m per cell. Route is illustrative.',
     rover: 'Hammer detection on the rover camera feed (illustrative)',
@@ -217,7 +253,18 @@
     }
     chapters.forEach((c) => c.classList.toggle('on', c === active));
     const name = active.dataset.ch;
+    // rail: finished chapters full, the active one by progress, later ones empty
+    const ai = chapters.indexOf(active);
+    railLinks.forEach((a, i) => {
+      const p = i < ai ? 1 : i > ai ? 0 : Math.max(0.04, progress(active));
+      a.firstElementChild.style.setProperty('--p', p.toFixed(3));
+      if (i === ai) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
+    });
+    navState();
+    { const r = active.getBoundingClientRect(); if (r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.3) countUp(active); }
     if (story.dataset.active !== name) {
+      railN.textContent = String(ai + 1).padStart(2, '0');
+      railName.textContent = NAMES[name];
       story.dataset.active = name;
       panels.forEach((p) => p.classList.toggle('on', p.dataset.for === name));
       label.textContent = LABELS[name];

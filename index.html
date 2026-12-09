@@ -6,21 +6,35 @@
 <title>Charlie Hsu</title>
 <meta name="description" content="Charlie Hsu: Notre Dame CS student working on robot SLAM and navigation at the Correll Lab, with past work on AI agents at NIST, computer vision and VR research.">
 <meta name="theme-color" content="#09080d">
+<link rel="canonical" href="https://plaqard.github.io/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://plaqard.github.io/">
+<meta property="og:title" content="Charlie Hsu">
+<meta property="og:description" content="Notre Dame CS student. Right now: robot SLAM and navigation at the Correll Lab. Before that: AI agents at NIST, computer vision and VR research.">
+<meta property="og:image" content="https://plaqard.github.io/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Charlie Hsu, with a lavender room map from the XLeRobot's SLAM.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Charlie Hsu","url":"https://plaqard.github.io/","affiliation":{"@type":"CollegeOrUniversity","name":"University of Notre Dame"},"knowsAbout":["Robotics","SLAM","Computer vision","AI agents","Virtual reality"],"sameAs":["https://github.com/Plaqard","https://www.linkedin.com/in/charlie-hsu/"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=23">
 <!-- import map must come before any module preload, or Firefox ignores it -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
 <link rel="preload" href="assets/xlerobot-rig.glb?v=8" as="fetch" crossorigin>
 </head>
 <body>
+<a class="skip" href="#work">Skip to my work</a>
 <header class="nav">
   <a class="brand" href="#top">Charlie Hsu</a>
   <nav>
-    <a href="#work">Work</a>
-    <a href="#publications">Papers</a>
+    <a href="#work" data-sec="work">Work</a>
+    <a href="#publications" data-sec="publications">Papers</a>
     <a href="assets/Charlie_Hsu_Resume.pdf">Resume</a>
   </nav>
 </header>
@@ -58,12 +72,23 @@
   </section>
 
   <!-- JOURNEY: sticky visual per chapter -->
-  <section class="story">
-    <div class="stage" aria-hidden="true">
+  <section class="story" id="journey" data-active="xlerobot">
+    <div class="stage">
       <div class="stage-inner">
-        <div class="panel" data-for="xlerobot"><canvas id="map" width="1090" height="582"></canvas></div>
+        <nav class="rail" aria-label="Journey">
+          <p class="rail-count" aria-hidden="true"><b id="rail-n">01</b> / 06 · <span id="rail-name">XLeRobot</span></p>
+          <ol>
+            <li><a href="#w-xlerobot" data-to="xlerobot" aria-label="XLeRobot"><i></i></a></li>
+            <li><a href="#w-rover" data-to="rover" aria-label="Domer Rover"><i></i></a></li>
+            <li><a href="#w-theater" data-to="theater" aria-label="Planetarium"><i></i></a></li>
+            <li><a href="#w-nist" data-to="nist" aria-label="NIST"><i></i></a></li>
+            <li><a href="#exp-huibin" data-to="huibin" aria-label="Huibin Lab"><i></i></a></li>
+            <li><a href="#exp-nycu" data-to="nycu" aria-label="NYCU"><i></i></a></li>
+          </ol>
+        </nav>
+        <div class="panel on" data-for="xlerobot" aria-hidden="true"><canvas id="map" width="1090" height="582"></canvas></div>
 
-        <div class="panel" data-for="rover">
+        <div class="panel" data-for="rover" aria-hidden="true">
           <div class="vis hud">
             <svg viewBox="0 0 320 220" aria-hidden="true">
               <defs>
@@ -101,7 +126,7 @@
           </div>
         </div>
 
-        <div class="panel" data-for="theater">
+        <div class="panel" data-for="theater" aria-hidden="true">
           <div class="vis domevis">
             <svg viewBox="0 0 320 220" aria-hidden="true">
               <defs><clipPath id="domeclip"><circle cx="102" cy="110" r="88"/></clipPath>
@@ -123,7 +148,7 @@
           </div>
         </div>
 
-        <div class="panel" data-for="nist">
+        <div class="panel" data-for="nist" aria-hidden="true">
           <div class="vis nistvis">
             <div class="chain"><span>AI agent</span><i></i><span class="hl">MCP server</span><i></i><span>Database</span></div>
             <div class="schema"><b>schema</b><em>users</em><em>runs</em><em>samples</em><em>results</em></div>
@@ -135,7 +160,7 @@
           </div>
         </div>
 
-        <div class="panel" data-for="huibin">
+        <div class="panel" data-for="huibin" aria-hidden="true">
           <div class="vis cnn">
             <div class="tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><u class="hlbox"></u></div>
             <div class="axis-lab"><span>0 h</span><span>storage time</span><span>72 h</span></div>
@@ -147,14 +172,14 @@
           </div>
         </div>
 
-        <div class="panel" data-for="nycu">
+        <div class="panel" data-for="nycu" aria-hidden="true">
           <div class="vis fpsvis">
             <div class="cell"><div class="view"><canvas class="fpscan" data-fps="72" data-mode="splat" width="240" height="240"></canvas></div><b class="accent">72 FPS</b><label>3D Gaussian Splatting</label></div>
             <div class="cell"><div class="view"><canvas class="fpscan" data-fps="9" data-mode="mesh" width="240" height="240"></canvas></div><b>9 FPS</b><label>Mesh</label></div>
           </div>
         </div>
 
-        <p class="stage-label" id="stage-label"></p>
+        <p class="stage-label" id="stage-label" aria-hidden="true">First RTAB-Map room map, 0.05 m per cell. Route is illustrative.</p>
       </div>
     </div>
 
@@ -261,10 +286,10 @@
 </main>
 
 <footer>
-  <span>© 2026 Charlie Hsu</span>
+  <span>© 2026 Charlie Hsu · Updated December 2026</span>
   <span>Built by hand. Map by RTAB-Map.</span>
 </footer>
-<script src="main.js?v=18" defer></script>
+<script src="main.js?v=22" defer></script>
 <script type="module" src="hero3d.js?v=11"></script>
 </body>
 </html>
