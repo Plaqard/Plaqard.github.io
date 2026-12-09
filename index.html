@@ -4,122 +4,161 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Charlie Hsu · Robotics</title>
-<meta name="description" content="Robotics portfolio: SLAM and autonomous navigation on the XLeRobot mobile manipulator.">
+<meta name="description" content="Charlie Hsu: Notre Dame CS student and Correll Lab researcher building SLAM and autonomous navigation for the XLeRobot.">
 <link rel="stylesheet" href="style.css">
+<link rel="preload" as="image" href="assets/photos/full-robot.jpg">
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 </head>
 <body>
 <header class="nav">
-  <a class="brand" href="#">Charlie Hsu</a>
-  <nav><a href="#project">Project</a><a href="#about">About</a></nav>
+  <a class="brand" href="#top">Charlie Hsu</a>
+  <nav><a href="#project">XLeRobot</a><a href="#experience">Experience</a><a href="#about">About</a></nav>
 </header>
 
-<main>
+<main id="top">
+  <!-- HERO -->
   <section class="hero">
+    <div class="hero-bg"><img src="assets/photos/full-robot.jpg" alt="" width="1200" height="1600"></div>
     <div class="hero-text">
-    <p class="eyebrow">Robotics · SLAM · Navigation</p>
-    <h1>Charlie Hsu</h1>
-    <p class="tagline">I build robots that map their surroundings and find their own way through them.</p>
-    <div class="links">
-      <a class="btn" href="https://github.com/Plaqard">GitHub</a>
-      <a class="btn" href="https://www.linkedin.com/in/charlie-hsu/">LinkedIn</a>
-      <a class="btn" href="#" title="Placeholder: add a link to your CV PDF">CV</a>
+      <p class="eyebrow load">Robotics · SLAM · Navigation</p>
+      <h1 class="load">Charlie Hsu</h1>
+      <p class="tagline load">I build robots that map their surroundings and find their own way through them.</p>
+      <div class="links load">
+        <a class="btn primary" href="#project">See the robot</a>
+        <a class="btn" href="https://github.com/Plaqard">GitHub</a>
+        <a class="btn" href="https://www.linkedin.com/in/charlie-hsu/">LinkedIn</a>
+      </div>
     </div>
-    </div>
-    <img class="hero-img" src="assets/photos/full-robot.jpg" alt="The XLeRobot on its three-tier cart, with two arms and a RealSense camera on a central mast" width="1200" height="1600">
+    <div class="scroll-hint" aria-hidden="true"></div>
   </section>
 
-  <section id="project" class="project">
-    <p class="eyebrow">Featured project</p>
-    <h2>XLeRobot: room mapping and Nav2 navigation</h2>
-    <p class="lead">A ROS 2 stack that lets the XLeRobot, a low-cost omniwheel mobile manipulator, build a 2D map of a room with a single RealSense depth camera and then plan and drive routes through it with Nav2. Built at the Correll Lab.</p>
+  <!-- BIG STATEMENT -->
+  <section class="statement" id="project">
+    <p class="eyebrow reveal">Featured project · Correll Lab</p>
+    <h2 class="huge scale-in">XLeRobot.<br><span class="grad">Maps a room. Then drives it.</span></h2>
+    <p class="lead reveal">A ROS 2 stack that lets a low-cost omniwheel mobile manipulator build a 2D map with a single depth camera, then plan and drive routes through it with Nav2, all on an NVIDIA Jetson.</p>
+  </section>
 
-    <div class="media">
-      <figure class="map">
-        <img src="assets/rtabmap.png" alt="2D occupancy grid of a room built by RTAB-Map. White is free floor, black is walls, grey is unknown.">
-        <figcaption>First map from the robot (9 Nov 2026): a room of about 5 × 2.5 m at 0.05 m per pixel. White is open floor, black is walls and obstacles, grey is unexplored.</figcaption>
-      </figure>
-      <figure>
-        <img class="photo" src="assets/photos/realsense-mast.jpg" alt="Intel RealSense depth camera mounted on top of the robot's mast" loading="lazy" width="1020" height="1600">
-        <figcaption>The RealSense depth camera on the mast: the only sensor used for mapping.</figcaption>
-      </figure>
+  <!-- STICKY: photo pinned, text scrolls -->
+  <section class="sticky-wrap">
+    <div class="sticky-media">
+      <img src="assets/photos/realsense-mast.jpg" alt="Intel RealSense depth camera mounted on top of the robot's mast" loading="lazy" width="1020" height="1600">
     </div>
-
-    <div class="grid">
-      <article>
-        <h3>The problem</h3>
-        <p>The XLeRobot base has three omniwheels and no LiDAR. To move around a room on its own it needs a map, a way to know where it is on that map, and a controller that turns planned paths into wheel speeds, all on a Jetson and a single depth camera.</p>
+    <div class="sticky-steps">
+      <article class="step reveal">
+        <p class="eyebrow">01 · The problem</p>
+        <h3>No LiDAR. One camera.</h3>
+        <p>The base has three omniwheels and no laser scanner. To move on its own it needs a map, a way to know where it is on that map, and a controller that turns paths into wheel speeds.</p>
       </article>
-      <article>
-        <h3>The approach</h3>
-        <ul>
-          <li><strong>Mapping:</strong> RTAB-Map with visual odometry from a RealSense. The point cloud is sliced (0.1–1.5 m high) into a pseudo-LiDAR <code>/scan</code> that draws the 2D grid.</li>
-          <li><strong>Localization:</strong> RTAB-Map on the saved map, locked to 2D, publishing <code>map → odom</code>.</li>
-          <li><strong>Navigation:</strong> Nav2 with a Smac Hybrid planner and an MPPI controller, with a footprint sized to the cart the robot carries.</li>
-          <li><strong>Drive:</strong> a <code>/cmd_vel</code> bridge that talks only to the three wheel motors, with omniwheel kinematics, speed clamps and a 0.25 s stop timeout.</li>
-        </ul>
+      <article class="step reveal">
+        <p class="eyebrow">02 · Mapping</p>
+        <h3>A depth camera that acts like a LiDAR.</h3>
+        <p>RTAB-Map runs visual odometry from a RealSense. The point cloud is sliced between 0.1 and 1.5 m into a pseudo-LiDAR <code>/scan</code> that draws the 2D grid.</p>
+      </article>
+      <article class="step reveal">
+        <p class="eyebrow">03 · Navigation</p>
+        <h3>Plan, follow, stop safely.</h3>
+        <p>RTAB-Map localizes on the saved map in 2D. Nav2 plans with Smac Hybrid and follows with MPPI, using a footprint sized to the cart. A wheels-only <code>/cmd_vel</code> bridge clamps speeds and stops after 0.25 s without commands.</p>
       </article>
     </div>
+  </section>
 
-    <h3>The robot in 3D</h3>
-    <model-viewer class="model" src="assets/xlerobot.glb" alt="Interactive 3D model of the XLeRobot" camera-controls auto-rotate auto-rotate-delay="1500" rotation-per-second="20deg" shadow-intensity="0.8" exposure="1.1" touch-action="pan-y" loading="lazy">
-      <div slot="progress-bar"></div>
-      <div class="ph" slot="poster">Loading 3D model…</div>
-    </model-viewer>
-    <p class="muted small">Drag to rotate, scroll or pinch to zoom. Built from the robot's URDF meshes.</p>
-
-    <h3>Hardware</h3>
-    <div class="gallery">
-      <figure><img src="assets/photos/omniwheel-base.jpg" alt="Three-omniwheel base under the cart" loading="lazy" width="1600" height="840"><figcaption>Omniwheel base driven by the <code>/cmd_vel</code> bridge.</figcaption></figure>
-      <figure><img src="assets/photos/jetson.jpg" alt="NVIDIA Jetson board mounted in the cart's middle tier" loading="lazy" width="1200" height="1600"><figcaption>NVIDIA Jetson on its open frame, running the whole ROS 2 stack.</figcaption></figure>
-      <figure><img src="assets/photos/arms-folded.jpg" alt="The robot's two arms folded beside the central mast" loading="lazy" width="960" height="1600"><figcaption>Two arms folded beside the mast.</figcaption></figure>
-      <figure><img src="assets/photos/gripper.jpg" alt="Close-up of an arm's gripper" loading="lazy" width="1200" height="1600"><figcaption>Arm and gripper.</figcaption></figure>
-      <figure><img src="assets/photos/wrist-camera.jpg" alt="Wrist camera on a white mount next to the gripper" loading="lazy" width="1200" height="1600"><figcaption>Wrist camera on its mount.</figcaption></figure>
-    </div>
-
-    <h3>Stack</h3>
-    <ul class="tags">
-      <li>ROS 2 Humble</li><li>Ubuntu 22.04</li><li>NVIDIA Jetson</li><li>Intel RealSense</li>
-      <li>RTAB-Map</li><li>pointcloud_to_laserscan</li><li>Nav2 · MPPI · Smac Hybrid</li>
-      <li>Python · lerobot</li><li>Feetech STS3215 servos</li>
-    </ul>
-
-    <div class="grid">
-      <article>
-        <h3>Challenges</h3>
-        <ul>
-          <li><strong>A silent QoS mismatch.</strong> The scan was published best-effort while RTAB-Map subscribed reliably, so it never received a scan. Matching the QoS was the fix that made mapping work.</li>
-          <li><strong>Lost odometry.</strong> Visual odometry could stick at quality 0 and leave the map empty; letting it reset and loosening topic sync fixed it.</li>
-          <li><strong>Driver quirks.</strong> The RealSense driver ignored the point-cloud flag at launch, so the cloud is switched on after start-up.</li>
-          <li><strong>Hardware on a Jetson.</strong> Wheel IDs and forward direction differed from the code, and the ARM64 PyTorch wheel failed to load, so the bridge runs on a CPU build.</li>
-          <li><strong>Footprint.</strong> The base carries a cart (0.391 × 0.459 m), so the Nav2 footprint is a 0.46 m square with inflation above its circumscribed radius.</li>
-        </ul>
-      </article>
-      <article>
-        <h3>Results</h3>
-        <ul>
-          <li>A complete mapping pipeline on the robot, from setup to a saved map, with a step-by-step guide and troubleshooting table.</li>
-          <li>The first successful room map on 9 Nov 2026 (shown above).</li>
-          <li>Nav2 configuration and launch files for localization and goal-driven driving on the saved map.</li>
-        </ul>
-        <p class="muted">Next: bring up autonomous navigation on the saved map and measure how well it reaches goals.</p>
-      </article>
-    </div>
-
-    <figure class="placeholder video">
-      <div class="ph">PLACEHOLDER<br>Demo video (e.g. YouTube embed)</div>
-      <figcaption>Mapping run, and Nav2 driving to goals set in RViz.</figcaption>
+  <!-- MAP full-bleed -->
+  <section class="full map-section">
+    <p class="eyebrow reveal">Result</p>
+    <h2 class="big scale-in">The first map.</h2>
+    <figure class="map reveal">
+      <img src="assets/rtabmap.png" alt="2D occupancy grid of a room built by RTAB-Map. White is free floor, black is walls, grey is unknown." loading="lazy" width="363" height="194">
+      <figcaption>9 Nov 2026: a room of about 5 × 2.5 m at 0.05 m per pixel. White is open floor, black is walls, grey is unexplored. Next: autonomous navigation on this map.</figcaption>
     </figure>
   </section>
 
-  <section id="about" class="about">
-    <p class="eyebrow">About</p>
-    <h2>Hi, I'm Charlie</h2>
-    <p>[Placeholder bio: who you are, where you study or work, what draws you to robotics, and what you are looking for next.]</p>
-    <p>[Placeholder: email or other contact.]</p>
+  <!-- 3D: rotates with scroll -->
+  <section class="model-wrap" id="model">
+    <div class="model-sticky">
+      <div class="model-copy">
+        <p class="eyebrow">Interactive</p>
+        <h2 class="big">Every part,<br>in 3D.</h2>
+        <p class="muted">Turns as you scroll. Drag to orbit, pinch to zoom. Built from the robot's URDF meshes.</p>
+      </div>
+      <model-viewer id="robot" src="assets/xlerobot.glb" alt="Interactive 3D model of the XLeRobot" camera-controls interaction-prompt="none" camera-orbit="-30deg 80deg auto" shadow-intensity="0.8" exposure="1.1" touch-action="pan-y" loading="lazy">
+        <div class="ph" slot="poster">Loading 3D model…</div>
+      </model-viewer>
+    </div>
+  </section>
+
+  <!-- CHALLENGES -->
+  <section class="full">
+    <p class="eyebrow reveal">What broke, and how it got fixed</p>
+    <h2 class="big scale-in">Challenges.</h2>
+    <div class="cards">
+      <article class="card reveal"><h3>A silent QoS mismatch</h3><p>The scan was published best-effort while RTAB-Map subscribed reliably, so it never got a scan. Matching the QoS made mapping work.</p></article>
+      <article class="card reveal"><h3>Lost odometry</h3><p>Visual odometry could stick at quality 0 and leave the map empty. Letting it reset and loosening topic sync fixed it.</p></article>
+      <article class="card reveal"><h3>Driver quirks</h3><p>The RealSense driver ignored the point-cloud flag at launch, so the cloud is switched on after start-up.</p></article>
+      <article class="card reveal"><h3>Hardware on a Jetson</h3><p>Wheel IDs and forward direction differed from the code, and ARM64 PyTorch failed to load, so the bridge runs on a CPU build.</p></article>
+    </div>
+  </section>
+
+  <!-- GALLERY with parallax -->
+  <section class="full">
+    <p class="eyebrow reveal">Hardware</p>
+    <h2 class="big scale-in">Built in three weeks.</h2>
+    <p class="lead reveal">Assembled and brought up for the Correll Lab against a projected six-month timeline.</p>
+    <div class="gallery">
+      <figure class="reveal"><div class="px"><img src="assets/photos/omniwheel-base.jpg" alt="Three-omniwheel base under the cart" loading="lazy" width="1600" height="840"></div><figcaption>Omniwheel base</figcaption></figure>
+      <figure class="reveal"><div class="px"><img src="assets/photos/jetson.jpg" alt="NVIDIA Jetson board on the cart's middle tier" loading="lazy" width="1200" height="1600"></div><figcaption>NVIDIA Jetson</figcaption></figure>
+      <figure class="reveal"><div class="px"><img src="assets/photos/arms-folded.jpg" alt="Two arms folded beside the central mast" loading="lazy" width="960" height="1600"></div><figcaption>Two arms</figcaption></figure>
+      <figure class="reveal"><div class="px"><img src="assets/photos/gripper.jpg" alt="Close-up of an arm's gripper" loading="lazy" width="1200" height="1600"></div><figcaption>Gripper</figcaption></figure>
+      <figure class="reveal"><div class="px"><img src="assets/photos/wrist-camera.jpg" alt="Wrist camera on a white mount next to the gripper" loading="lazy" width="1200" height="1600"></div><figcaption>Wrist camera</figcaption></figure>
+    </div>
+    <ul class="tags reveal">
+      <li>ROS 2 Humble</li><li>NVIDIA Jetson</li><li>Intel RealSense</li><li>RTAB-Map</li><li>Nav2 · MPPI · Smac Hybrid</li><li>Python · LeRobot</li><li>Feetech STS3215</li>
+    </ul>
+    <figure class="placeholder video reveal">
+      <div class="ph">PLACEHOLDER<br>Demo video</div>
+    </figure>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section class="full" id="experience">
+    <p class="eyebrow reveal">Experience</p>
+    <h2 class="big scale-in">Research, end to end.</h2>
+    <ol class="timeline">
+      <li class="reveal"><span class="when">Oct 2026 – Present</span><h3>Undergraduate Researcher · Correll Lab</h3><p>Assembled and deployed the XLeRobot Pro and its software stack (ROS, LeRobot, motor drivers). Deployed ROS 2 SLAM and Nav2 to map lab space, a base for vision-language-action policy work.</p></li>
+      <li class="reveal"><span class="when">May – Aug 2026</span><h3>Software Developer Intern · NIST</h3><p>Prototyped an MCP server (FastMCP, asyncio) letting AI agents query databases through dynamic schema inspection. Cut agent context use by 40.2% with token-aware result compaction.</p></li>
+      <li class="reveal"><span class="when">Sep 2025 – Oct 2026</span><h3>Undergraduate Researcher · Huibin Lab</h3><p>Trained a multi-task ResNet-18 for food-sample quality control: 99.5% classification accuracy and 1.4 h MAE on storage time over 72 h. Built an image pipeline across 42,936 images.</p></li>
+      <li class="reveal"><span class="when">Dec 2023 – Aug 2024</span><h3>Research Assistant · NYCU, Taiwan</h3><p>Ran a 252-session VR user study of four 3D representations. Built a Unity VR testbed hitting 72 FPS with 3D Gaussian Splatting versus 9 FPS for meshes.</p></li>
+    </ol>
+
+    <h3 class="sub reveal">Other projects</h3>
+    <div class="cards">
+      <article class="card reveal"><h3>Domer Rover</h3><p>Low-latency ROS vision pipeline on Jetson with a ZED stereo camera, and YOLOv8 models fine-tuned on merged datasets for target recognition.</p></article>
+      <article class="card reveal"><h3>Digital Visualization Theater</h3><p>Python API wrapper for Digistar with runtime scene introspection, plus live planetarium shows.</p></article>
+    </div>
+
+    <h3 class="sub reveal">Publications</h3>
+    <ul class="pubs">
+      <li class="reveal">L. Li, Q. Cao, <b>C. Hsu</b>, et al. “Edible dual-reservoir microneedles for food preservation and risk-aware freshness assessment.” Under review, <i>Nature Food</i>, 2026. U.S. Provisional Patent 64/187,236.</li>
+      <li class="reveal">L. Li, C. Moses, Y. Noh, <b>C. Hsu</b>, et al. “FiberPro 1.0: Multiagent AI-Guided Design for High-Throughput Production and Conformal Deposition of Functional Protein Micro/Nanofibers.” <i>bioRxiv</i>, 2026.</li>
+      <li class="reveal"><b>C. Hsu</b>, Y.-C. Sun, K.-Y. Lee, C.-Y. Huang. “Will Neural 3D Object Representations be the Silver Bullet for Improving VR Experience in HMDs?” <i>IEEE MIPR</i>, 2024.</li>
+    </ul>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="full about" id="about">
+    <p class="eyebrow reveal">About</p>
+    <h2 class="big scale-in">Hi, I'm Charlie.</h2>
+    <p class="lead reveal">I'm a Computer Science student at the University of Notre Dame (expected Dec 2028) and an undergraduate researcher in the Correll Lab, where I work on the mapping and navigation that let our XLeRobot move on its own. Before robotics I worked on computer vision for food science, VR and 3D Gaussian Splatting, and AI agent tooling at NIST.</p>
+    <p class="skills reveal"><b>Languages</b> Python, C, C++, C#, Swift, R · <b>ML</b> PyTorch, TensorFlow, OpenCV, YOLOv8 · <b>Robotics</b> ROS 2, NVIDIA Jetson, Unity</p>
+    <div class="links reveal">
+      <a class="btn primary" href="mailto:chsu2@nd.edu">Email me</a>
+      <a class="btn" href="https://github.com/Plaqard">GitHub</a>
+      <a class="btn" href="https://www.linkedin.com/in/charlie-hsu/">LinkedIn</a>
+    </div>
   </section>
 </main>
 
 <footer>© 2026 Charlie Hsu</footer>
+<script src="main.js" defer></script>
 </body>
 </html>
