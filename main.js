@@ -8,19 +8,6 @@
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
   document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
 
-  /* ---------- hero model: graphite + accent palette ---------- */
-  const hero = document.getElementById('hero-robot');
-  hero?.addEventListener('load', () => {
-    for (const m of hero.model.materials) {
-      const [r, g, b] = m.pbrMetallicRoughness.baseColorFactor;
-      const lum = 0.3 * r + 0.59 * g + 0.11 * b;
-      const blue = b > r + 0.2; // the cart in the URDF is blue
-      m.pbrMetallicRoughness.setBaseColorFactor(blue ? [0.16, 0.17, 0.18, 1] : lum > 0.4 ? [0.31, 0.94, 0.79, 1] : [0.55, 0.57, 0.6, 1]);
-      m.pbrMetallicRoughness.setMetallicFactor(blue ? 0.6 : 0.2);
-      m.pbrMetallicRoughness.setRoughnessFactor(0.45);
-    }
-  });
-
   /* ---------- SLAM map on canvas ---------- */
   const canvas = document.getElementById('map');
   const story = document.querySelector('.story');
