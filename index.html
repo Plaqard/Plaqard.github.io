@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <!-- import map must come before any module preload, or Firefox ignores it -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
@@ -21,6 +21,7 @@
   <nav>
     <a href="#work">Work</a>
     <a href="#experience">Experience</a>
+    <a href="#publications">Papers</a>
     <a href="assets/Charlie_Hsu_Resume.pdf">Resume</a>
   </nav>
 </header>
@@ -122,12 +123,37 @@
         <div><h4>Huibin Lab <i>Undergraduate Researcher</i></h4><p>A multi-task ResNet-18 for food-sample quality control across 42,936 images.</p></div>
         <div class="pill"><b>99.5%</b> accuracy</div>
       </li>
-      <li class="reveal">
+      <li class="reveal" id="exp-nycu">
         <span class="when">2023 – 2024</span>
-        <div><h4>NYCU, Taiwan <i>Research Assistant</i></h4><p>A 252-session VR study of 3D representations; Gaussian Splatting ran at 72 FPS versus 9 for meshes. Published at IEEE MIPR 2024.</p></div>
+        <div><h4>NYCU, Taiwan <i>Research Assistant</i></h4><p>A 252-session VR study of 3D representations; Gaussian Splatting ran at 72 FPS versus 9 for meshes. Published at IEEE MIPR 2024.</p><a class="xlink" href="#pub-mipr">Paper →</a></div>
         <div class="pill"><b>8×</b> frame rate</div>
       </li>
     </ol>
+
+    <div class="pubs-wrap" id="publications">
+      <p class="kicker reveal">Publications</p>
+      <ol class="pubs">
+        <li class="reveal" id="pub-microneedles">
+          <span class="venue">Nature Food · under review · 2026</span>
+          <h4>Edible dual-reservoir microneedles for food preservation and risk-aware freshness assessment</h4>
+          <p>L. Li, Q. Cao, <b>C. Hsu</b>, et al. · U.S. Provisional Patent 64/187,236</p>
+          <span class="nolink">Not yet public</span>
+        </li>
+        <li class="reveal" id="pub-fiberpro">
+          <span class="venue">bioRxiv · 2026</span>
+          <h4><a href="https://doi.org/10.64898/2026.09.18.752775">FiberPro 1.0: Multiagent AI-Guided Design for High-Throughput Production and Conformal Deposition of Functional Protein Micro/Nanofibers</a></h4>
+          <p>L. Li, C. Moses, Y. Noh, <b>C. Hsu</b>, et al.</p>
+          <a class="xlink" href="https://doi.org/10.64898/2026.09.18.752775">Preprint ↗</a>
+        </li>
+        <li class="reveal" id="pub-mipr">
+          <span class="venue">IEEE MIPR · 2024</span>
+          <h4><a href="https://doi.org/10.1109/MIPR62202.2024.00043">Will Neural 3D Object Representations be the Silver Bullet for Improving VR Experience in HMDs?</a></h4>
+          <p><b>C. Hsu</b>, Y.-C. Sun, K.-Y. Lee, C.-Y. Huang</p>
+          <span class="links-row"><a class="xlink" href="https://doi.org/10.1109/MIPR62202.2024.00043">IEEE Xplore ↗</a><a class="xlink" href="https://people.cs.nycu.edu.tw/~chuang/pubs/pdf/2024mipr1.pdf">PDF ↗</a><a class="xlink" href="#exp-nycu">← NYCU work</a></span>
+        </li>
+      </ol>
+    </div>
+
     <div class="edu reveal">
       <p class="kicker">Education</p>
       <h4>University of Notre Dame</h4>
