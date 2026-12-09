@@ -2,40 +2,186 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.documentElement.classList.add('js');
 
-  // Fade/slide reveals
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.1 });
-  document.querySelectorAll('.reveal, .scale-in').forEach((el) => io.observe(el));
-  if (reduce) return;
+  /* ---------- reveals ---------- */
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
 
-  // Parallax + scroll-driven model rotation, one rAF per frame, transform only
-  const heroImg = document.querySelector('.hero-bg img');
-  const pxImgs = [...document.querySelectorAll('.px img')];
-  const modelWrap = document.querySelector('.model-wrap');
-  const robot = document.getElementById('robot');
-  let userOrbit = false, ticking = false;
-  robot?.addEventListener('pointerdown', () => { userOrbit = true; });
-
-  function frame() {
-    ticking = false;
-    const vh = innerHeight, y = scrollY;
-    if (heroImg && y < vh * 1.2) heroImg.style.transform = `translate3d(0,${y * 0.3}px,0) scale(${1 + y / vh * 0.08})`;
-    for (const img of pxImgs) {
-      const r = img.parentElement.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > vh) continue;
-      const p = (r.top + r.height / 2 - vh / 2) / vh; // -1..1
-      img.style.transform = `translate3d(0,${-8 - p * 8}%,0)`;
+  /* ---------- hero model: graphite + accent palette ---------- */
+  const hero = document.getElementById('hero-robot');
+  hero?.addEventListener('load', () => {
+    for (const m of hero.model.materials) {
+      const [r, g, b] = m.pbrMetallicRoughness.baseColorFactor;
+      const lum = 0.3 * r + 0.59 * g + 0.11 * b;
+      const blue = b > r + 0.2; // the cart in the URDF is blue
+      m.pbrMetallicRoughness.setBaseColorFactor(blue ? [0.16, 0.17, 0.18, 1] : lum > 0.4 ? [0.31, 0.94, 0.79, 1] : [0.55, 0.57, 0.6, 1]);
+      m.pbrMetallicRoughness.setMetallicFactor(blue ? 0.6 : 0.2);
+      m.pbrMetallicRoughness.setRoughnessFactor(0.45);
     }
-    if (robot && modelWrap && !userOrbit && getComputedStyle(robot.parentElement).position === 'sticky') {
-      const r = modelWrap.getBoundingClientRect();
-      const t = Math.min(1, Math.max(0, -r.top / (r.height - vh)));
-      robot.cameraOrbit = `${-30 + t * 300}deg ${80 - t * 15}deg auto`;
+  });
+
+  /* ---------- SLAM map on canvas ---------- */
+  const canvas = document.getElementById('map');
+  const story = document.querySelector('.story');
+  const chapters = [...document.querySelectorAll('.chapter')];
+  const label = document.getElementById('stage-label');
+  const LABELS = {
+    problem: 'Intel RealSense depth camera',
+    mapping: 'RTAB-Map occupancy grid, drawn as the camera explores',
+    localization: 'Robot pose on the saved map',
+    navigation: 'Planned route through free space (illustrative)',
+    result: 'First map · 9 Nov 2026 · 0.05 m per cell',
+  };
+  const ctx = canvas.getContext('2d');
+  const S = 3; // canvas px per map cell
+  let W = 0, H = 0, walls = [], freeLayer = null, path = [], start = null;
+  const ACC = '#4ff0c9';
+
+  const img = new Image();
+  img.src = 'assets/rtabmap.png';
+  img.onload = () => {
+    W = img.width; H = img.height;
+    canvas.width = W * S; canvas.height = H * S;
+    const off = document.createElement('canvas'); off.width = W; off.height = H;
+    const o = off.getContext('2d'); o.drawImage(img, 0, 0);
+    const px = o.getImageData(0, 0, W, H).data;
+    const free = new Uint8Array(W * H), occ = new Uint8Array(W * H);
+    const fl = o.createImageData(W, H);
+    for (let i = 0; i < W * H; i++) {
+      const v = px[i * 4];
+      if (v > 220) { free[i] = 1; fl.data.set([22, 30, 29, 255], i * 4); }
+      else if (v < 90) occ[i] = 1;
+    }
+    o.putImageData(fl, 0, 0);
+    freeLayer = off;
+
+    // path: BFS on free cells kept 3 cells away from walls
+    const safe = new Uint8Array(W * H);
+    const R = 3;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (!free[y * W + x]) continue;
+      let ok = 1;
+      for (let dy = -R; dy <= R && ok; dy++) for (let dx = -R; dx <= R; dx++) {
+        const xx = x + dx, yy = y + dy;
+        if (xx < 0 || yy < 0 || xx >= W || yy >= H || occ[yy * W + xx]) { ok = 0; break; }
+      }
+      safe[y * W + x] = ok;
+    }
+    // start: safe cell nearest the free-space centroid's left side
+    let sx = 0, sy = 0, n = 0;
+    for (let i = 0; i < W * H; i++) if (safe[i]) { sx += i % W; sy += (i / W) | 0; n++; }
+    if (n) {
+      const cx = sx / n, cy = sy / n;
+      let best = -1, bd = 1e9;
+      for (let i = 0; i < W * H; i++) if (safe[i]) {
+        const d = Math.hypot(i % W - (cx - W * 0.25), ((i / W) | 0) - cy);
+        if (d < bd) { bd = d; best = i; }
+      }
+      const prev = new Int32Array(W * H).fill(-1), q = [best]; prev[best] = best;
+      let last = best;
+      for (let h = 0; h < q.length; h++) {
+        const c = q[h]; last = c;
+        const x = c % W, y = (c / W) | 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const xx = x + dx, yy = y + dy, k = yy * W + xx;
+          if (xx >= 0 && yy >= 0 && xx < W && yy < H && safe[k] && prev[k] < 0) { prev[k] = c; q.push(k); }
+        }
+      }
+      const raw = [];
+      for (let c = last; ; c = prev[c]) { raw.push([c % W, (c / W) | 0]); if (c === best) break; }
+      raw.reverse();
+      // downsample and smooth (moving average) for a natural-looking route
+      const ds = raw.filter((_, i) => i % 3 === 0 || i === raw.length - 1);
+      path = ds.map((_, i) => {
+        let ax = 0, ay = 0, k = 0;
+        for (let j = Math.max(0, i - 4); j <= Math.min(ds.length - 1, i + 4); j++) { ax += ds[j][0]; ay += ds[j][1]; k++; }
+        return [ax / k, ay / k];
+      });
+      start = path[0];
+    }
+    // walls revealed outward from the start, like a sensor sweeping the room
+    const s0 = start || [W / 2, H / 2];
+    for (let i = 0; i < W * H; i++) if (occ[i]) walls.push([i % W, (i / W) | 0, Math.hypot(i % W - s0[0], ((i / W) | 0) - s0[1])]);
+    walls.sort((a, b) => a[2] - b[2]);
+    update();
+  };
+
+  function draw(m, l, nv, t) {
+    if (!W) return;
+    const u = Math.max(1, canvas.width / (canvas.clientWidth || canvas.width)); // canvas px per CSS px
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // free space fades in with mapping
+    ctx.globalAlpha = Math.min(1, m * 1.4);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(freeLayer, 0, 0, W * S, H * S);
+    ctx.globalAlpha = 1;
+    // walls sweep outward
+    const k = Math.floor(walls.length * Math.min(1, m));
+    ctx.fillStyle = ACC;
+    ctx.shadowColor = ACC; ctx.shadowBlur = 4 * u;
+    for (let i = 0; i < k; i++) ctx.fillRect(walls[i][0] * S, walls[i][1] * S, S, S);
+    ctx.shadowBlur = 0;
+    if (!path.length) return;
+    // sensing radius while mapping
+    if (m > 0 && m < 1) {
+      const r = walls[Math.max(0, k - 1)]?.[2] || 0;
+      ctx.strokeStyle = 'rgba(79,240,201,.35)'; ctx.lineWidth = 1.5 * u;
+      ctx.beginPath(); ctx.arc(start[0] * S, start[1] * S, r * S, 0, Math.PI * 2); ctx.stroke();
+    }
+    // route
+    const pn = Math.max(1, Math.floor(path.length * nv));
+    if (nv > 0) {
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5 * u; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.setLineDash([2 * u, 7 * u]);
+      ctx.beginPath(); path.slice(0, pn).forEach(([x, y], i) => i ? ctx.lineTo(x * S, y * S) : ctx.moveTo(x * S, y * S)); ctx.stroke();
+      ctx.setLineDash([]);
+      const g = path[path.length - 1];
+      ctx.strokeStyle = ACC; ctx.lineWidth = 2 * u;
+      ctx.beginPath(); ctx.arc(g[0] * S, g[1] * S, 9 * u, 0, Math.PI * 2); ctx.stroke();
+    }
+    // robot
+    if (l > 0) {
+      const [x, y] = path[Math.min(path.length - 1, pn - 1)];
+      const nx = path[Math.min(path.length - 1, pn + 2)];
+      const ang = Math.atan2(nx[1] - y, nx[0] - x) || 0;
+      const unc = ((1 - Math.min(1, l)) * 40 + 12 + Math.sin(t / 300) * 2) * u;
+      ctx.fillStyle = 'rgba(79,240,201,.12)';
+      ctx.beginPath(); ctx.arc(x * S, y * S, unc, 0, Math.PI * 2); ctx.fill();
+      ctx.save(); ctx.translate(x * S, y * S); ctx.rotate(ang); ctx.scale(u, u);
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-7, 7); ctx.lineTo(-4, 0); ctx.lineTo(-7, -7); ctx.closePath(); ctx.fill();
+      ctx.restore();
     }
   }
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
-  frame();
 
-  // On mobile (no sticky), fall back to auto-rotate
-  if (robot && matchMedia('(max-width:760px)').matches) robot.setAttribute('auto-rotate', '');
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  function progress(ch) {
+    const r = ch.getBoundingClientRect(), vh = innerHeight;
+    return clamp((vh * 0.75 - r.top) / (r.height * 0.8));
+  }
+  let ticking = false;
+  function update(t = performance.now()) {
+    ticking = false;
+    const vh = innerHeight;
+    let active = chapters[0];
+    for (const c of chapters) {
+      const r = c.getBoundingClientRect();
+      if (r.top < vh * 0.55) active = c;
+    }
+    chapters.forEach((c) => c.classList.toggle('on', c === active));
+    const name = active.dataset.ch;
+    story.dataset.active = name;
+    label.textContent = LABELS[name];
+    if (reduce) { draw(1, 1, name === 'navigation' || name === 'result' ? 1 : 0, 0); return; }
+    const p = Object.fromEntries(chapters.map((c) => [c.dataset.ch, progress(c)]));
+    const mapping = name === 'problem' ? 0 : clamp(p.mapping * 1.15);
+    draw(mapping, p.localization, p.navigation, t);
+  }
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  // gentle pulse on the robot's pose while localizing
+  if (!reduce) (function loop(t) { if (story.dataset.active === 'localization') update(t); requestAnimationFrame(loop); })();
+  update();
 })();
