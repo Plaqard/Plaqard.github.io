@@ -16,34 +16,69 @@
   const panels = [...document.querySelectorAll('.panel')];
   const LABELS = {
     xlerobot: 'First RTAB-Map room map, 0.05 m per cell. Route is illustrative.',
-    rover: 'Stereo detection pipeline (illustrative)',
-    theater: 'Planetarium scenes, scripted from Python',
-    nist: 'Agent context use, before and after compaction',
-    huibin: 'Each dot is about 128 of the 42,936 images',
-    nycu: 'Frame rate in mobile VR (FPS)',
+    rover: 'Detections on the rover camera feed (illustrative)',
+    theater: 'Live Digistar scene entities as Python objects (illustrative)',
+    nist: 'Schema lookup, query, then token-aware compaction',
+    huibin: 'Samples across the 72 h window, scored by one network with two heads',
+    nycu: 'The same object rendered at each measured frame rate',
   };
 
-  /* dot grid: 336 dots for 42,936 images */
-  const grid = document.getElementById('dotgrid');
-  const DOTS = 24 * 14;
-  grid.innerHTML = '<i></i>'.repeat(DOTS);
-  const dots = [...grid.children];
-  let litCount = -1;
-  function lightDots(n) {
-    if (n === litCount) return;
-    dots.forEach((d, i) => d.classList.toggle('lit', i < n));
-    litCount = n;
-  }
-
-  /* star field for the planetarium panel (seeded so it is stable) */
+  /* planetarium dome: seeded star field */
   let seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   let stars = '';
-  for (let i = 0; i < 220; i++) {
-    const r = Math.sqrt(rnd()) * 140, a = rnd() * Math.PI * 2, s = rnd();
-    stars += `<circle cx="${(r * Math.cos(a)).toFixed(1)}" cy="${(r * Math.sin(a)).toFixed(1)}" r="${(0.25 + s * s * 1.1).toFixed(2)}" fill="${s > 0.93 ? '#b8a4ff' : '#fff'}" opacity="${(0.35 + s * 0.65).toFixed(2)}"/>`;
+  for (let i = 0; i < 260; i++) {
+    const r = Math.sqrt(rnd()) * 125, a = rnd() * Math.PI * 2, s = rnd();
+    stars += `<circle cx="${(102 + r * Math.cos(a)).toFixed(1)}" cy="${(110 + r * Math.sin(a)).toFixed(1)}" r="${(0.3 + s * s * 1.2).toFixed(2)}" fill="${s > 0.94 ? '#b8a4ff' : '#fff'}" opacity="${(0.3 + s * 0.7).toFixed(2)}"/>`;
   }
-  document.getElementById('stars').innerHTML = `<g>${stars}</g>`;
+  // a faint constellation
+  stars += '<path d="M60 140 L78 122 L96 128 L112 150 L90 168" fill="none" stroke="#b8a4ff" stroke-opacity=".35" stroke-width=".7"/>';
+  document.getElementById('domeStars').innerHTML = stars;
+
+  /* NYCU: the same cube drawn at 72 FPS (as gaussian splats) and 9 FPS (as a mesh) */
+  const fpsCans = [...document.querySelectorAll('.fpscan')];
+  const CV = [];
+  for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) CV.push([x, y, z]);
+  const EDGES = [];
+  CV.forEach((a, i) => CV.forEach((b, j) => { if (j > i && a.filter((v, k) => v !== b[k]).length === 1) EDGES.push([i, j]); }));
+  const SPLATS = [];
+  for (const [i, j] of EDGES) for (let t = 0; t <= 1.001; t += 0.2) SPLATS.push(CV[i].map((v, k) => v + (CV[j][k] - v) * t));
+  function project([x, y, z], ang, w) {
+    const ca = Math.cos(ang), sa = Math.sin(ang), tx = -0.42, ct = Math.cos(tx), st = Math.sin(tx);
+    let X = x * ca + z * sa, Z = -x * sa + z * ca, Y = y;
+    const Y2 = Y * ct - Z * st, Z2 = Y * st + Z * ct;
+    const f = 3.2 / (Z2 + 4.6);
+    return [w / 2 + X * f * w * 0.3, w / 2 + Y2 * f * w * 0.3, Z2];
+  }
+  function drawFps(cv, t) {
+    const g = cv.getContext('2d'), w = cv.width, fps = +cv.dataset.fps;
+    const ang = (Math.floor((t / 1000) * fps) / fps) * 1.05; // radians per second, sampled at fps
+    g.clearRect(0, 0, w, w);
+    if (cv.dataset.mode === 'mesh') {
+      const P = CV.map((p) => project(p, ang, w));
+      g.strokeStyle = '#8f8aa3'; g.lineWidth = 2;
+      g.beginPath(); for (const [i, j] of EDGES) { g.moveTo(P[i][0], P[i][1]); g.lineTo(P[j][0], P[j][1]); } g.stroke();
+      g.fillStyle = '#d9d4ea'; for (const p of P) { g.beginPath(); g.arc(p[0], p[1], 3, 0, 7); g.fill(); }
+    } else {
+      const P = SPLATS.map((p) => project(p, ang, w)).sort((a, b) => b[2] - a[2]);
+      for (const [x, y, z] of P) {
+        const r = 14 - z * 3, grd = g.createRadialGradient(x, y, 0, x, y, r);
+        grd.addColorStop(0, 'rgba(184,164,255,.85)'); grd.addColorStop(1, 'rgba(184,164,255,0)');
+        g.fillStyle = grd; g.beginPath(); g.ellipse(x, y, r, r * 0.7, ang + z, 0, 7); g.fill();
+      }
+    }
+  }
+  let fpsRunning = false;
+  function fpsLoop(t) {
+    if (story.dataset.active !== 'nycu') { fpsRunning = false; return; }
+    fpsCans.forEach((c) => drawFps(c, t));
+    requestAnimationFrame(fpsLoop);
+  }
+  function startFps() {
+    if (reduce) { fpsCans.forEach((c) => drawFps(c, 600)); return; }
+    if (!fpsRunning) { fpsRunning = true; requestAnimationFrame(fpsLoop); }
+  }
+  fpsCans.forEach((c) => drawFps(c, 600));
   const ctx = canvas.getContext('2d');
   const S = 3; // canvas px per map cell
   let W = 0, H = 0, walls = [], freeLayer = null, path = [], start = null;
@@ -186,12 +221,11 @@
       story.dataset.active = name;
       panels.forEach((p) => p.classList.toggle('on', p.dataset.for === name));
       label.textContent = LABELS[name];
+      if (name === 'nycu') startFps();
     }
-    if (reduce) { draw(1, 1, 1, 0); lightDots(DOTS); return; }
+    if (reduce) { draw(1, 1, 1, 0); return; }
     const px = progress(chapters[0]);
     if (name === 'xlerobot') draw(clamp(px * 2), clamp((px - 0.4) * 4), clamp((px - 0.5) * 2.2), t);
-    const ph = progress(document.querySelector('[data-ch="huibin"]'));
-    lightDots(Math.round(clamp(ph * 1.5) * DOTS));
   }
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   addEventListener('scroll', onScroll, { passive: true });

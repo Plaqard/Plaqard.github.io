@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=17">
 <!-- import map must come before any module preload, or Firefox ignores it -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
@@ -64,37 +64,88 @@
         <div class="panel" data-for="xlerobot"><canvas id="map" width="1090" height="582"></canvas></div>
 
         <div class="panel" data-for="rover">
-          <div class="vis rover">
-            <div class="eye"><i class="box"></i></div>
-            <div class="eye"><i class="box"></i></div>
-            <div class="flow"><span>ZED stereo</span><span>YOLOv8</span><span>ROS</span></div>
+          <div class="vis hud">
+            <svg viewBox="0 0 320 220" aria-hidden="true">
+              <defs>
+                <linearGradient id="depth" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#b8a4ff" stop-opacity="0"/>
+                  <stop offset="1" stop-color="#b8a4ff" stop-opacity=".22"/>
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="320" height="220" fill="#0d0b13"/>
+              <path d="M0 92 Q60 80 110 88 T210 84 T320 90 L320 220 L0 220Z" fill="url(#depth)"/>
+              <g class="grid" stroke="#b8a4ff" stroke-opacity=".16" stroke-width=".6" fill="none">
+                <path d="M160 86 L-60 220 M160 86 L20 220 M160 86 L100 220 M160 86 L160 220 M160 86 L220 220 M160 86 L300 220 M160 86 L380 220"/>
+                <path d="M0 98 H320 M0 112 H320 M0 132 H320 M0 160 H320 M0 198 H320"/>
+              </g>
+              <path d="M0 92 Q60 80 110 88 T210 84 T320 90" fill="none" stroke="#b8a4ff" stroke-opacity=".5" stroke-width=".8"/>
+              <!-- objects -->
+              <g fill="#d9d4ea">
+                <path d="M92 168 l14 -40 l14 40z" opacity=".9"/><rect x="88" y="166" width="36" height="5" rx="1" opacity=".7"/>
+                <ellipse cx="236" cy="150" rx="20" ry="11" opacity=".55"/>
+                <rect x="178" y="104" width="4" height="22" opacity=".7"/><rect x="172" y="100" width="16" height="9" rx="1" opacity=".85"/>
+              </g>
+              <!-- detections -->
+              <g class="det d1"><path d="M82 122 h8 M82 122 v8 M130 122 h-8 M130 122 v8 M82 176 h8 M82 176 v-8 M130 176 h-8 M130 176 v-8"/><rect x="82" y="112" width="34" height="9" rx="1.5"/><text x="85" y="119">target</text></g>
+              <g class="det d2"><path d="M166 94 h6 M166 94 v6 M194 94 h-6 M194 94 v6 M166 130 h6 M166 130 v-6 M194 130 h-6 M194 130 v-6"/><rect x="166" y="84" width="34" height="9" rx="1.5"/><text x="169" y="91">target</text></g>
+              <g class="det d3"><path d="M210 134 h7 M210 134 v7 M262 134 h-7 M262 134 v7 M210 166 h7 M210 166 v-7 M262 166 h-7 M262 166 v-7"/><rect x="210" y="124" width="34" height="9" rx="1.5"/><text x="213" y="131">target</text></g>
+              <line class="scan" x1="0" x2="320" y1="0" y2="0" stroke="#b8a4ff" stroke-opacity=".35"/>
+              <g class="hudtxt"><text x="12" y="18">ZED · LEFT</text><text x="308" y="18" text-anchor="end">YOLOv8</text>
+                <path d="M154 110 h12 M160 104 v12" stroke="#f4f2fa" stroke-opacity=".5"/></g>
+            </svg>
           </div>
         </div>
 
         <div class="panel" data-for="theater">
-          <div class="vis dome"><svg id="stars" viewBox="-100 -100 200 200" preserveAspectRatio="xMidYMid slice"></svg>
-            <div class="flow"><span>Digistar</span><span>Python</span></div>
+          <div class="vis domevis">
+            <svg viewBox="0 0 320 220" aria-hidden="true">
+              <defs><clipPath id="domeclip"><circle cx="102" cy="110" r="88"/></clipPath>
+                <radialGradient id="domebg"><stop offset="0" stop-color="#1a1530"/><stop offset="1" stop-color="#0b0912"/></radialGradient></defs>
+              <circle cx="102" cy="110" r="88" fill="url(#domebg)" stroke="#2c2740"/>
+              <g clip-path="url(#domeclip)"><g id="domeStars" class="sky"></g></g>
+              <g class="planet"><circle cx="130" cy="78" r="9" fill="#d9d4ea"/><ellipse cx="130" cy="78" rx="16" ry="4.5" fill="none" stroke="#b8a4ff" stroke-width="1.4" transform="rotate(-18 130 78)"/>
+                <circle class="pick" cx="130" cy="78" r="21" fill="none" stroke="#b8a4ff" stroke-width="1" stroke-dasharray="3 3"/></g>
+              <path class="wire" d="M151 78 C 175 78, 178 70, 200 70" fill="none" stroke="#b8a4ff" stroke-width="1"/>
+              <g class="obj">
+                <rect x="200" y="50" width="108" height="92" rx="8" fill="#0d0b13" stroke="#2c2740"/>
+                <text x="210" y="68" class="k">entity</text><text x="252" y="68" class="v">saturn</text>
+                <text x="210" y="86" class="k">class</text><text x="252" y="86" class="v">Planet</text>
+                <text x="210" y="104" class="k">.scale</text><text x="252" y="104" class="v">1.0</text>
+                <text x="210" y="122" class="k">.pos</text><text x="252" y="122" class="v">(ra, dec)</text>
+              </g>
+              <text x="254" y="160" class="cap" text-anchor="middle">live scene → Python object</text>
+            </svg>
           </div>
         </div>
 
         <div class="panel" data-for="nist">
-          <div class="vis nist">
-            <div class="flow"><span>AI agent</span><span>MCP server</span><span>Databases</span></div>
-            <div class="bars-h">
-              <div><label>Before</label><i style="--to:1"></i><b>100%</b></div>
-              <div><label>After</label><i class="acc" style="--to:.598"></i><b>59.8%</b></div>
+          <div class="vis nistvis">
+            <div class="chain"><span>AI agent</span><i></i><span class="hl">MCP server</span><i></i><span>Database</span></div>
+            <div class="schema"><b>schema</b><em>users</em><em>runs</em><em>samples</em><em>results</em></div>
+            <div class="result">
+              <div class="rows"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="compact"><p class="sum">structured summary</p><i></i><i></i><i></i><p class="samp">+ representative samples</p></div>
             </div>
+            <div class="meter"><label>context</label><div><i></i></div><b><span class="m0">100%</span><span class="m1">59.8%</span></b></div>
           </div>
         </div>
 
         <div class="panel" data-for="huibin">
-          <div class="vis dots"><div id="dotgrid"></div></div>
+          <div class="vis cnn">
+            <div class="tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><u class="hlbox"></u></div>
+            <div class="axis-lab"><span>0 h</span><span>storage time</span><span>72 h</span></div>
+            <div class="net"><span class="layer"></span><span class="layer"></span><span class="layer"></span><span class="layer"></span><b>ResNet-18<br><em>multi-task</em></b></div>
+            <div class="heads">
+              <div><label>quality class</label><b class="accent">99.5%</b><em>accuracy</em></div>
+              <div><label>storage time</label><b>±1.4 h</b><em>MAE over 72 h</em></div>
+            </div>
+          </div>
         </div>
 
         <div class="panel" data-for="nycu">
-          <div class="vis fps">
-            <div class="col"><i class="acc" style="--to:1"></i><b>72</b><label>3D Gaussian Splatting</label></div>
-            <div class="col"><i style="--to:.125"></i><b>9</b><label>Mesh</label></div>
+          <div class="vis fpsvis">
+            <div class="cell"><div class="view"><canvas class="fpscan" data-fps="72" data-mode="splat" width="240" height="240"></canvas></div><b class="accent">72 FPS</b><label>3D Gaussian Splatting</label></div>
+            <div class="cell"><div class="view"><canvas class="fpscan" data-fps="9" data-mode="mesh" width="240" height="240"></canvas></div><b>9 FPS</b><label>Mesh</label></div>
           </div>
         </div>
 
@@ -152,7 +203,7 @@
       <article class="chapter" data-ch="nycu" id="exp-nycu">
         <p class="num">2023 – 2024 · NYCU, Taiwan</p>
         <h3>Is Gaussian Splatting<br>VR's silver bullet?</h3>
-        <p>A 252-session VR user study comparing four 3D representations across 0, 3 and 6 degrees of freedom, on a Unity testbed I built. Gaussian Splatting held 72 FPS against 9 for meshes, with 99% less storage.</p>
+        <p>A 252-session VR user study comparing four 3D representations across 0, 3 and 6 degrees of freedom, on a Unity testbed I built. Gaussian Splatting held 72 FPS against 9 for meshes, while the testbed cut storage by 99%.</p>
         <div class="stat"><b class="accent">8×</b><span>frame rate over meshes, for mobile VR</span></div>
         <p class="xlinks"><a class="xlink" href="#pub-mipr">Paper →</a></p>
       </article>
@@ -208,7 +259,7 @@
   <span>© 2026 Charlie Hsu</span>
   <span>Built by hand. Map by RTAB-Map.</span>
 </footer>
-<script src="main.js?v=13" defer></script>
+<script src="main.js?v=15" defer></script>
 <script type="module" src="hero3d.js?v=11"></script>
 </body>
 </html>
