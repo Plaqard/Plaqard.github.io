@@ -23,7 +23,7 @@
   const ctx = canvas.getContext('2d');
   const S = 3; // canvas px per map cell
   let W = 0, H = 0, walls = [], freeLayer = null, path = [], start = null;
-  const ACC = '#4ff0c9';
+  const ACC = '#b8a4ff';
 
   const img = new Image();
   img.src = 'assets/rtabmap.png';
@@ -37,7 +37,7 @@
     const fl = o.createImageData(W, H);
     for (let i = 0; i < W * H; i++) {
       const v = px[i * 4];
-      if (v > 220) { free[i] = 1; fl.data.set([22, 30, 29, 255], i * 4); }
+      if (v > 220) { free[i] = 1; fl.data.set([27, 24, 40, 255], i * 4); }
       else if (v < 90) occ[i] = 1;
     }
     o.putImageData(fl, 0, 0);
@@ -113,7 +113,7 @@
     // sensing radius while mapping
     if (m > 0 && m < 1) {
       const r = walls[Math.max(0, k - 1)]?.[2] || 0;
-      ctx.strokeStyle = 'rgba(79,240,201,.35)'; ctx.lineWidth = 1.5 * u;
+      ctx.strokeStyle = 'rgba(184,164,255,.4)'; ctx.lineWidth = 1.5 * u;
       ctx.beginPath(); ctx.arc(start[0] * S, start[1] * S, r * S, 0, Math.PI * 2); ctx.stroke();
     }
     // route
@@ -133,7 +133,7 @@
       const nx = path[Math.min(path.length - 1, pn + 2)];
       const ang = Math.atan2(nx[1] - y, nx[0] - x) || 0;
       const unc = ((1 - Math.min(1, l)) * 40 + 12 + Math.sin(t / 300) * 2) * u;
-      ctx.fillStyle = 'rgba(79,240,201,.12)';
+      ctx.fillStyle = 'rgba(184,164,255,.14)';
       ctx.beginPath(); ctx.arc(x * S, y * S, unc, 0, Math.PI * 2); ctx.fill();
       ctx.save(); ctx.translate(x * S, y * S); ctx.rotate(ang); ctx.scale(u, u);
       ctx.fillStyle = '#fff';

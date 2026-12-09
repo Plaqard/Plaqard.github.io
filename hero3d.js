@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const el = document.getElementById('hero-3d');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ACCENT = 0x4ff0c9;
+const ACCENT = 0xb8a4ff;
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
@@ -26,14 +26,14 @@ controls.autoRotate = false;
 controls.minPolarAngle = 0.6;
 controls.maxPolarAngle = 1.55;
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x0b0f0e, 1.6));
+scene.add(new THREE.HemisphereLight(0xf4f0ff, 0x0d0b14, 1.6));
 const key = new THREE.DirectionalLight(0xffffff, 2.4);
 key.position.set(-2, 3, 2);
 key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
 Object.assign(key.shadow.camera, { left: -1, right: 1, top: 1, bottom: -1, near: 0.5, far: 8 });
 scene.add(key);
-const rim = new THREE.DirectionalLight(0xbfeee2, 0.6);
+const rim = new THREE.DirectionalLight(0xd2c6ff, 0.8);
 rim.position.set(2, 1.5, -2);
 scene.add(rim);
 
@@ -66,7 +66,7 @@ robot.traverse((o) => {
   const c = m.color;
   const blue = c.b > c.r + 0.15;
   const lum = 0.3 * c.r + 0.59 * c.g + 0.11 * c.b;
-  m.color.set(blue ? 0x2a2d31 : lum > 0.25 ? 0xd9dde1 : 0x6b7075);
+  m.color.set(blue ? 0x2c2838 : lum > 0.25 ? 0xdedbe6 : 0x6f6a7c);
   m.metalness = blue ? 0.55 : 0.15;
   m.roughness = 0.5;
   o.material = m;
@@ -91,7 +91,7 @@ for (const [k, v] of Object.entries(REST_L)) setJoint(k, v);
 // table + cube live in the robot's own (ROS, z-up) frame so the solved poses line up
 const world = robot.getObjectByName('world');
 const tz = demo.table_z, cs = demo.cube;
-const tableMat = new THREE.MeshStandardMaterial({ color: 0x1c1f22, roughness: 0.6, metalness: 0.3 });
+const tableMat = new THREE.MeshStandardMaterial({ color: 0x1e1b27, roughness: 0.6, metalness: 0.3 });
 const table = new THREE.Group();
 const top = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.42, 0.025), tableMat);
 top.position.set(-0.33, 0.145, tz - 0.0125);
