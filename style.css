@@ -136,9 +136,9 @@ h1{font-size:clamp(76px,13vw,184px);line-height:.86;letter-spacing:-.035em;font-
 .hlbox{position:absolute;left:0;top:-3px;width:calc((100% - 40px)/9 + 0px);aspect-ratio:1;margin-top:0;border:2px solid var(--accent);border-radius:8px;box-sizing:content-box;padding:1px;transform:translateX(-3px);animation:hop 9s steps(9) infinite}
 @keyframes hop{from{left:0}to{left:calc(100% + 5px)}}
 .axis-lab{display:flex;justify-content:space-between}
-.net{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-.net .layer{width:10px;border-radius:3px;background:linear-gradient(var(--accent),#6b5fb0);animation:fire 1.8s ease-in-out infinite}
-.net .layer:nth-child(1){height:40px}.net .layer:nth-child(2){height:32px;animation-delay:.15s}.net .layer:nth-child(3){height:24px;animation-delay:.3s}.net .layer:nth-child(4){height:16px;animation-delay:.45s}
+.net{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;gap:5px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.net .layer{width:12px;border-radius:3px;background:linear-gradient(var(--accent),#6b5fb0);animation:fire 1.8s ease-in-out infinite}
+.net .layer:nth-child(1){height:56px}.net .layer:nth-child(2){height:44px;animation-delay:.15s}.net .layer:nth-child(3){height:32px;animation-delay:.3s}.net .layer:nth-child(4){height:20px;animation-delay:.45s}
 @keyframes fire{50%{opacity:.35}}
 .net b{margin-left:14px;font:700 15px/1.2 var(--display);color:var(--fg)}.net b em{font:500 10px var(--mono);color:var(--muted);font-style:normal}
 .heads{display:grid;grid-template-columns:1fr 1fr;gap:10px}
