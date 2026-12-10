@@ -65,10 +65,10 @@
   let stars = '';
   for (let i = 0; i < 260; i++) {
     const r = Math.sqrt(rnd()) * 125, a = rnd() * Math.PI * 2, s = rnd();
-    stars += `<circle cx="${(102 + r * Math.cos(a)).toFixed(1)}" cy="${(110 + r * Math.sin(a)).toFixed(1)}" r="${(0.3 + s * s * 1.2).toFixed(2)}" fill="${s > 0.94 ? '#b8a4ff' : '#fff'}" opacity="${(0.3 + s * 0.7).toFixed(2)}"/>`;
+    stars += `<circle cx="${(102 + r * Math.cos(a)).toFixed(1)}" cy="${(110 + r * Math.sin(a)).toFixed(1)}" r="${(0.3 + s * s * 1.2).toFixed(2)}" fill="${s > 0.94 ? '#ffcf5c' : '#fff'}" opacity="${(0.3 + s * 0.7).toFixed(2)}"/>`;
   }
   // a faint constellation
-  stars += '<path d="M60 140 L78 122 L96 128 L112 150 L90 168" fill="none" stroke="#b8a4ff" stroke-opacity=".35" stroke-width=".7"/>';
+  stars += '<path d="M60 140 L78 122 L96 128 L112 150 L90 168" fill="none" stroke="#ffcf5c" stroke-opacity=".35" stroke-width=".7"/>';
   document.getElementById('domeStars').innerHTML = stars;
 
   /* NYCU: the same cube drawn at 72 FPS (as gaussian splats) and 9 FPS (as a mesh) */
@@ -92,14 +92,14 @@
     g.clearRect(0, 0, w, w);
     if (cv.dataset.mode === 'mesh') {
       const P = CV.map((p) => project(p, ang, w));
-      g.strokeStyle = '#8f8aa3'; g.lineWidth = 2;
+      g.strokeStyle = '#a6c0df'; g.lineWidth = 2;
       g.beginPath(); for (const [i, j] of EDGES) { g.moveTo(P[i][0], P[i][1]); g.lineTo(P[j][0], P[j][1]); } g.stroke();
-      g.fillStyle = '#d9d4ea'; for (const p of P) { g.beginPath(); g.arc(p[0], p[1], 3, 0, 7); g.fill(); }
+      g.fillStyle = '#dce8f7'; for (const p of P) { g.beginPath(); g.arc(p[0], p[1], 3, 0, 7); g.fill(); }
     } else {
       const P = SPLATS.map((p) => project(p, ang, w)).sort((a, b) => b[2] - a[2]);
       for (const [x, y, z] of P) {
         const r = 14 - z * 3, grd = g.createRadialGradient(x, y, 0, x, y, r);
-        grd.addColorStop(0, 'rgba(184,164,255,.85)'); grd.addColorStop(1, 'rgba(184,164,255,0)');
+        grd.addColorStop(0, 'rgba(255,207,92,.85)'); grd.addColorStop(1, 'rgba(255,207,92,0)');
         g.fillStyle = grd; g.beginPath(); g.ellipse(x, y, r, r * 0.7, ang + z, 0, 7); g.fill();
       }
     }
@@ -118,7 +118,7 @@
   const ctx = canvas.getContext('2d');
   const S = 3; // canvas px per map cell
   let W = 0, H = 0, walls = [], freeLayer = null, path = [], start = null;
-  const ACC = '#b8a4ff';
+  const ACC = '#ffcf5c';
 
   const img = new Image();
   img.src = 'assets/rtabmap.png';
@@ -132,7 +132,7 @@
     const fl = o.createImageData(W, H);
     for (let i = 0; i < W * H; i++) {
       const v = px[i * 4];
-      if (v > 220) { free[i] = 1; fl.data.set([27, 24, 40, 255], i * 4); }
+      if (v > 220) { free[i] = 1; fl.data.set([243, 248, 255, 46], i * 4); }
       else if (v < 90) occ[i] = 1;
     }
     o.putImageData(fl, 0, 0);
@@ -200,21 +200,21 @@
     ctx.globalAlpha = 1;
     // walls sweep outward
     const k = Math.floor(walls.length * Math.min(1, m));
-    ctx.fillStyle = ACC;
-    ctx.shadowColor = ACC; ctx.shadowBlur = 4 * u;
+    ctx.fillStyle = '#f3f8ff';
+    ctx.shadowColor = '#f3f8ff'; ctx.shadowBlur = 4 * u;
     for (let i = 0; i < k; i++) ctx.fillRect(walls[i][0] * S, walls[i][1] * S, S, S);
     ctx.shadowBlur = 0;
     if (!path.length) return;
     // sensing radius while mapping
     if (m > 0 && m < 1) {
       const r = walls[Math.max(0, k - 1)]?.[2] || 0;
-      ctx.strokeStyle = 'rgba(184,164,255,.4)'; ctx.lineWidth = 1.5 * u;
+      ctx.strokeStyle = 'rgba(255,207,92,.4)'; ctx.lineWidth = 1.5 * u;
       ctx.beginPath(); ctx.arc(start[0] * S, start[1] * S, r * S, 0, Math.PI * 2); ctx.stroke();
     }
     // route
     const pn = Math.max(1, Math.floor(path.length * nv));
     if (nv > 0) {
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5 * u; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = ACC; ctx.lineWidth = 2.5 * u; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.setLineDash([2 * u, 7 * u]);
       ctx.beginPath(); path.slice(0, pn).forEach(([x, y], i) => i ? ctx.lineTo(x * S, y * S) : ctx.moveTo(x * S, y * S)); ctx.stroke();
       ctx.setLineDash([]);
@@ -228,7 +228,7 @@
       const nx = path[Math.min(path.length - 1, pn + 2)];
       const ang = Math.atan2(nx[1] - y, nx[0] - x) || 0;
       const unc = ((1 - Math.min(1, l)) * 40 + 12 + Math.sin(t / 300) * 2) * u;
-      ctx.fillStyle = 'rgba(184,164,255,.14)';
+      ctx.fillStyle = 'rgba(255,207,92,.14)';
       ctx.beginPath(); ctx.arc(x * S, y * S, unc, 0, Math.PI * 2); ctx.fill();
       ctx.save(); ctx.translate(x * S, y * S); ctx.rotate(ang); ctx.scale(u, u);
       ctx.fillStyle = '#fff';

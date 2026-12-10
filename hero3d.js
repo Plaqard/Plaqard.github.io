@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const el = document.getElementById('hero-3d');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ACCENT = 0xb8a4ff;
+const ACCENT = 0xffcf5c;
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
@@ -37,9 +37,9 @@ const rim = new THREE.DirectionalLight(0xd2c6ff, 0.8);
 rim.position.set(2, 1.5, -2);
 scene.add(rim);
 
-const ground = new THREE.Mesh(new THREE.CircleGeometry(1.6, 64), new THREE.ShadowMaterial({ opacity: 0.35 }));
-ground.rotation.x = -Math.PI / 2;
-ground.receiveShadow = true;
+const ground = new THREE.GridHelper(2.4, 24, 0xf3f8ff, 0xf3f8ff);
+ground.material.transparent = true;
+ground.material.opacity = 0.18;
 scene.add(ground);
 
 function resize() {
@@ -58,19 +58,15 @@ const [gltf, demo] = await Promise.all([
 const robot = gltf.scene;
 scene.add(robot);
 
-// palette: graphite cart, light arms, accent only on the object being moved
-robot.traverse((o) => {
-  if (!o.isMesh) return;
-  o.castShadow = true;
-  const m = o.material.clone();
-  const c = m.color;
-  const blue = c.b > c.r + 0.15;
-  const lum = 0.3 * c.r + 0.59 * c.g + 0.11 * c.b;
-  m.color.set(blue ? 0x2c2838 : lum > 0.25 ? 0xdedbe6 : 0x6f6a7c);
-  m.metalness = blue ? 0.55 : 0.15;
-  m.roughness = 0.5;
-  o.material = m;
-});
+// blueprint look: translucent blue solids with white drafted edges
+const fillMat = new THREE.MeshBasicMaterial({ color: 0x2a6fb5, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide });
+const edgeMat = new THREE.LineBasicMaterial({ color: 0xf3f8ff, transparent: true, opacity: 0.85 });
+function blueprint(o) {
+  o.material = fillMat;
+  o.castShadow = false;
+  o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 28), edgeMat));
+}
+robot.traverse((o) => { if (o.isMesh) blueprint(o); });
 
 // joints
 const J = {};
@@ -101,12 +97,12 @@ for (const [x, y] of [[-0.215, -0.055], [-0.445, -0.055], [-0.215, 0.345], [-0.4
   leg.position.set(x, y, (tz - 0.025) / 2);
   table.add(leg);
 }
-table.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+table.traverse((o) => { if (o.isMesh) blueprint(o); });
 world.add(table);
 
 const cube = new THREE.Mesh(
   new THREE.BoxGeometry(cs, cs, cs),
-  new THREE.MeshStandardMaterial({ color: ACCENT, emissive: ACCENT, emissiveIntensity: 0.25, roughness: 0.35 })
+  new THREE.MeshBasicMaterial({ color: ACCENT })
 );
 cube.castShadow = true;
 world.add(cube);
