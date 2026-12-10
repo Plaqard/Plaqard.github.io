@@ -54,7 +54,7 @@
     xlerobot: 'First RTAB-Map room map, 0.05 m per cell. Route is illustrative.',
     rover: 'Hammer detection on the rover camera feed (illustrative)',
     theater: 'Live Digistar scene entities as Python objects (illustrative)',
-    nist: 'Schema lookup, query, then token-aware compaction',
+    nist: 'User → agent → MCP → yabadaba → many databases, and back',
     huibin: 'Samples across the 72 h window, scored by one network with two heads',
     nycu: 'The same object rendered at each measured frame rate',
   };

@@ -121,6 +121,11 @@ h1{font-size:clamp(76px,13vw,184px);line-height:.86;letter-spacing:-.035em;font-
 .compact i{background:var(--accent);opacity:.75;width:60%}
 .compact .sum{margin:0 0 4px;color:var(--fg)}.compact .samp{margin:4px 0 0}
 @keyframes compin{0%,58%{opacity:0;transform:translateY(8px)}68%,94%{opacity:1;transform:none}100%{opacity:0}}
+.yaba{flex:1;min-height:0;width:100%;height:auto}
+.yaba text{text-anchor:middle;font-size:9.5px;fill:#f4f2fa}
+.yaba .nd rect{fill:var(--bg);stroke:var(--line)}.yaba .nd.hl rect{stroke:var(--accent)}.yaba .nd.hl text{fill:var(--accent)}
+.yaba .bar rect{fill:#1d1a28;stroke:var(--accent);stroke-opacity:.6}.yaba .bar text{fill:var(--accent);font-size:10.5px}.yaba .bar .sub{fill:#8f8aa3;font-size:7.5px}
+.yaba .db path{fill:#15121d;stroke:#3a3550}.yaba .db text{font-size:8px;fill:#cfc7f0}
 .meter{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:10px}
 .meter div{height:10px;border-radius:5px;background:#1d1a28;overflow:hidden}
 .meter div i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left;animation:meter 7s var(--ease) infinite}
@@ -259,6 +264,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .rise,.js .reveal{opacity:1!important;transform:none!important}
+  .yaba .dots{display:none}
   .hud .det,.domevis .obj,.schema em,.compact,.meter .m1{opacity:1!important}
   .domevis .wire{stroke-dashoffset:0}
   .rows,.meter .m0{opacity:0!important}
