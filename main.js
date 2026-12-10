@@ -283,3 +283,24 @@
   if (!reduce) addEventListener('scroll', () => { if (!pulsing && story.dataset.active === 'xlerobot') { pulsing = true; requestAnimationFrame(pulse); } }, { passive: true });
   update();
 })();
+
+// blueprint crosshair: follows the mouse and reads out page coordinates in "mm"
+(() => {
+  const box = document.querySelector('.coords');
+  if (!box || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  const cx = box.querySelector('.cx'), cy = box.querySelector('.cy');
+  const xv = document.getElementById('cxv'), yv = document.getElementById('cyv');
+  const pad = (n) => String(Math.round(n)).padStart(4, '0');
+  let raf = 0, x = 0, y = 0;
+  addEventListener('pointermove', (e) => {
+    x = e.clientX; y = e.clientY;
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      cx.style.transform = `translateY(${y}px)`; cy.style.transform = `translateX(${x}px)`;
+      xv.textContent = pad(x * 0.2646); yv.textContent = pad((y + scrollY) * 0.2646);
+      box.classList.add('on');
+    });
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => box.classList.remove('on'));
+})();

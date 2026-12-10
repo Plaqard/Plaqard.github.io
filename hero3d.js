@@ -11,6 +11,9 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true;
+renderer.localClippingEnabled = true;
+// drafting reveal: the drawing builds up from the floor
+const draft = new THREE.Plane(new THREE.Vector3(0, -1, 0), reduce ? 9 : 0);
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 el.appendChild(renderer.domElement);
 
@@ -59,8 +62,8 @@ const robot = gltf.scene;
 scene.add(robot);
 
 // blueprint look: translucent blue solids with white drafted edges
-const fillMat = new THREE.MeshBasicMaterial({ color: 0x2a6fb5, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide });
-const edgeMat = new THREE.LineBasicMaterial({ color: 0xf3f8ff, transparent: true, opacity: 0.85 });
+const fillMat = new THREE.MeshBasicMaterial({ color: 0x2a6fb5, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide, clippingPlanes: [draft] });
+const edgeMat = new THREE.LineBasicMaterial({ color: 0xf3f8ff, transparent: true, opacity: 0.85, clippingPlanes: [draft] });
 function blueprint(o) {
   o.material = fillMat;
   o.castShadow = false;
@@ -102,7 +105,7 @@ world.add(table);
 
 const cube = new THREE.Mesh(
   new THREE.BoxGeometry(cs, cs, cs),
-  new THREE.MeshBasicMaterial({ color: ACCENT })
+  new THREE.MeshBasicMaterial({ color: ACCENT, clippingPlanes: [draft] })
 );
 cube.castShadow = true;
 world.add(cube);
@@ -179,9 +182,11 @@ else pose(R0, 0);
 let visible = true;
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(el);
 const clock = new THREE.Clock();
+const t0 = performance.now();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
   if (!visible) return;
+  if (draft.constant < 9) { const s = (performance.now() - t0) / 1000; draft.constant = s > 2 ? 9 : s * 0.8; }
   if (!reduce && !freeze) step(dt);
   controls.update();
   renderer.render(scene, camera);
