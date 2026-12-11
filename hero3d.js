@@ -56,7 +56,7 @@ resize();
 
 const [gltf, demo] = await Promise.all([
   new GLTFLoader().loadAsync('assets/xlerobot-rig.glb?v=8'),
-  fetch('assets/xlerobot-demo.json?v=9').then((r) => r.json()),
+  fetch('assets/xlerobot-demo.json?v=10').then((r) => r.json()),
 ]);
 const robot = gltf.scene;
 scene.add(robot);
@@ -193,11 +193,18 @@ function liquid(r, h) {
 const cupBody = vessel(C.cup_d / 2, C.cup_h, false);
 // the cup is the thing being handled: draw it in the highlight colour, like the block
 const cupEdge = new THREE.LineBasicMaterial({ color: ACCENT, transparent: true, opacity: 0.95, clippingPlanes: [draft] });
-cupBody.traverse((o) => { if (o.isLineSegments) o.material = cupEdge; });
-const cupCoffee = liquid(C.cup_d / 2 - 0.002, C.cup_h * 0.7);
+const cupFill = new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide, clippingPlanes: [draft] });
+cupBody.traverse((o) => { if (o.isLineSegments) o.material = cupEdge; else if (o.isMesh) o.material = cupFill; });
+// coffee in the cup: the whole inside, cut off by a level plane so its surface stays flat as the cup tips
+const level = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+const cupLiquidMat = new THREE.MeshBasicMaterial({ color: ACCENT, side: THREE.DoubleSide, clippingPlanes: [draft, level] });
+const CUP_IN = C.cup_h - 0.003, FILL = 0.7; // full cup is 70% of the inside height
+const cupCoffee = new THREE.Mesh(new THREE.CylinderGeometry(C.cup_d / 2 - 0.002, C.cup_d / 2 * 0.92 - 0.002, CUP_IN, 32).rotateX(Math.PI / 2).translate(0, 0, CUP_IN / 2 + 0.002), cupLiquidMat);
 cupGroup.add(cupBody, cupCoffee);
 coffeeScene.add(cupGroup);
 const mug = vessel(C.mug_d / 2, C.mug_h, true);
+const mugFill = new THREE.MeshBasicMaterial({ color: 0xa9cdf2, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide, clippingPlanes: [draft] });
+mug.traverse((o) => { if (o.isMesh) o.material = mugFill; });
 const mugCoffee = liquid(C.mug_d / 2 - 0.002, C.mug_h * 0.72);
 mug.add(mugCoffee);
 mug.position.set(C.mug[0], C.mug[1], tz);
@@ -210,7 +217,7 @@ function homeCup() {
 }
 function resetCoffee() {
   homeCup();
-  remaining = 1; cupCoffee.scale.z = 1; cupCoffee.visible = true;
+  remaining = 1; cupCoffee.visible = true;
   mugCoffee.scale.z = 0.001; mugCoffee.visible = false;
   drops.forEach((d) => (d.life = 0));
 }
@@ -221,35 +228,41 @@ dropMesh.frustumCulled = false;
 coffeeScene.add(dropMesh);
 const drops = Array.from({ length: DROPS }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), life: 0 }));
 const M4 = new THREE.Matrix4(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
-const up = new THREE.Vector3(), lip = new THREE.Vector3(), side = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
+const up = new THREE.Vector3(), base = new THREE.Vector3(), lvl = new THREE.Vector3(), lip = new THREE.Vector3(), side = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
 let spawnAcc = 0;
 function pourStep(dt) {
   if (!coffeeScene.visible) return;
   // cup's axis and lowest point of its rim, in world (robot) frame
   cupGroup.updateMatrixWorld(true);
   up.set(0, 0, 1).applyQuaternion(cupGroup.getWorldQuaternion(qa)).applyQuaternion(world.getWorldQuaternion(qb).invert());
-  const tilt = Math.acos(THREE.MathUtils.clamp(up.z, -1, 1));
-  // the liquid can only leave once the cup tips past its fill line
-  const threshold = 1.15 + (1 - remaining) * 0.45;
-  const rate = cupGroup.parent === jaw && remaining > 0 ? THREE.MathUtils.clamp((tilt - threshold) * 1.6, 0, 1) : 0;
+  // the lowest point of the rim, where coffee leaves
+  world.worldToLocal(cupGroup.localToWorld(lip.set(0, 0, C.cup_h)));
+  side.copy(Z).addScaledVector(up, -up.z).negate();
+  if (side.lengthSq() > 1e-6) lip.addScaledVector(side.normalize(), C.cup_d / 2);
+  // coffee level: a flat plane through the axis at the filled height (volume-preserving while upright-ish);
+  // once the cup is past ~78 degrees, whatever is left sits at the lip and runs out
+  world.worldToLocal(cupGroup.localToWorld(base.set(0, 0, 0.002)));
+  const zRaw = base.z + FILL * CUP_IN * remaining * up.z;
+  const steep = up.z < 0.2;
+  const zL = steep ? lip.z : Math.min(zRaw, lip.z);
+  const held = cupGroup.parent === jaw;
+  const rate = held && remaining > 0 ? (steep ? 1 : THREE.MathUtils.clamp((zRaw - lip.z) / 0.008, 0, 1)) : 0;
   if (rate > 0) {
-    world.worldToLocal(cupGroup.localToWorld(lip.set(0, 0, C.cup_h)));
-    side.copy(Z).addScaledVector(up, -up.z).negate();
-    if (side.lengthSq() > 1e-6) lip.addScaledVector(side.normalize(), C.cup_d / 2);
-    remaining = Math.max(0, remaining - rate * dt * 0.5);
-    if (remaining < 0.06) remaining = 0;
+    remaining = Math.max(0, remaining - rate * dt * 0.55);
+    if (remaining < 0.04) remaining = 0;
     spawnAcc += rate * dt * 260;
     while (spawnAcc >= 1) {
       spawnAcc -= 1;
       const d = drops.find((x) => x.life <= 0);
       if (!d) break;
       d.p.copy(lip).add(new THREE.Vector3((Math.random() - 0.5) * 0.004, (Math.random() - 0.5) * 0.004, 0));
-      d.v.set(up.x, up.y, 0).normalize().multiplyScalar(0.05 + Math.random() * 0.03); d.v.z = 0.015;
+      d.v.set(up.x, up.y, 0).normalize().multiplyScalar(0.04 + Math.random() * 0.03); d.v.z = 0.01;
       d.life = 1;
     }
   }
-  cupCoffee.scale.z = Math.max(0.001, remaining);
-  cupCoffee.visible = remaining > 0.02 && tilt < 1.25;
+  // level plane in three.js world space (robot z is world y)
+  level.constant = world.localToWorld(lvl.set(base.x, base.y, zL)).y;
+  cupCoffee.visible = remaining > 0;
   const fill = 1 - remaining;
   mugCoffee.visible = fill > 0.02;
   mugCoffee.scale.z = Math.max(0.001, fill);
@@ -320,14 +333,14 @@ const qs = new URLSearchParams(location.search);
 const freeze = qs.get('pose');
 resetCoffee(); setScene(false); mixStep(1);
 // open on the coffee pour (?scene=block starts on the block instead)
-if (qs.get('scene') !== 'block' && !reduce && !freeze) { k = keys.findIndex((x) => x.ev === 'toCoffee') + 1; setScene(true); mix = 1; mixStep(0); }
+if (!reduce && (qs.get('scene') === 'coffee' || (qs.get('scene') !== 'block' && !freeze))) { k = keys.findIndex((x) => x.ev === 'toCoffee') + 1; setScene(true); mix = 1; mixStep(0); }
 if (freeze && (P[freeze] || CQ[freeze])) { setScene(!!CQ[freeze]); mix = CQ[freeze] ? 1 : 0; mixStep(0); pose(P[freeze] || CQ[freeze], CQ[freeze] ? JC : 0); }
 else if (reduce) pose(P.hoverA, 1);
 else pose(R0, 0);
 
 if (qs.has('debug')) window.__dbg = { THREE, camera, controls, world, jaw, cupGroup, mug, coffeeScene, graspInWorld, keys, get k() { return k; }, set k(v) { k = v; elapsed = 0; }, pose, CQ, JC,
   advance(sec) { for (let i = 0; i < sec * 60; i++) { step(1 / 60); mixStep(1 / 60); pourStep(1 / 60); } controls.update(); renderer.render(scene, camera); },
-  get remaining() { return remaining; } };
+  get remaining() { return remaining; }, renderer, scene, cube, drops, mugCoffee, cupCoffee, get mix() { return mix; } };
 let visible = true;
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(el);
 const clock = new THREE.Clock();
