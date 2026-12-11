@@ -56,7 +56,7 @@ resize();
 
 const [gltf, demo] = await Promise.all([
   new GLTFLoader().loadAsync('assets/xlerobot-rig.glb?v=8'),
-  fetch('assets/xlerobot-demo.json?v=8').then((r) => r.json()),
+  fetch('assets/xlerobot-demo.json?v=9').then((r) => r.json()),
 ]);
 const robot = gltf.scene;
 scene.add(robot);
@@ -129,6 +129,8 @@ function jawQuatInWorld() {
 
 // keyframes: pose, jaw (0 closed, 1 open), seconds to reach it, event on arrival
 const P = demo.poses, R0 = demo.rest;
+const C = demo.coffee, CQ = C.poses;
+const JC = (C.jaw_cup - demo.jaw_closed) / (demo.jaw_open - demo.jaw_closed); // jaw opening that just fits the cup
 const OPEN = demo.jaw_open, CLOSED = demo.jaw_closed;
 const keys = [
   { q: R0, jaw: 0, t: 0.01 },
@@ -148,13 +150,149 @@ const keys = [
   { q: P.graspA, jaw: 0, t: 1.0 },
   { q: P.graspA, jaw: 1, t: 0.45, ev: 'drop' },
   { q: P.liftA, jaw: 1, t: 0.8 },
-  { q: P.liftA, jaw: 1, t: 0.5, loop: 1 },
+  { q: R0, jaw: 0, t: 1.4, ev: 'toCoffee' },
+  ...coffeeKeys(),
+  { q: R0, jaw: 0, t: 1.4, ev: 'toBlock', loop: 1 },
 ];
+// ---------- scene 2: pour a cup of coffee into a mug ----------
+function coffeeKeys() {
+  return [
+    { q: CQ.pregrasp, jaw: 1, t: 1.8 },
+    { q: CQ.grasp, jaw: 1, t: 1.0 },
+    { q: CQ.grasp, jaw: JC, t: 0.45, ev: 'grabCup' },
+    { q: CQ.lift, jaw: JC, t: 0.9 },
+    { q: CQ.carry, jaw: JC, t: 1.4 },
+    { q: CQ.pour, jaw: JC, t: 1.3 },
+    { q: CQ.pour, jaw: JC, t: 1.6 },
+    { q: CQ.carry, jaw: JC, t: 1.1 },
+    { q: CQ.lift, jaw: JC, t: 1.4 },
+    { q: CQ.grasp, jaw: JC, t: 0.9 },
+    { q: CQ.grasp, jaw: 1, t: 0.45, ev: 'dropCup' },
+    { q: CQ.pregrasp, jaw: 1, t: 0.8 },
+  ];
+}
+const cupGroup = new THREE.Group(), coffeeScene = new THREE.Group();
+world.add(coffeeScene);
+const liquidMat = new THREE.MeshBasicMaterial({ color: ACCENT, clippingPlanes: [draft] });
+function vessel(r, h, handle) {
+  const g = new THREE.Group();
+  const wall = new THREE.CylinderGeometry(r, r * 0.92, h, 40, 1, true).rotateX(Math.PI / 2).translate(0, 0, h / 2);
+  const base = new THREE.CircleGeometry(r * 0.92, 40);
+  for (const geo of [wall, base]) { const m = new THREE.Mesh(geo); blueprint(m); g.add(m); }
+  if (handle) {
+    const t = new THREE.Mesh(new THREE.TorusGeometry(h * 0.28, r * 0.14, 8, 24, Math.PI).rotateZ(-Math.PI / 2).rotateX(Math.PI / 2));
+    t.position.set(0, r, h * 0.5); blueprint(t); g.add(t);
+  }
+  return g;
+}
+// liquid: a cylinder whose origin is its base, scaled in z for the fill level
+function liquid(r, h) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 32).rotateX(Math.PI / 2).translate(0, 0, h / 2), liquidMat);
+  return m;
+}
+const cupBody = vessel(C.cup_d / 2, C.cup_h, false);
+// the cup is the thing being handled: draw it in the highlight colour, like the block
+const cupEdge = new THREE.LineBasicMaterial({ color: ACCENT, transparent: true, opacity: 0.95, clippingPlanes: [draft] });
+cupBody.traverse((o) => { if (o.isLineSegments) o.material = cupEdge; });
+const cupCoffee = liquid(C.cup_d / 2 - 0.002, C.cup_h * 0.7);
+cupGroup.add(cupBody, cupCoffee);
+coffeeScene.add(cupGroup);
+const mug = vessel(C.mug_d / 2, C.mug_h, true);
+const mugCoffee = liquid(C.mug_d / 2 - 0.002, C.mug_h * 0.72);
+mug.add(mugCoffee);
+mug.position.set(C.mug[0], C.mug[1], tz);
+coffeeScene.add(mug);
+const CUP_HOME = new THREE.Vector3(C.cup[0], C.cup[1], tz);
+let remaining = 1; // fraction of the cup still full
+function homeCup() {
+  coffeeScene.add(cupGroup);
+  cupGroup.position.copy(CUP_HOME); cupGroup.quaternion.identity(); cupGroup.scale.setScalar(1);
+}
+function resetCoffee() {
+  homeCup();
+  remaining = 1; cupCoffee.scale.z = 1; cupCoffee.visible = true;
+  mugCoffee.scale.z = 0.001; mugCoffee.visible = false;
+  drops.forEach((d) => (d.life = 0));
+}
+// the stream: a pool of droplets under gravity, in the robot's z-up frame
+const DROPS = 220;
+const dropMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0026, 6, 4), liquidMat, DROPS);
+dropMesh.frustumCulled = false;
+coffeeScene.add(dropMesh);
+const drops = Array.from({ length: DROPS }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), life: 0 }));
+const M4 = new THREE.Matrix4(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+const up = new THREE.Vector3(), lip = new THREE.Vector3(), side = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
+let spawnAcc = 0;
+function pourStep(dt) {
+  if (!coffeeScene.visible) return;
+  // cup's axis and lowest point of its rim, in world (robot) frame
+  cupGroup.updateMatrixWorld(true);
+  up.set(0, 0, 1).applyQuaternion(cupGroup.getWorldQuaternion(qa)).applyQuaternion(world.getWorldQuaternion(qb).invert());
+  const tilt = Math.acos(THREE.MathUtils.clamp(up.z, -1, 1));
+  // the liquid can only leave once the cup tips past its fill line
+  const threshold = 1.15 + (1 - remaining) * 0.45;
+  const rate = cupGroup.parent === jaw && remaining > 0 ? THREE.MathUtils.clamp((tilt - threshold) * 1.6, 0, 1) : 0;
+  if (rate > 0) {
+    world.worldToLocal(cupGroup.localToWorld(lip.set(0, 0, C.cup_h)));
+    side.copy(Z).addScaledVector(up, -up.z).negate();
+    if (side.lengthSq() > 1e-6) lip.addScaledVector(side.normalize(), C.cup_d / 2);
+    remaining = Math.max(0, remaining - rate * dt * 0.5);
+    if (remaining < 0.06) remaining = 0;
+    spawnAcc += rate * dt * 260;
+    while (spawnAcc >= 1) {
+      spawnAcc -= 1;
+      const d = drops.find((x) => x.life <= 0);
+      if (!d) break;
+      d.p.copy(lip).add(new THREE.Vector3((Math.random() - 0.5) * 0.004, (Math.random() - 0.5) * 0.004, 0));
+      d.v.set(up.x, up.y, 0).normalize().multiplyScalar(0.05 + Math.random() * 0.03); d.v.z = 0.015;
+      d.life = 1;
+    }
+  }
+  cupCoffee.scale.z = Math.max(0.001, remaining);
+  cupCoffee.visible = remaining > 0.02 && tilt < 1.25;
+  const fill = 1 - remaining;
+  mugCoffee.visible = fill > 0.02;
+  mugCoffee.scale.z = Math.max(0.001, fill);
+  const surface = tz + 0.004 + C.mug_h * 0.72 * fill;
+  drops.forEach((d, i) => {
+    if (d.life > 0) {
+      d.v.z -= 2.2 * dt;
+      d.p.addScaledVector(d.v, dt);
+      const inMug = Math.hypot(d.p.x - C.mug[0], d.p.y - C.mug[1]) < C.mug_d / 2;
+      if ((inMug && d.p.z < surface) || d.p.z < tz) d.life = 0;
+      dropMesh.setMatrixAt(i, d.life > 0 ? M4.makeTranslation(d.p.x, d.p.y, d.p.z) : ZERO);
+    } else dropMesh.setMatrixAt(i, ZERO);
+  });
+  dropMesh.instanceMatrix.needsUpdate = true;
+}
+
+// scene swap: the outgoing props shrink away, the incoming ones draw in
+let mix = 0, mixTarget = 0;
+const sheet = [...document.querySelectorAll('.titleblock dt')].find((d) => d.textContent.trim() === 'Sheet')?.nextElementSibling;
+function setScene(coffee) {
+  mixTarget = coffee ? 1 : 0;
+  if (coffee) resetCoffee();
+  if (sheet) sheet.textContent = coffee ? '2 / 2' : '1 / 2';
+  el.setAttribute('aria-label', coffee
+    ? '3D model of the XLeRobot pouring a cup of coffee into a mug. Drag to look around.'
+    : '3D model of the XLeRobot picking up a block and moving it across a table. Drag to look around.');
+}
+function mixStep(dt) {
+  mix += THREE.MathUtils.clamp(mixTarget - mix, -dt * 1.8, dt * 1.8);
+  const e = ease(mix);
+  cube.scale.setScalar(Math.max(0.001, 1 - e));
+  coffeeScene.scale.setScalar(Math.max(0.001, e));
+  coffeeScene.position.set(C.mug[0] * (1 - e), C.mug[1] * (1 - e), tz * (1 - e)); // grow from the mug's spot
+  cube.visible = e < 0.999; coffeeScene.visible = e > 0.001;
+}
+
 const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 let k = 1, elapsed = 0, held = false;
 
+const VARS5 = [...demo.vars, 'Wrist_Roll_R'];
+const q5 = (q) => (q.length === 5 ? q : [...q, 0]);
 function pose(q, j) {
-  demo.vars.forEach((n, i) => setJoint(n, q[i]));
+  q5(q).forEach((x, i) => setJoint(VARS5[i], x));
   setJoint('Jaw_R', CLOSED + (OPEN - CLOSED) * j);
 }
 
@@ -167,6 +305,10 @@ function step(dt) {
   if (elapsed >= b.t) {
     if (b.ev === 'grab') held = true;
     if (b.ev === 'drop') { held = false; cube.position.z = tz + cs / 2; }
+    if (b.ev === 'grabCup') jaw.attach(cupGroup);
+    if (b.ev === 'dropCup') homeCup();
+    if (b.ev === 'toCoffee') setScene(true);
+    if (b.ev === 'toBlock') setScene(false);
     elapsed = 0;
     k = b.loop ? b.loop + 1 : k + 1;
   }
@@ -174,11 +316,17 @@ function step(dt) {
 
 pose(P.graspA, 0);
 cube.quaternion.copy(jawQuatInWorld());
-const freeze = new URLSearchParams(location.search).get('pose');
-if (freeze && P[freeze]) pose(P[freeze], 0);
+const qs = new URLSearchParams(location.search);
+const freeze = qs.get('pose');
+resetCoffee(); setScene(false); mixStep(1);
+if (qs.get('scene') === 'coffee') { k = keys.findIndex((x) => x.ev === 'toCoffee') + 1; setScene(true); mix = 1; mixStep(0); }
+if (freeze && (P[freeze] || CQ[freeze])) { setScene(!!CQ[freeze]); mix = CQ[freeze] ? 1 : 0; mixStep(0); pose(P[freeze] || CQ[freeze], CQ[freeze] ? JC : 0); }
 else if (reduce) pose(P.hoverA, 1);
 else pose(R0, 0);
 
+if (qs.has('debug')) window.__dbg = { THREE, camera, controls, world, jaw, cupGroup, mug, coffeeScene, graspInWorld, keys, get k() { return k; }, set k(v) { k = v; elapsed = 0; }, pose, CQ, JC,
+  advance(sec) { for (let i = 0; i < sec * 60; i++) { step(1 / 60); mixStep(1 / 60); pourStep(1 / 60); } controls.update(); renderer.render(scene, camera); },
+  get remaining() { return remaining; } };
 let visible = true;
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(el);
 const clock = new THREE.Clock();
@@ -187,7 +335,7 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
   if (!visible) return;
   if (draft.constant < 9) { const s = (performance.now() - t0) / 1000; draft.constant = s > 2 ? 9 : s * 0.8; }
-  if (!reduce && !freeze) step(dt);
+  if (!reduce && !freeze) { step(dt); mixStep(dt); pourStep(dt); }
   controls.update();
   renderer.render(scene, camera);
 });
