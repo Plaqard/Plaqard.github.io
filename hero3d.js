@@ -134,7 +134,7 @@ const JC = (C.jaw_cup - demo.jaw_closed) / (demo.jaw_open - demo.jaw_closed); //
 const OPEN = demo.jaw_open, CLOSED = demo.jaw_closed;
 const keys = [
   { q: R0, jaw: 0, t: 0.01 },
-  { q: P.hoverA, jaw: 1, t: 1.8 },
+  { q: P.hoverA, jaw: 1, t: 2.6 },
   { q: P.graspA, jaw: 1, t: 1.0 },
   { q: P.graspA, jaw: 0, t: 0.45, ev: 'grab' },
   { q: P.liftA, jaw: 0, t: 0.8 },
@@ -152,12 +152,12 @@ const keys = [
   { q: P.liftA, jaw: 1, t: 0.8 },
   { q: R0, jaw: 0, t: 1.4, ev: 'toCoffee' },
   ...coffeeKeys(),
-  { q: R0, jaw: 0, t: 1.4, ev: 'toBlock', loop: 1 },
+  { q: R0, jaw: 0, t: 1.4, ev: 'toBlock', loop: 0 }, // back to the top: rest -> hover over the block
 ];
 // ---------- scene 2: pour a cup of coffee into a mug ----------
 function coffeeKeys() {
   return [
-    { q: CQ.pregrasp, jaw: 1, t: 1.8 },
+    { q: CQ.pregrasp, jaw: 1, t: 3.0 }, // the long unfold from rest: slow, one motion
     { q: CQ.grasp, jaw: 1, t: 1.0 },
     { q: CQ.grasp, jaw: JC, t: 0.45, ev: 'grabCup' },
     { q: CQ.lift, jaw: JC, t: 0.9 },
@@ -312,8 +312,9 @@ function pose(q, j) {
 function step(dt) {
   const a = keys[k - 1], b = keys[k];
   elapsed += dt;
-  const u = ease(Math.min(1, elapsed / b.t));
-  pose(a.q.map((x, i) => x + (b.q[i] - x) * u), a.jaw + (b.jaw - a.jaw) * u);
+  const u = ease(THREE.MathUtils.clamp(elapsed / b.t, 0, 1));
+  const qa5 = q5(a.q), qb5 = q5(b.q); // pad 4-joint poses with wrist roll 0, so roll interpolates too
+  pose(qa5.map((x, i) => x + (qb5[i] - x) * u), a.jaw + (b.jaw - a.jaw) * u);
   if (held) { cube.position.copy(graspInWorld()); cube.quaternion.copy(jawQuatInWorld()); }
   if (elapsed >= b.t) {
     if (b.ev === 'grab') held = true;
@@ -323,7 +324,7 @@ function step(dt) {
     if (b.ev === 'toCoffee') setScene(true);
     if (b.ev === 'toBlock') setScene(false);
     elapsed = 0;
-    k = b.loop ? b.loop + 1 : k + 1;
+    k = b.loop !== undefined ? b.loop + 1 : k + 1;
   }
 }
 
@@ -337,6 +338,10 @@ if (!reduce && (qs.get('scene') === 'coffee' || (qs.get('scene') !== 'block' && 
 if (freeze && (P[freeze] || CQ[freeze])) { setScene(!!CQ[freeze]); mix = CQ[freeze] ? 1 : 0; mixStep(0); pose(P[freeze] || CQ[freeze], CQ[freeze] ? JC : 0); }
 else if (reduce) pose(P.hoverA, 1);
 else pose(R0, 0);
+
+// hold the folded pose while the robot draws in (about 2 s), then start moving
+elapsed = reduce ? 0 : -2.3;
+coffeeScene.visible = true; cube.visible = true; renderer.compile(scene, camera); mixStep(0);
 
 if (qs.has('debug')) window.__dbg = { THREE, camera, controls, world, jaw, cupGroup, mug, coffeeScene, graspInWorld, keys, get k() { return k; }, set k(v) { k = v; elapsed = 0; }, pose, CQ, JC,
   advance(sec) { for (let i = 0; i < sec * 60; i++) { step(1 / 60); mixStep(1 / 60); pourStep(1 / 60); } controls.update(); renderer.render(scene, camera); },
