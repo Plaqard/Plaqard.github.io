@@ -319,7 +319,8 @@ cube.quaternion.copy(jawQuatInWorld());
 const qs = new URLSearchParams(location.search);
 const freeze = qs.get('pose');
 resetCoffee(); setScene(false); mixStep(1);
-if (qs.get('scene') === 'coffee') { k = keys.findIndex((x) => x.ev === 'toCoffee') + 1; setScene(true); mix = 1; mixStep(0); }
+// open on the coffee pour (?scene=block starts on the block instead)
+if (qs.get('scene') !== 'block' && !reduce && !freeze) { k = keys.findIndex((x) => x.ev === 'toCoffee') + 1; setScene(true); mix = 1; mixStep(0); }
 if (freeze && (P[freeze] || CQ[freeze])) { setScene(!!CQ[freeze]); mix = CQ[freeze] ? 1 : 0; mixStep(0); pose(P[freeze] || CQ[freeze], CQ[freeze] ? JC : 0); }
 else if (reduce) pose(P.hoverA, 1);
 else pose(R0, 0);
