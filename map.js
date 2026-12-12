@@ -117,8 +117,21 @@
   function apply() {
     bound();
     world.style.transform = `translate3d(${x}px,${y}px,0) scale(${s})`;
-    const sk = s.toFixed(2); if (sk !== world.dataset.s) { world.dataset.s = sk; world.style.setProperty("--s", sk); world.classList.toggle('far', s < ROOMY); }
+    zoomVar(false);
+    if (bgEl) {   // the dot grid lives on the fixed frame, not on the (huge) world layer
+      const c1 = 120 * s, c2 = 24 * s;
+      bgEl.style.backgroundSize = `${c1}px ${c1}px,${c2}px ${c2}px`;
+      bgEl.style.backgroundPosition = `${x % c1}px ${y % c1}px,${x % c2}px ${y % c2}px`;
+    }
     if (!raf) raf = requestAnimationFrame(() => { raf = 0; sense(); drawMini(); edgeState(); });
+  }
+  const bgEl = map;
+  let zs = 0;
+  function zoomVar(force) {   // restyling every label costs a few ms, so only do it when the zoom has really changed
+    if (!force && zs && Math.abs(Math.log(s / zs)) < 0.18) return;
+    zs = s;
+    world.style.setProperty('--s', s.toFixed(2));
+    world.classList.toggle('far', s < ROOMY);
   }
   let anim = 0;
   const stop = () => { cancelAnimationFrame(anim); anim = 0; cancelAnimationFrame(glide); glide = 0; document.body.classList.remove('moving'); };
@@ -143,7 +156,7 @@
       x = cx - wx * s; y = cy - wy * s;
       if (k === 1) { x = t.x; y = t.y; s = t.s; }
       apply();
-      if (k < 1) anim = requestAnimationFrame(stepF); else { anim = 0; document.body.classList.remove('moving'); settle(); done?.(); }
+      if (k < 1) anim = requestAnimationFrame(stepF); else { anim = 0; document.body.classList.remove('moving'); zoomVar(true); settle(); done?.(); }
     };
     anim = requestAnimationFrame(stepF);
   }
@@ -189,6 +202,7 @@
     }
   }
   function settle() {   // remember the room in the address bar (without adding history entries)
+    zoomVar(true);
     if (document.querySelector('dialog[open]') || location.hash.startsWith('#more-')) return;
     const h = here ? '#' + here.id : '';
     if (location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search);
@@ -563,7 +577,10 @@
     if (routePath && routeLen) {
       tripT = (tripT + dt * 260) % (routeLen + 600);   // px per second; a pause at the end
       const at = Math.min(routeLen, tripT);
-      const p = routePath.getPointAtLength(at), q = routePath.getPointAtLength(Math.min(routeLen, at + 4));
+      const p = routePath.getPointAtLength(at);
+      const sx = p.x * s + x, sy = p.y * s + y;
+      if (sx < -80 || sy < -80 || sx > innerWidth + 80 || sy > innerHeight + 80) { requestAnimationFrame(drive); return; }   // off screen: skip the work
+      const q = routePath.getPointAtLength(Math.min(routeLen, at + 4));
       const ang = at >= routeLen ? 0 : Math.atan2(q.y - p.y, q.x - p.x);
       bot.style.transform = `translate(${p.x}px,${p.y}px) rotate(${ang}rad)`;
     }

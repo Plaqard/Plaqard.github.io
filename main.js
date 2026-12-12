@@ -81,7 +81,7 @@
   fpsCans.forEach((c) => drawFps(c, 600));
   const ctx = canvas.getContext('2d');
   const S = 3; // canvas px per map cell
-  let W = 0, H = 0, walls = [], freeLayer = null, path = [], start = null;
+  let W = 0, H = 0, walls = [], freeLayer = null, wallLayer = null, path = [], start = null;
   const ACC = '#ff6a3d';
 
   const img = new Image();
@@ -150,6 +150,11 @@
     const s0 = start || [W / 2, H / 2];
     for (let i = 0; i < W * H; i++) if (occ[i]) walls.push([i % W, (i / W) | 0, Math.hypot(i % W - s0[0], ((i / W) | 0) - s0[1])]);
     walls.sort((a, b) => a[2] - b[2]);
+    // draw every wall, glow and all, once; each frame then just reveals it out to the sweep radius
+    wallLayer = document.createElement('canvas'); wallLayer.width = W * S; wallLayer.height = H * S;
+    const wl = wallLayer.getContext('2d');
+    wl.fillStyle = '#ece8e1'; wl.shadowColor = '#ece8e1'; wl.shadowBlur = 4 * Math.max(1, (W * S) / 545);
+    for (const [wx, wy] of walls) wl.fillRect(wx * S, wy * S, S, S);
     update();
   };
 
@@ -164,10 +169,13 @@
     ctx.globalAlpha = 1;
     // walls sweep outward
     const k = Math.floor(walls.length * Math.min(1, m));
-    ctx.fillStyle = '#ece8e1';
-    ctx.shadowColor = '#ece8e1'; ctx.shadowBlur = 4 * u;
-    for (let i = 0; i < k; i++) ctx.fillRect(walls[i][0] * S, walls[i][1] * S, S, S);
-    ctx.shadowBlur = 0;
+    if (k > 0) {
+      const rr = (walls[k - 1][2] + 0.75) * S;
+      ctx.save();
+      if (k < walls.length) { ctx.beginPath(); ctx.arc(start ? start[0] * S : W * S / 2, start ? start[1] * S : H * S / 2, rr, 0, Math.PI * 2); ctx.clip(); }
+      ctx.drawImage(wallLayer, 0, 0);
+      ctx.restore();
+    }
     if (!path.length) return;
     // sensing radius while mapping
     if (m > 0 && m < 1) {

@@ -676,3 +676,17 @@ body{background-image:radial-gradient(rgba(236,232,225,.11) 1px,transparent 1.3p
   .js .hub .sheet .part{display:none}
 }
 @media (max-width:980px){.js .hub .demos{margin-top:18px}.js .hub .sheet figcaption b{font-size:13px}}
+
+/* ---- performance: keep per-frame work small ---- */
+/* the dot grid is painted on the fixed frame (map.js moves it), not across the huge world layer */
+.js .world{background:none!important}
+.js .map{background-color:var(--bg);background-image:radial-gradient(rgba(236,232,225,.12) 1px,transparent 1.3px),radial-gradient(rgba(236,232,225,.05) 1px,transparent 1.3px);background-size:120px 120px,24px 24px}
+/* no live blurs over moving content; cheap shadows on the rooms */
+.nav,.tour,.edge,.js .places.open,.maphint,.zoom,.kbar,.detail::backdrop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.nav{background:rgba(17,18,20,.96)}
+.tour,.edge,.js .places.open{background:#1b1d20}
+.js .world .station{box-shadow:10px 12px 0 rgba(0,0,0,.28)}
+.js .world .station.here{box-shadow:10px 12px 0 rgba(0,0,0,.28),0 0 0 1px rgba(255,106,61,.35)}
+.vis{box-shadow:none}
+.tour,.edge,.js .places.open{box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.kbar::backdrop,.detail::backdrop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(8,8,9,.7)}
