@@ -8,7 +8,7 @@ Charlie Hsu's site. Plain HTML, CSS and JS on GitHub Pages: no build step.
 |---|---|
 | `index.html` | All content: the "Now" hero, the work index, the six journey chapters, papers, contact |
 | `style.css` | All styles, including the journey visuals |
-| `map.js` | The site is one blueprint map of screen-sized rooms (CSS grid in `.world`; sizes from `--gx`, `--top`, `--bot`). Frames one room at a time and shrinks a room's `.st-in` (`--k`) if its contents would spill. Navigation is one line through the rooms in `STEPS` order: any scroll, swipe, arrow key, side door or the bottom bar's next / previous moves one room, and a robot drives you there along the hallways (one gesture = one room; a second flick mid-drive queues the next). Tall rooms scroll inside first. `0` or Map shows the whole map. Also draws the hallways and the career route (`TOUR`) |
+| `map.js` | The site is one floor plan of screen-sized rooms, placed by `layout()` along a single hallway in `STEPS` order: down, then across, alternating on wide screens; straight down on phones (sizes from `--gx`, `--top`, `--bot`). Scrolling, swiping and the arrow keys move the camera continuously along that hallway, like a page (smoothed wheel, coasting swipes). When you stop just short of a room (`SNAP`) it eases square; stop mid-hallway and it stays. Shrinks a room's `.st-in` (`--k`) if its contents would spill; tall phone rooms scroll through. The bottom bar jumps to previous / next with a quick glide, and shows how far along you are. `0` or Map shows the whole map (pan, pinch, click a room). Also draws each hallway's corridor, its "Next" label and the line that fills in as you walk it |
 | `main.js` | Room visuals that play when you arrive: the SLAM map, the planetarium stars, the FPS cubes, count-ups; the cursor coordinates |
 | `sim.js` | Robot model for the hero: loads the robot rig and task data, the blueprint look, the room, the occupancy map and the depth-camera scan |
 | `hero3d.js` | The three robot demos in the hero (pick and place, mapping, fetch), running at once on three sheets that share one canvas; each plays a task from `assets/xlerobot-demo.json` |
@@ -35,7 +35,7 @@ Each room shares one key, e.g. `rover`. Add:
 1. `index.html` → a `<section class="station" id="…" data-place="KEY">` in `.world` (copy one: tag, `.chapter` text, `.st-vis` figure).
 2. `style.css` → place it in `.world`'s `grid-template-areas` and add `.station[data-place=KEY]{grid-area:KEY}`.
 3. `index.html` → a link in `.places` and in the Now room's `.index`.
-4. `map.js` → add the key to `TOUR` (the route, oldest first) and `STEPS` (the `n` / `p` order).
+4. `map.js` → add the key to `STEPS` (the order of the hallway).
 5. `details.js` → its detail-sheet entry.
 
 ## Cache busting
