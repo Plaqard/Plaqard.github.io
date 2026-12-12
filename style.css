@@ -713,3 +713,12 @@ body{background-image:radial-gradient(rgba(236,232,225,.11) 1px,transparent 1.3p
 .driving .rover .cone{animation:scan 1.1s ease-in-out infinite alternate}
 @keyframes scan{from{opacity:.45}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.rover{display:none}}
+
+/* ---- linear navigation: a hint that scrolling is all it takes ---- */
+.ridehint{position:fixed;z-index:20;left:50%;bottom:calc(var(--bot) + 6px);transform:translateX(-50%);padding:7px 14px;border:1px solid rgba(255,106,61,.45);background:#1b1d20;color:var(--ink,#ece8e1);font:500 12px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;white-space:nowrap;pointer-events:none;transition:opacity .4s ease,transform .4s ease}
+.ridehint i{font-style:normal;color:var(--accent);display:inline-block;margin-left:4px;animation:ridebob 1.4s ease-in-out infinite}
+.ridehint.gone{opacity:0;transform:translate(-50%,8px)}
+.moving .ridehint{opacity:0}
+@keyframes ridebob{50%{transform:translateY(3px)}}
+.edge-up,.edge-down:not([data-more="1"]){display:none!important}
+.ridehint{bottom:calc(var(--bot) - 13px)}

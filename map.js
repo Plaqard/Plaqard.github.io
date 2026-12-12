@@ -1,5 +1,5 @@
-/* The site as one blueprint you move around: drag / scroll to pan, pinch / ⌘-scroll / buttons to zoom,
-   and fly between rooms from the place list, the minimap, links or the keyboard.
+/* The site as one floor plan. Scroll, swipe or press an arrow and a robot drives you down the hallway
+   to the next room in the tour (STEPS); back goes to the previous one. The Map button shows it all.
    Rooms are laid out by CSS grid (style.css); this file only moves the camera over them. */
 (() => {
   const map = document.querySelector('.map'), world = document.getElementById('world');
@@ -11,7 +11,12 @@
   const TOUR = ['nycu', 'huibin', 'nist', 'theater', 'rover', 'xlerobot', 'now'];   // the order it happened, ending at now
   const STEPS = ['now', 'xlerobot', 'rover', 'theater', 'nist', 'huibin', 'nycu', 'papers', 'contact']; // n / p keys, same as the place list
   const placeLinks = [...document.querySelectorAll('.places a[data-go]')];
-  const hint = document.getElementById('maphint');
+  let hint = document.getElementById('maphint');
+  if (!hint) {
+    hint = document.createElement('div');
+    hint.id = 'maphint'; hint.className = 'ridehint'; hint.setAttribute('aria-hidden', 'true');
+    document.body.append(hint);
+  }
   const svg = document.getElementById('route'), bot = document.getElementById('bot');
   const mini = document.getElementById('minimap');
 
@@ -82,22 +87,14 @@
   const DIRS = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
   const NAME = Object.fromEntries(placeLinks.map((a) => [a.dataset.go, a.querySelector('b').textContent]));
   let NB = {};
-  function neighbours() {   // the room you reach going each way, from the layout itself
+  function neighbours() {   // one line through every room: scroll / swipe / arrows forward = next, back = previous
     NB = {};
-    for (const a of stations) {
-      const A = R[a.dataset.place], ac = [A.x + A.w / 2, A.y + A.h / 2], out = {};
-      for (const [k, [dx, dy]] of Object.entries(DIRS)) {
-        let best = null, bd = Infinity;
-        for (const b of stations) {
-          if (b === a) continue;
-          const B = R[b.dataset.place], d = [B.x + B.w / 2 - ac[0], B.y + B.h / 2 - ac[1]];
-          const along = d[0] * dx + d[1] * dy, perp = Math.abs(d[0] * dy - d[1] * dx);
-          if (along > 0 && perp < along * 0.8 && along + perp < bd) { bd = along + perp; best = b.dataset.place; }
-        }
-        if (best) out[k] = best;
-      }
-      NB[a.dataset.place] = out;
-    }
+    STEPS.forEach((p, i) => {
+      const o = {};
+      if (STEPS[i + 1]) o.down = o.right = STEPS[i + 1];
+      if (STEPS[i - 1]) o.up = o.left = STEPS[i - 1];
+      NB[p] = o;
+    });
   }
   function snapIn(place, p = { x, y, s }) {   // nearest camera (same zoom) that keeps you inside a room
     const r = R[place], v = view(), m = G.gx, tag = 0, ss = p.s;
@@ -133,8 +130,11 @@
     world.style.setProperty('--s', s.toFixed(2));
     world.classList.toggle('far', s < ROOMY);
   }
-  let anim = 0, rover = null;
-  const stop = () => { cancelAnimationFrame(anim); anim = 0; cancelAnimationFrame(glide); glide = 0; document.body.classList.remove('moving', 'driving'); if (rover) rover.style.opacity = 0; };
+  let anim = 0, rover = null, driving = null, pending = 0;
+  function queue(d) {   // remember extra steps asked for during a drive
+    pending = Math.max(-2, Math.min(2, pending + d));
+  }
+  const stop = () => { cancelAnimationFrame(anim); anim = 0; cancelAnimationFrame(glide); glide = 0; document.body.classList.remove('moving', 'driving'); driving = null; if (rover) rover.style.opacity = 0; };
   const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
   function flyTo(t, done, ms) {
     stop();
@@ -210,6 +210,7 @@
 
   /* ---------- go somewhere ---------- */
   function go(place, focusEl, dir) {
+    if (place !== 'now') hideHint();
     if (place === 'all') { flyTo(overview(), settle); return; }
     const st = byPlace[place];
     if (!st) return;
@@ -260,12 +261,13 @@
 
   /* ---------- drag, pinch, glide ---------- */
   const pts = new Map();
-  let drag = null, pinch = null, glide = 0, swallow = false, lastPointer = 0;
+  let drag = null, pinch = null, glide = 0, swallow = false, lastPointer = 0, swipe = null;
   map.addEventListener('dragstart', (e) => e.preventDefault());
   map.addEventListener('pointerdown', (e) => {
     lastPointer = performance.now();
     if (e.button > 0) return;
     if (e.pointerType === 'mouse' && e.target.closest('.sheet')) return;   // drag a robot sheet to orbit it instead
+    if (driving) { swipe = [e.clientX, e.clientY]; return; }   // swiping mid-drive queues the next room
     stop();
     pts.set(e.pointerId, [e.clientX, e.clientY]);
     if (pts.size === 1) drag = { room: inRoom(), sx: e.clientX, sy: e.clientY, x0: x, y0: y, moved: false, vx: 0, vy: 0, lt: e.timeStamp, lx: e.clientX, ly: e.clientY };
@@ -303,6 +305,12 @@
     apply();
   });
   function up(e) {
+    if (swipe) {
+      const dx = e.clientX - swipe[0], dy = e.clientY - swipe[1];
+      swipe = null;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) > 30) queue(Math.abs(dy) > Math.abs(dx) ? -Math.sign(dy) : -Math.sign(dx));
+      return;
+    }
     if (!pts.has(e.pointerId)) return;
     pts.delete(e.pointerId);
     if (pts.size === 1 && pinch) {   // one finger left: keep panning from here
@@ -328,7 +336,7 @@
         const ox = (pr.x - t.x) / aw, oy = (pr.y - t.y) / ah;
         const dir = Math.abs(ox) > Math.abs(oy) ? (ox < 0 ? 'right' : 'left') : (oy < 0 ? 'down' : 'up');
         const n = NB[start][dir];
-        if (Math.max(Math.abs(ox), Math.abs(oy)) > 0.14 && n) go(n, null, dir);
+        if (Math.max(Math.abs(ox), Math.abs(oy)) > 0.06 && n) go(n, null, dir);
         else flyTo(t.y === pr.y && t.x === pr.x ? pr : t, settle, 420);
         drag = null;
         return;
@@ -353,14 +361,19 @@
   // In a room, scrolling moves you around inside it. Keep scrolling past an edge and you
   // stretch toward the next room (the arrow on that side lights up), then go there.
   let wheelEnd = 0, wheelRoom = null, wheelLock = false, acc = [0, 0], ex = 0, ey = 0;
-  const PULL = 150;
-  const elastic = (a) => Math.sign(a) * Math.min(70, Math.abs(a) * 0.4);
+  const PULL = 46;
+  const elastic = (a) => Math.sign(a) * Math.min(40, Math.abs(a) * 0.5);
   addEventListener('wheel', (e) => {
     if (!map.contains(e.target) || document.querySelector('dialog[open]')) return;
     e.preventDefault();
     clearTimeout(wheelEnd);
     wheelEnd = setTimeout(wheelDone, 220);
     if (wheelLock) return;   // swallow the rest of a trackpad fling after changing rooms
+    if (driving) {   // a new flick while the robot drives: go one room further when it arrives
+      const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (Math.abs(d) > 3 && !(e.ctrlKey || e.metaKey)) { wheelLock = true; queue(Math.sign(d)); }
+      return;
+    }
     stop(); hideHint();
     let dx = e.deltaX, dy = e.deltaY;
     if (e.deltaMode === 1) { dx *= 18; dy *= 18; }
@@ -445,7 +458,7 @@
     hideHint();
   });
   function hideHint() { hint?.classList.add('gone'); }
-  if (hint) hint.textContent = matchMedia('(pointer:coarse)').matches ? 'Swipe to the next room · pinch to zoom' : 'Scroll or use the arrows to move between rooms';
+  if (hint) hint.innerHTML = (matchMedia('(pointer:coarse)').matches ? 'Swipe up' : 'Scroll') + ' to ride to the next room <i>↓</i>';
 
   // arrows on each side of the screen, naming the room that way
   const ARROW = { left: '←', right: '→', up: '↑', down: '↓' };
@@ -475,6 +488,7 @@
   tMap.addEventListener('click', () => { togglePlaces(false); if (inRoom()) go('all'); else go(lastPlace); });
   let lastPlace = 'now';
   function step(d) {
+    if (driving) { queue(d); return; }
     const p = inRoom();
     if (!p) { go(lastPlace); return; }
     const i = STEPS.indexOf(p);
@@ -499,7 +513,7 @@
     const p = inRoom();
     for (const d in edges) {
       const b = edges[d];
-      let n = p && NB[p]?.[d], label = n ? NAME[n] : '', more = false;
+      let n = p && (d === 'left' || d === 'right') && NB[p]?.[d], label = n ? NAME[n] : '', more = false;
       if (p) {
         const t = snapIn(p, { x: d === 'left' ? x + 9 : d === 'right' ? x - 9 : x, y: d === 'up' ? y + 9 : d === 'down' ? y - 9 : y, s });
         const room = d === 'left' || d === 'right' ? Math.abs(t.x - x) > 2 : Math.abs(t.y - y) > 2;   // can still move inside the room this way
@@ -670,7 +684,8 @@
     const o0 = [(cx - x) / s - (A.x + A.w / 2), (cy - y) / s - (A.y + A.h / 2)];
     const o1 = [(cx - t1.x) / t1.s - (B.x + B.w / 2), (cy - t1.y) / t1.s - (B.y + B.h / 2)];
     const s0 = s, s1 = t1.s, sFly = Math.min(s0, s1, phone() ? 0.5 : ROOMY + 0.04);
-    const dur = Math.max(1000, Math.min(2100, 820 + L * 0.13)), t0 = performance.now();
+    const dur = Math.max(620, Math.min(1150, 480 + L * 0.075)), t0 = performance.now();
+    driving = to;
     const trail = svg?.querySelector('#trail');
     if (trail) { trail.setAttribute('d', ptsD(pts)); trail.style.strokeDasharray = `${L} ${L}`; trail.style.strokeDashoffset = L; trail.style.opacity = 1; }
     ex = ey = 0; acc = [0, 0]; pull('');
@@ -694,10 +709,11 @@
       apply();
       if (k < 1) anim = requestAnimationFrame(stepF);
       else {
-        anim = 0; rover.style.opacity = 0;
+        anim = 0; rover.style.opacity = 0; driving = null;
         document.body.classList.remove('moving', 'driving');
         if (trail) trail.style.opacity = 0;
         zoomVar(true); settle(); done?.();
+        if (pending) { const d = Math.sign(pending); pending -= d; const n = STEPS[STEPS.indexOf(to) + d]; if (n) go(n, null, d < 0 ? 'up' : null); else pending = 0; }
       }
     };
     anim = requestAnimationFrame(stepF);
