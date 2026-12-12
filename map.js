@@ -133,8 +133,8 @@
     world.style.setProperty('--s', s.toFixed(2));
     world.classList.toggle('far', s < ROOMY);
   }
-  let anim = 0;
-  const stop = () => { cancelAnimationFrame(anim); anim = 0; cancelAnimationFrame(glide); glide = 0; document.body.classList.remove('moving'); };
+  let anim = 0, rover = null;
+  const stop = () => { cancelAnimationFrame(anim); anim = 0; cancelAnimationFrame(glide); glide = 0; document.body.classList.remove('moving', 'driving'); if (rover) rover.style.opacity = 0; };
   const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
   function flyTo(t, done, ms) {
     stop();
@@ -213,9 +213,12 @@
     if (place === 'all') { flyTo(overview(), settle); return; }
     const st = byPlace[place];
     if (!st) return;
+    const after = () => { if (focusEl && focusEl !== st) reveal(focusEl, true); };
+    const from = inRoom();
+    if (from && from !== place && !reduce && HALL) { drive(from, place, after, dir); return; }   // ride the robot there
     let t = fit(R[place]);
     if (dir === 'up') t = snapIn(place, { x: t.x, y: -1e9, s: t.s });   // coming up from below: arrive at its bottom
-    flyTo(t, () => { if (focusEl && focusEl !== st) reveal(focusEl, true); });
+    flyTo(t, after);
   }
   function reveal(el, flash) {   // bring something inside a room on screen
     const st = el.closest('.station');
@@ -543,52 +546,161 @@
   setTimeout(hideHint, 12000);
 
   /* ---------- the route: the order it all happened, drawn between rooms ---------- */
-  let routePath = null, routeLen = 0;
-  function doorLeg(a, b) {   // an elbowed line from room a's facing wall to room b's, through both centres
-    const A = R[a], B = R[b];
-    const ac = [A.x + A.w / 2, A.y + A.h / 2], bc = [B.x + B.w / 2, B.y + B.h / 2];
-    if (Math.abs(ac[1] - bc[1]) < Math.abs(ac[0] - bc[0])) {
-      const r = ac[0] < bc[0], x1 = r ? A.x + A.w : A.x, x2 = r ? B.x : B.x + B.w, xm = (x1 + x2) / 2;
-      return { d: `M${x1} ${ac[1]}H${xm}V${bc[1]}H${x2}`, p: [x1, ac[1]], q: [x2, bc[1]], ac, bc };
-    }
-    const dn = ac[1] < bc[1], y1 = dn ? A.y + A.h : A.y, y2 = dn ? B.y : B.y + B.h, ym = (y1 + y2) / 2;
-    return { d: `M${ac[0]} ${y1}V${ym}H${bc[0]}V${y2}`, p: [ac[0], y1], q: [bc[0], y2], ac, bc };
+  /* ---------- hallways: the gaps between rooms are corridors, and every room has four doors ---------- */
+  let HALL = null;   // { X: vertical street x's, Y: horizontal street y's, cell: place -> [col,row] }
+  function halls() {
+    const xs = [...new Set(stations.map((st) => R[st.dataset.place].x))].sort((a, b) => a - b);
+    const ys = [...new Set(stations.map((st) => R[st.dataset.place].y))].sort((a, b) => a - b);
+    const colR = xs.map((x0) => Math.max(...stations.filter((st) => R[st.dataset.place].x === x0).map((st) => x0 + R[st.dataset.place].w)));
+    const rowB = ys.map((y0) => Math.max(...stations.filter((st) => R[st.dataset.place].y === y0).map((st) => y0 + R[st.dataset.place].h)));
+    const gx = xs.length > 1 ? xs[1] - colR[0] : 160, gy = ys.length > 1 ? ys[1] - rowB[0] : 160;
+    const X = [xs[0] - gx / 2, ...xs.slice(1).map((x0, i) => (colR[i] + x0) / 2), colR[colR.length - 1] + gx / 2];
+    const Y = [ys[0] - gy / 2, ...ys.slice(1).map((y0, i) => (rowB[i] + y0) / 2), rowB[rowB.length - 1] + gy / 2];
+    const cell = {};
+    for (const st of stations) { const r = R[st.dataset.place]; cell[st.dataset.place] = [xs.indexOf(r.x), ys.indexOf(r.y)]; }
+    HALL = { X, Y, cell, gx, gy };
   }
+  // shortest walk from room a's centre to room b's: out a door, along the hallways, in b's door
+  function walk(a, b) {
+    const { X, Y, cell } = HALL, key = (p) => p[0].toFixed(1) + ',' + p[1].toFixed(1);
+    const nodes = new Map(), edges = new Map();
+    const node = (p) => { const k = key(p); if (!nodes.has(k)) { nodes.set(k, p); edges.set(k, []); } return k; };
+    const link = (p, q) => { const i = node(p), j = node(q), d = Math.hypot(p[0] - q[0], p[1] - q[1]); edges.get(i).push([j, d]); edges.get(j).push([i, d]); };
+    for (let i = 0; i < X.length; i++) for (let j = 0; j < Y.length; j++) {
+      if (i + 1 < X.length) link([X[i], Y[j]], [X[i + 1], Y[j]]);
+      if (j + 1 < Y.length) link([X[i], Y[j]], [X[i], Y[j + 1]]);
+    }
+    const doors = (pl) => {   // [door on the wall, where it meets the hallway, the two hallway corners either side]
+      const r = R[pl], [c, w] = cell[pl], cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+      return [
+        [[r.x, cy], [X[c], cy], [X[c], Y[w]], [X[c], Y[w + 1]]],
+        [[r.x + r.w, cy], [X[c + 1], cy], [X[c + 1], Y[w]], [X[c + 1], Y[w + 1]]],
+        [[cx, r.y], [cx, Y[w]], [X[c], Y[w]], [X[c + 1], Y[w]]],
+        [[cx, r.y + r.h], [cx, Y[w + 1]], [X[c], Y[w + 1]], [X[c + 1], Y[w + 1]]],
+      ];
+    };
+    const A = R[a], B = R[b], ac = [A.x + A.w / 2, A.y + A.h / 2], bc = [B.x + B.w / 2, B.y + B.h / 2];
+    const S = node(ac), T = node(bc);
+    for (const [pl, c] of [[a, ac], [b, bc]]) for (const [door, street, m1, m2] of doors(pl)) { link(c, door); link(door, street); link(street, m1); link(street, m2); }
+    // Dijkstra over (node, heading) so turns cost extra: the robot takes the route with the fewest corners
+    const dirOf = (p, q) => (Math.abs(q[0] - p[0]) > Math.abs(q[1] - p[1]) ? 0 : 1);
+    const TURN = 260;
+    const start = S + '|n', dist = new Map([[start, 0]]), prev = new Map(), todo = new Set([start]);
+    let end = null;
+    while (todo.size) {
+      let u = null, du = Infinity;
+      for (const k of todo) if (dist.get(k) < du) { du = dist.get(k); u = k; }
+      todo.delete(u);
+      const [uk, ud] = u.split('|');
+      if (uk === T) { end = u; break; }
+      for (const [v, d] of edges.get(uk)) {
+        const nd2 = d < 0.5 ? ud : String(dirOf(nodes.get(uk), nodes.get(v)));
+        const vs = v + '|' + nd2, cost = du + d + (ud !== 'n' && nd2 !== ud ? TURN : 0);
+        if (cost < (dist.get(vs) ?? Infinity)) { dist.set(vs, cost); prev.set(vs, u); todo.add(vs); }
+      }
+    }
+    const pts = [];
+    for (let k = end; k; k = prev.get(k)) pts.push(nodes.get(k.split('|')[0]));
+    pts.reverse();
+    // drop collinear points
+    return pts.filter((p, i) => i === 0 || i === pts.length - 1 || (p[0] - pts[i - 1][0]) * (pts[i + 1][1] - p[1]) !== (p[1] - pts[i - 1][1]) * (pts[i + 1][0] - p[0]));
+  }
+  const polyLen = (pts) => pts.reduce((L, p, i) => (i ? L + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0);
+  function along(pts, d) {   // point and heading at distance d along a polyline
+    for (let i = 1; i < pts.length; i++) {
+      const p = pts[i - 1], q = pts[i], l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      if (d <= l || i === pts.length - 1) { const k = l ? Math.min(1, d / l) : 0; return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, Math.atan2(q[1] - p[1], q[0] - p[0])]; }
+      d -= l;
+    }
+    return [...pts[0], 0];
+  }
+  const ptsD = (pts) => 'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
+
   function drawRoute() {
     if (!svg) return;
+    halls();
     svg.setAttribute('width', WW); svg.setAttribute('height', WH);
     svg.setAttribute('viewBox', `0 0 ${WW} ${WH}`);
-    let html = '', full = '';
-    for (let i = 0; i < TOUR.length - 1; i++) {
-      const L = doorLeg(TOUR[i], TOUR[i + 1]);
-      html += `<path class="leg" d="${L.d}"/><circle class="door" cx="${L.p[0]}" cy="${L.p[1]}" r="7"/><circle class="door" cx="${L.q[0]}" cy="${L.q[1]}" r="7"/>`;
-      full += (i ? `L${L.ac[0]} ${L.ac[1]}` : `M${L.ac[0]} ${L.ac[1]}`) + `L${L.p[0]} ${L.p[1]}` + L.d.replace(/^M[^HV]+/, '') + `L${L.bc[0]} ${L.bc[1]}`;
+    const { X, Y, gx, gy } = HALL, x0 = X[0], x1 = X[X.length - 1], y0 = Y[0], y1 = Y[Y.length - 1];
+    const lw = Math.min(gx, gy) * 0.62;
+    let html = '<g class="halls">';
+    for (const x of X) html += `<rect class="hall" x="${x - lw / 2}" y="${y0 - lw / 2}" width="${lw}" height="${y1 - y0 + lw}"/>`;
+    for (const y of Y) html += `<rect class="hall" x="${x0 - lw / 2}" y="${y - lw / 2}" width="${x1 - x0 + lw}" height="${lw}"/>`;
+    for (const x of X) html += `<path class="lane" d="M${x} ${y0}V${y1}"/>`;
+    for (const y of Y) html += `<path class="lane" d="M${x0} ${y}H${x1}"/>`;
+    html += '</g><g class="doors">';
+    for (const st of stations) {   // a doorway in the middle of each wall
+      const r = R[st.dataset.place], cx = r.x + r.w / 2, cy = r.y + r.h / 2, dw = 70;
+      html += `<path class="doorway" d="M${cx - dw} ${r.y}H${cx + dw}M${cx - dw} ${r.y + r.h}H${cx + dw}M${r.x} ${cy - dw}V${cy + dw}M${r.x + r.w} ${cy - dw}V${cy + dw}"/>`;
     }
-    for (const [a, b] of [['now', 'papers'], ['papers', 'contact']]) html += `<path class="branch" d="${doorLeg(a, b).d}"/>`;
-    html += `<path class="trip" d="${full}" fill="none" stroke="none"/>`;
+    html += '</g>';
+    // the career route, oldest to now, walked along the hallways
+    let route = [];
+    for (let i = 0; i < TOUR.length - 1; i++) { const w = walk(TOUR[i], TOUR[i + 1]); route = route.concat(i ? w.slice(1) : w); }
+    html += `<path class="leg" d="${ptsD(route)}"/>`;
+    html += '<path class="trail" id="trail" d="M0 0"/>';
     svg.innerHTML = html;
-    routePath = svg.querySelector('.trip');
-    routeLen = routePath.getTotalLength();
   }
-  // a little robot drives the route, room to room, in the order it happened
-  let tripT = 0, lastT = 0;
-  function drive(now) {
-    const dt = Math.min(0.05, (now - (lastT || now)) / 1000); lastT = now;
-    if (routePath && routeLen) {
-      tripT = (tripT + dt * 260) % (routeLen + 600);   // px per second; a pause at the end
-      const at = Math.min(routeLen, tripT);
-      const p = routePath.getPointAtLength(at);
-      const sx = p.x * s + x, sy = p.y * s + y;
-      if (sx < -80 || sy < -80 || sx > innerWidth + 80 || sy > innerHeight + 80) { requestAnimationFrame(drive); return; }   // off screen: skip the work
-      const q = routePath.getPointAtLength(Math.min(routeLen, at + 4));
-      const ang = at >= routeLen ? 0 : Math.atan2(q.y - p.y, q.x - p.x);
-      bot.style.transform = `translate(${p.x}px,${p.y}px) rotate(${ang}rad)`;
-    }
-    requestAnimationFrame(drive);
-  }
-  if (bot) {
-    if (reduce) requestAnimationFrame(() => { if (routePath) { const p = routePath.getPointAtLength(routeLen * 0.9); bot.style.transform = `translate(${p.x}px,${p.y}px)`; } });
-    else requestAnimationFrame(drive);
+
+  /* ---------- the robot that drives you from room to room ---------- */
+  rover = document.createElement('div');
+  rover.className = 'rover'; rover.setAttribute('aria-hidden', 'true');
+  rover.innerHTML = `<svg viewBox="-60 -60 120 120" width="120" height="120">
+    <path class="cone" d="M18 0 L58 -26 L58 26 Z"/>
+    <g class="chassis">
+      <path class="base" d="M30 0 L-17 27 L-17 -27 Z" transform="scale(1.15)" stroke-linejoin="round"/>
+      <rect class="wheel" x="26" y="-5" width="7" height="10" rx="2"/>
+      <rect class="wheel" x="-27" y="20" width="10" height="7" rx="2" transform="rotate(-30 -22 24)"/>
+      <rect class="wheel" x="-27" y="-27" width="10" height="7" rx="2" transform="rotate(30 -22 -24)"/>
+      <rect class="body" x="-14" y="-15" width="26" height="30" rx="5"/>
+      <path class="arm" d="M2 -15 L20 -22 L30 -14 M2 15 L20 22 L30 14"/>
+      <circle class="grip" cx="31" cy="-13" r="3"/><circle class="grip" cx="31" cy="13" r="3"/>
+      <rect class="head" x="8" y="-7" width="10" height="14" rx="2"/>
+      <circle class="lens" cx="16" cy="0" r="2.6"/>
+    </g></svg>`;
+  document.body.append(rover);
+  function drive(from, to, done, dir) {
+    stop();
+    const pts = walk(from, to), L = polyLen(pts);
+    let t1 = fit(R[to]);
+    if (dir === 'up') t1 = snapIn(to, { x: t1.x, y: -1e9, s: t1.s });
+    const v = view(), cx = innerWidth / 2, cy = (v.t + v.b) / 2;
+    const A = R[from], B = R[to];
+    // keep whatever offset the current/target framing has from the room centre, blended over the trip
+    const o0 = [(cx - x) / s - (A.x + A.w / 2), (cy - y) / s - (A.y + A.h / 2)];
+    const o1 = [(cx - t1.x) / t1.s - (B.x + B.w / 2), (cy - t1.y) / t1.s - (B.y + B.h / 2)];
+    const s0 = s, s1 = t1.s, sFly = Math.min(s0, s1, phone() ? 0.5 : ROOMY + 0.04);
+    const dur = Math.max(1000, Math.min(2100, 820 + L * 0.13)), t0 = performance.now();
+    const trail = svg?.querySelector('#trail');
+    if (trail) { trail.setAttribute('d', ptsD(pts)); trail.style.strokeDasharray = `${L} ${L}`; trail.style.strokeDashoffset = L; trail.style.opacity = 1; }
+    ex = ey = 0; acc = [0, 0]; pull('');
+    document.body.classList.add('moving', 'driving');
+    let heading = along(pts, 1)[2];
+    const smooth = (k) => k * k * (3 - 2 * k);
+    const stepF = (now) => {
+      const k = Math.min(1, (now - t0) / dur);
+      const u = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;   // ease in-out along the path
+      const [px, py, ang] = along(pts, u * L);
+      let da = ang - heading; da = Math.atan2(Math.sin(da), Math.cos(da)); heading += da * 0.25;
+      s = k < 0.24 ? Math.exp(Math.log(s0) + (Math.log(sFly) - Math.log(s0)) * smooth(k / 0.24))
+        : k > 0.76 ? Math.exp(Math.log(sFly) + (Math.log(s1) - Math.log(sFly)) * smooth((k - 0.76) / 0.24)) : sFly;
+      const e = smooth(k), ox = o0[0] + (o1[0] - o0[0]) * e, oy = o0[1] + (o1[1] - o0[1]) * e;
+      x = cx - (px + ox) * s; y = cy - (py + oy) * s;
+      const fade = Math.min(1, Math.max(0, (k - 0.04) / 0.14), Math.max(0, (0.97 - k) / 0.14));
+      rover.style.opacity = fade.toFixed(3);
+      rover.style.transform = `translate(${cx + (-ox) * s}px,${cy + (-oy) * s}px) rotate(${heading}rad) scale(${(0.55 + 0.45 * Math.min(1, sFly / s)).toFixed(3)})`;
+      if (trail) trail.style.strokeDashoffset = (L * (1 - u)).toFixed(1);
+      if (k === 1) { x = t1.x; y = t1.y; s = t1.s; }
+      apply();
+      if (k < 1) anim = requestAnimationFrame(stepF);
+      else {
+        anim = 0; rover.style.opacity = 0;
+        document.body.classList.remove('moving', 'driving');
+        if (trail) trail.style.opacity = 0;
+        zoomVar(true); settle(); done?.();
+      }
+    };
+    anim = requestAnimationFrame(stepF);
   }
 
   /* ---------- minimap ---------- */
