@@ -106,7 +106,16 @@
       y: h <= ah + 1 ? v.t + (ah - h) / 2 - r.y * ss : cl(p.y, v.b - (r.y + r.h) * ss, v.t - r.y * ss),
     };
   }
-  const inRoom = () => (here && s >= ROOMY ? here.dataset.place : null);
+  const inRoom = () => {
+    if (!here && s >= ROOMY && R.now) sense();   // right after load the frame callback may not have run yet
+    return here && s >= ROOMY ? here.dataset.place : null;
+  };
+  function more(room, dir) {   // can you still scroll inside this room that way?
+    if (!room) return false;
+    const dy = dir === 'down' ? -9 : dir === 'up' ? 9 : 0, dx = dir === 'right' ? -9 : dir === 'left' ? 9 : 0;
+    const b = snapIn(room, { x, y, s }), t = snapIn(room, { x: b.x + dx, y: b.y + dy, s });   // from where you'd settle, ignoring any stretch
+    return dy ? Math.abs(t.y - b.y) > 2 : Math.abs(t.x - b.x) > 2;
+  }
   function goDir(dir) { const n = NB[inRoom()]?.[dir]; if (n) go(n, null, dir); return !!n; }
 
   /* ---------- camera ---------- */
@@ -130,7 +139,7 @@
     world.style.setProperty('--s', s.toFixed(2));
     world.classList.toggle('far', s < ROOMY);
   }
-  let anim = 0, rover = null, driving = null, pending = 0;
+  let anim = 0, rover = null, driving = null, pending = 0, aim = null, refit = false;
   function queue(d) {   // remember extra steps asked for during a drive
     pending = Math.max(-2, Math.min(2, pending + d));
   }
@@ -203,6 +212,9 @@
   }
   function settle() {   // remember the room in the address bar (without adding history entries)
     zoomVar(true);
+    if (refit) { refit = false; if (aim) { const t = fit(R[aim]); x = t.x; y = t.y; s = t.s; apply(); } }
+    sense();
+    aim = inRoom();
     if (document.querySelector('dialog[open]') || location.hash.startsWith('#more-')) return;
     const h = here ? '#' + here.id : '';
     if (location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search);
@@ -211,6 +223,7 @@
   /* ---------- go somewhere ---------- */
   function go(place, focusEl, dir) {
     if (place !== 'now') hideHint();
+    aim = place === 'all' ? null : place;
     if (place === 'all') { flyTo(overview(), settle); return; }
     const st = byPlace[place];
     if (!st) return;
@@ -270,7 +283,7 @@
     if (driving) { swipe = [e.clientX, e.clientY]; return; }   // swiping mid-drive queues the next room
     stop();
     pts.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pts.size === 1) drag = { room: inRoom(), sx: e.clientX, sy: e.clientY, x0: x, y0: y, moved: false, vx: 0, vy: 0, lt: e.timeStamp, lx: e.clientX, ly: e.clientY };
+    if (pts.size === 1) drag = { room: inRoom(), more: { up: more(inRoom(), 'up'), down: more(inRoom(), 'down') }, sx: e.clientX, sy: e.clientY, x0: x, y0: y, moved: false, vx: 0, vy: 0, lt: e.timeStamp, lx: e.clientX, ly: e.clientY };
     if (pts.size === 2) startPinch();
   });
   function startPinch() {
@@ -335,7 +348,7 @@
         const pr = { x: x + vx * 11, y: y + vy * 11, s }, t = snapIn(start, pr);
         const ox = (pr.x - t.x) / aw, oy = (pr.y - t.y) / ah;
         const dir = Math.abs(ox) > Math.abs(oy) ? (ox < 0 ? 'right' : 'left') : (oy < 0 ? 'down' : 'up');
-        const n = NB[start][dir];
+        const n = drag.more?.[dir] ? null : NB[start][dir];   // a swipe that began with room to scroll only scrolls
         if (Math.max(Math.abs(ox), Math.abs(oy)) > 0.06 && n) go(n, null, dir);
         else flyTo(t.y === pr.y && t.x === pr.x ? pr : t, settle, 420);
         drag = null;
@@ -360,7 +373,7 @@
   /* ---------- wheel / trackpad ---------- */
   // In a room, scrolling moves you around inside it. Keep scrolling past an edge and you
   // stretch toward the next room (the arrow on that side lights up), then go there.
-  let wheelEnd = 0, wheelRoom = null, wheelLock = false, acc = [0, 0], ex = 0, ey = 0;
+  let wheelMore = {}, wheelEnd = 0, wheelRoom = null, wheelLock = false, acc = [0, 0], ex = 0, ey = 0;
   const PULL = 46;
   const elastic = (a) => Math.sign(a) * Math.min(40, Math.abs(a) * 0.5);
   addEventListener('wheel', (e) => {
@@ -381,6 +394,7 @@
     if (e.ctrlKey || e.metaKey) { zoomAt(e.clientX, e.clientY, Math.max(0.8, Math.min(1.25, Math.exp(-dy * 0.01)))); return; }
     const room = wheelRoom || inRoom();
     if (!room) { x -= dx; y -= dy; apply(); return; }
+    if (!wheelRoom) wheelMore = { up: more(room, 'up'), down: more(room, 'down') };
     wheelRoom = room;
     const p = { x: x - ex, y: y - ey, s };
     const d = [-dx, -dy];
@@ -396,7 +410,7 @@
     acc[0] += p.x - t.x; acc[1] += p.y - t.y;
     const i = Math.abs(acc[0]) > Math.abs(acc[1]) ? 0 : 1;
     const dir = i === 0 ? (acc[0] < 0 ? 'right' : 'left') : (acc[1] < 0 ? 'down' : 'up');
-    const n = NB[room][dir];
+    const n = wheelMore[dir] ? null : NB[room][dir];   // a gesture that began with room to scroll only scrolls
     if (!n) acc[i] = Math.sign(acc[i]) * Math.min(Math.abs(acc[i]), 60);
     if (n && Math.abs(acc[i]) > PULL) { wheelLock = true; wheelRoom = null; go(n, null, dir); return; }
     ex = elastic(acc[0]); ey = elastic(acc[1]);
@@ -769,9 +783,17 @@
   let lastW = innerWidth;
   new ResizeObserver(() => {
     const [cx, cy] = toWorld(innerWidth / 2, innerHeight / 2);
-    const place = here?.dataset.place;
+    const place = aim || (s >= ROOMY && here?.dataset.place);
+    const old = place && R[place] ? { ...R[place] } : null;
     measure();
-    if (place && Math.abs(innerWidth - lastW) > 40) { const t = fit(R[place]); x = t.x; y = t.y; s = t.s; }
+    if (anim) { refit = true; return; }   // mid-trip: finish it, then square up (settle)
+    if (place && old) {   // layout changed: stay with your room, at the same spot inside it
+      const nw = R[place];
+      if (Math.abs(nw.w - old.w) > 1 || Math.abs(innerWidth - lastW) > 1) { const t = fit(nw); x = t.x; y = t.y; s = t.s; }
+      else if (nw.x !== old.x || nw.y !== old.y || nw.h !== old.h) { const t = snapIn(place, { x: x + (old.x - nw.x) * s, y: y + (old.y - nw.y) * s, s }); x = t.x; y = t.y; }
+      lastW = innerWidth; apply(); chrome();
+      return;
+    }
     else { s = clampS(s); x = innerWidth / 2 - cx * s; y = innerHeight / 2 - cy * s; }
     lastW = innerWidth;
     apply(); chrome();
@@ -783,16 +805,19 @@
   const target = h.startsWith('#more-') ? byPlace[h.slice(6)] && '#' + byPlace[h.slice(6)].id : h && h.length > 1 && document.querySelector(h)?.closest('.station') ? h : '';
   if (target) {
     const el = document.querySelector(target), st = el.closest('.station'), t = fit(R[st.dataset.place]);
+    aim = st.dataset.place;
     x = t.x; y = t.y; s = t.s; apply();
     if (el !== st) requestAnimationFrame(() => reveal(el, true));
   } else {
     // open on Now, framed, with a slight settle-in
     const t = fit(R.now);
+    aim = 'now';
     if (reduce) { x = t.x; y = t.y; s = t.s; apply(); }
     else {
       const v = view(), cx = innerWidth / 2, cy = (v.t + v.b) / 2, s0 = t.s * 0.94;
       s = s0; x = cx - ((cx - t.x) * s0) / t.s; y = cy - ((cy - t.y) * s0) / t.s; apply();
-      requestAnimationFrame(() => flyTo(t, settle, 700));
+      requestAnimationFrame(() => { if (!anim && aim === 'now') flyTo(fit(R.now), settle, 700); });   // unless you've already scrolled on
     }
   }
+  sense();   // know which room you're in from the first moment, not the first frame
 })();
