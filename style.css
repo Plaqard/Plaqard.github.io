@@ -723,3 +723,38 @@ body{background-image:radial-gradient(rgba(236,232,225,.11) 1px,transparent 1.3p
 .hlabel span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;padding:8px 14px;border:1px solid rgba(255,106,61,.4);border-radius:999px;background:#16171a;font:500 13px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg)}
 .hlabel i{font-style:normal;color:var(--muted)}
 .route .hlabel{display:none}
+/* ---- the room bar: every room one click away ---- */
+.tour{display:flex;align-items:stretch;max-width:calc(100vw - 24px)}
+.tour-rooms{display:flex;min-width:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.tour-rooms::-webkit-scrollbar{display:none}
+.tour .tour-room{position:relative;flex:none;padding:13px 12px;color:var(--muted);font:500 13px/1 var(--text)}
+.tour .tour-room b{font-weight:600}
+.tour .tour-room:hover{background:rgba(255,255,255,.06);color:var(--fg)}
+.tour .tour-room[aria-current]{color:var(--fg)}
+.tour .tour-room[aria-current]::after{content:"";position:absolute;left:12px;right:12px;bottom:6px;height:2px;border-radius:2px;background:var(--accent)}
+.tour .tour-prev,.tour .tour-next{padding:11px 13px;color:var(--fg)}
+.tour .tour-prev{border-right:1px solid rgba(236,232,225,.14)}.tour .tour-next{border-left:1px solid rgba(236,232,225,.14)}
+.tour .tour-prev:hover,.tour .tour-next:hover{background:var(--accent);color:#111214}
+@media (max-width:820px){
+  .tour{max-width:none}
+  .tour .tour-room{padding:14px 11px}
+  .tour .tour-prev,.tour .tour-next{display:none}
+  .tour-rooms{flex:1}
+}
+/* ---- compute: nothing animates in a room you can't see, or once a hint has gone ---- */
+.js .station:not(.near) *{animation-play-state:paused!important}
+.ridehint.gone,.ridehint.gone i{animation:none}
+.live{animation:none;position:relative}
+.live::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--accent);animation:livering 2s ease-out infinite}
+@keyframes livering{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(2.6);opacity:0}}
+/* ---- arriving in a room: its contents rise into place, one after another ---- */
+@keyframes arrive{from{opacity:0;transform:translateY(22px)}}
+.js .station.arrive .chapter>*,.js .station.arrive .st-vis,.js .station.arrive.hub .fit>*,.js .station.arrive.papers .st-in>*,.js .station.arrive.contact .st-in>*{animation:arrive .7s cubic-bezier(.2,.8,.2,1) both}
+.js .station.arrive .chapter>:nth-child(2),.js .station.arrive .st-in>:nth-child(2),.js .station.arrive.hub .fit>:nth-child(2){animation-delay:.07s}
+.js .station.arrive .chapter>:nth-child(3),.js .station.arrive .st-in>:nth-child(3),.js .station.arrive.hub .fit>:nth-child(3){animation-delay:.14s}
+.js .station.arrive .chapter>:nth-child(4),.js .station.arrive .st-in>:nth-child(4){animation-delay:.21s}
+.js .station.arrive .chapter>:nth-child(5),.js .station.arrive .st-in>:nth-child(5){animation-delay:.28s}
+.js .station.arrive .chapter>:nth-child(n+6){animation-delay:.34s}
+.js .station.arrive .st-vis{animation-delay:.18s}
+@media (prefers-reduced-motion:reduce){.js .station.arrive *{animation:none!important}}
+.js .world.far .station *{animation-play-state:paused!important}

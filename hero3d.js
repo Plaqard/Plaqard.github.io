@@ -15,7 +15,7 @@ const qs = new URLSearchParams(location.search);
 const freeze = qs.get('pose');
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25));   // thin wireframes look the same; far fewer pixels to fill
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.localClippingEnabled = true;
 renderer.setScissorTest(true);
@@ -269,12 +269,31 @@ if (qs.has('debug')) window.__dbg = {
   advance(sec) { for (let i = 0; i < sec * 60; i++) for (const d of demos) d.tick(1 / 60); render(); },
 };
 
-const clock = new THREE.Clock();
-renderer.setAnimationLoop(() => {
-  const dt = Math.min(clock.getDelta(), 0.05);
-  if (!demos.some((d) => d.visible)) return;
+// 30 frames a second is plenty for these slow robots, and they stop entirely when Home is off
+// screen or the whole map is showing (far too small to see).
+const clock = new THREE.Clock(), worldEl = document.getElementById('world');
+let since = 0, looping = false;
+function loop(on) {   // no frame callbacks at all while Home is off screen
+  if (on === looping) return;
+  looping = on;
+  renderer.setAnimationLoop(on ? frame : null);
+  if (on) clock.getDelta();
+}
+function frame() {
+  since += clock.getDelta();
+  if (since < 1 / 31) return;
+  const dt = Math.min(since, 0.05);
+  since = 0;
+  if (!anyVisible()) { queueMicrotask(() => loop(anyVisible())); return; }   // after this frame: three.js books the next one once we return
   draftTick();
   if (!reduce && !freeze) for (const d of demos) if (d.visible) d.tick(dt);
   render();
-});
+}
+// on screen = the map says Home is in view (map.js 'map:near') and the sheet itself intersects
+let homeNear = true;
+const anyVisible = () => homeNear && !worldEl?.classList.contains('far') && demos.some((d) => d.visible);
+loop(true);
+for (const d of demos) new IntersectionObserver(() => loop(anyVisible())).observe(d.sheet);
+addEventListener('map:near', (e) => { homeNear = e.detail.near.includes('now'); loop(anyVisible()); });
+if (worldEl) new MutationObserver(() => loop(anyVisible())).observe(worldEl, { attributes: true, attributeFilter: ['class'] });   // the whole map: too small to see
 el.classList.add('ready');

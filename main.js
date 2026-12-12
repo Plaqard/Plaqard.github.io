@@ -50,9 +50,18 @@
     const f = 3.2 / (Z2 + 4.6);
     return [w / 2 + X * f * w * 0.3, w / 2 + Y2 * f * w * 0.3, Z2];
   }
+  // one soft splat, drawn once and stamped (a fresh radial gradient per splat per frame is costly)
+  const sprite = document.createElement('canvas');
+  sprite.width = sprite.height = 64;
+  { const sg = sprite.getContext('2d'), grd = sg.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grd.addColorStop(0, 'rgba(255,106,61,.85)'); grd.addColorStop(1, 'rgba(255,106,61,0)');
+    sg.fillStyle = grd; sg.fillRect(0, 0, 64, 64); }
   function drawFps(cv, t) {
     const g = cv.getContext('2d'), w = cv.width, fps = +cv.dataset.fps;
-    const ang = (Math.floor((t / 1000) * fps) / fps) * 1.05; // radians per second, sampled at fps
+    const frame = Math.floor((t / 1000) * fps);
+    if (cv._frame === frame) return;   // the 9 FPS one only needs drawing 9 times a second
+    cv._frame = frame;
+    const ang = (frame / fps) * 1.05; // radians per second, sampled at fps
     g.clearRect(0, 0, w, w);
     if (cv.dataset.mode === 'mesh') {
       const P = CV.map((p) => project(p, ang, w));
@@ -62,15 +71,17 @@
     } else {
       const P = SPLATS.map((p) => project(p, ang, w)).sort((a, b) => b[2] - a[2]);
       for (const [x, y, z] of P) {
-        const r = 14 - z * 3, grd = g.createRadialGradient(x, y, 0, x, y, r);
-        grd.addColorStop(0, 'rgba(255,106,61,.85)'); grd.addColorStop(1, 'rgba(255,106,61,0)');
-        g.fillStyle = grd; g.beginPath(); g.ellipse(x, y, r, r * 0.7, ang + z, 0, 7); g.fill();
+        const r = 14 - z * 3;
+        g.setTransform(1, 0, 0, 1, x, y); g.rotate(ang + z); g.scale(1, 0.7);
+        g.drawImage(sprite, -r, -r, 2 * r, 2 * r);
       }
+      g.setTransform(1, 0, 0, 1, 0, 0);
     }
   }
   let fpsRunning = false;
+  const farOut = () => document.getElementById('world')?.classList.contains('far');   // the whole map: too small to bother
   function fpsLoop(t) {
-    if (!near('nycu')) { fpsRunning = false; return; }
+    if (!near('nycu') || farOut()) { fpsRunning = false; return; }
     fpsCans.forEach((c) => drawFps(c, t));
     requestAnimationFrame(fpsLoop);
   }
@@ -217,6 +228,7 @@
     if (!t0) t0 = t;
     const p = clamp((t - t0) / 9000);
     draw(clamp(p * 2), clamp((p - 0.4) * 4), clamp((p - 0.5) * 2.2), t);
+    if (p >= 1) { running = false; return; }   // finished: the last frame stays, and nothing redraws
     requestAnimationFrame(play);
   }
   function wake() {
@@ -228,6 +240,9 @@
     if (set.includes('xlerobot')) wake();
     if (set.includes('nycu')) startFps();
   });
+  // back in from the whole map: restart whatever is on screen
+  const worldEl = document.getElementById('world');
+  if (worldEl) new MutationObserver(() => { if (!farOut()) { if (near('nycu')) startFps(); if (near('xlerobot')) wake(); } }).observe(worldEl, { attributes: true, attributeFilter: ['class'] });
   addEventListener('map:here', (e) => countUp(document.querySelector(`.station[data-place="${e.detail.place}"] .chapter`)));
   function update() { if (reduce || !t0) draw(reduce ? 1 : 0, reduce ? 1 : 0, reduce ? 1 : 0, 0); wake(); }
 })();

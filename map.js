@@ -82,7 +82,7 @@
   // The orbit is wide enough that rooms never touch, whatever angle it has turned to.
   const HUB = STEPS[0], ORBIT = STEPS.slice(1);
   let C = [0, 0], RAD = 0, TH = [], BASE = {}, SEGS = [], HALLS = [], phi = 0;
-  const OMEGA = reduce ? 0 : (Math.PI * 2) / 160000;   // radians per ms: one turn every 160 s (faster on the whole map)
+  const OMEGA = reduce ? 0 : (Math.PI * 2) / 50000;    // radians per ms: one turn every 50 s, on the whole map
   function layout() {
     const narrow = phone(), GX = narrow ? 110 : 200, GY = narrow ? 110 : 170, PAD = narrow ? 260 : 400;
     const size = (pl) => ({ w: byPlace[pl].offsetWidth, h: byPlace[pl].offsetHeight });
@@ -207,6 +207,7 @@
     if (tween) {
       const k = Math.min(1, (now - tween.t0) / tween.dur);
       p = tween.from + (tween.to - tween.from) * ease(k);
+      if (tween.pl && k > 0.5) { arrive(tween.pl); tween.pl = null; }   // as the room comes into view
       if (k >= 1) { p = target = tween.to; done = tween.done; tween = null; }
     } else {
       const d = target - p;
@@ -237,16 +238,32 @@
     }
     settle();
   }
-  function nudge(d, t = 90) {   // scroll by d (world px)
-    stopFly(); tween = null; snapped = false; tau = t;
-    target = clampP(target + d);
+  // Scrolling never takes you to another room (the room bar does that); it only moves you through
+  // a room that's taller than the screen.
+  function stretch() {
+    const w = wrap(p), base = p - w, r = ROOMS.find((q) => w >= q.a - 1 && w <= q.b + 1);
+    return r && r.b - r.a > 1 ? [base + r.a, base + r.b] : null;
+  }
+  function nudge(d, t = 90) {   // scroll by d (world px), inside the room
+    const st = stretch();
+    if (!st || mode !== 'path') return;
+    stopFly(); tween = null; tau = t;
+    target = Math.max(st[0], Math.min(st[1], target + d));
     kick();
   }
-  function glideTo(q, done) {   // a jump: glide there, passing through whatever is between
+  // Arriving somewhere: the room's contents rise into place, one after another (CSS does the work).
+  let arriveT = 0;
+  function arrive(pl) {
+    const st = byPlace[pl];
+    if (!st || reduce) return;
+    st.classList.remove('arrive'); void st.offsetWidth; st.classList.add('arrive');
+    clearTimeout(arriveT); arriveT = setTimeout(() => st.classList.remove('arrive'), 1600);
+  }
+  function glideTo(q, done, pl) {   // a jump: glide there, passing through whatever is between
     stopFly(); snapped = true;
     let d = wrap(q - p); if (d > LEN / 2) d -= LEN; q = p + d;   // the short way round
     if (reduce || Math.abs(q - p) < 0.5) { tween = null; p = target = q; place(); settle(); done?.(); return; }
-    tween = { from: p, to: q, t0: performance.now(), dur: Math.min(1400, 380 + Math.abs(q - p) * S * 0.16), done: () => { settle(); done?.(); } };
+    tween = { from: p, to: q, pl, t0: performance.now(), dur: Math.min(1400, 380 + Math.abs(q - p) * S * 0.16), done: () => { settle(); done?.(); } };
     target = q; kick();
   }
   function stopPath() { tween = null; target = p; cancelAnimationFrame(loop); loop = 0; }
@@ -285,7 +302,7 @@
   function toFree() {
     landing = false;
     if (mode === 'free') return;
-    stopPath(); mode = 'free'; chrome();
+    stopPath(); mode = 'free'; chrome(); startSpin();
   }
   function toPath(q, done) {   // fly back down onto the hallway at q
     q = clampP(q); landing = true;
@@ -351,8 +368,8 @@
     const i = STEPS.indexOf(pl);
     if (i < 0) return;
     if (focusEl && focusEl !== byPlace[pl]) { reveal(focusEl, true); return; }
-    if (mode !== 'path') toPath(ROOMS[i].a);
-    else glideTo(ROOMS[i].a);
+    if (mode !== 'path') { arrive(pl); toPath(ROOMS[i].a); }
+    else if (Math.abs(wrap(p) - ROOMS[i].a) > 1) glideTo(ROOMS[i].a, null, pl);
   }
   function reveal(el, flash) {   // bring something inside a room on screen
     const st = el.closest('.station');
@@ -404,7 +421,7 @@
     if (mode === 'path') { stopFly(); stopPath(); } else stopFly();       // a touch catches the page, as it would anywhere
     pts.set(e.pointerId, [e.clientX, e.clientY]);
     held = true;
-    if (pts.size === 1) drag = { sx: e.clientX, sy: e.clientY, x0: x, y0: y, p0: p, moved: false, ax: 1, vx: 0, vy: 0, lt: e.timeStamp, lx: e.clientX, ly: e.clientY };
+    if (pts.size === 1) drag = { st: stretch(), sx: e.clientX, sy: e.clientY, x0: x, y0: y, p0: p, moved: false, ax: 1, vx: 0, vy: 0, lt: e.timeStamp, lx: e.clientX, ly: e.clientY };
     if (pts.size === 2) startPinch();
   });
   function startPinch() {
@@ -437,7 +454,11 @@
     const dt = Math.max(1, e.timeStamp - drag.lt);
     drag.vx = 0.8 * ((e.clientX - drag.lx) / dt) + 0.2 * drag.vx; drag.vy = 0.8 * ((e.clientY - drag.ly) / dt) + 0.2 * drag.vy;
     drag.lt = e.timeStamp; drag.lx = e.clientX; drag.ly = e.clientY;
-    if (mode === 'path') { const dd = drag.ax ? e.clientY - (drag.py ?? drag.sy) : e.clientX - (drag.px ?? drag.sx); drag.py = e.clientY; drag.px = e.clientX; p = target = p - dd / s; place(); }
+    if (mode === 'path') {   // a swipe scrolls a tall room, and does nothing in one that fits
+      const dd = drag.ax ? e.clientY - (drag.py ?? drag.sy) : e.clientX - (drag.px ?? drag.sx);
+      drag.py = e.clientY; drag.px = e.clientX;
+      if (drag.st) { p = target = Math.max(drag.st[0], Math.min(drag.st[1], p - dd / s)); place(); }
+    }
     else { x = drag.x0 + dx; y = drag.y0 + dy; apply(); }
   });
   function up(e) {
@@ -461,7 +482,7 @@
     if (mode === 'path') {
       if (!d?.moved) { rest(); return; }
       const v = d.ax ? vy : vx;
-      target = p - (v * 330) / s; tau = 330;   // coast, slowing down like a page does
+      if (d.st) { target = Math.max(d.st[0], Math.min(d.st[1], p - (v * 330) / s)); tau = 330; }   // coast, like a page
       kick();
       return;
     }
@@ -544,72 +565,60 @@
   map.addEventListener('scroll', () => { map.scrollTop = map.scrollLeft = 0; });
 
   function hideHint() { hint?.classList.add('gone'); }
-  if (hint) hint.innerHTML = (matchMedia('(pointer:coarse)').matches ? 'Swipe up' : 'Scroll') + ' to walk through <i>↓</i>';
-  setTimeout(hideHint, 12000);
+  hideHint();   // nothing to teach: the room bar is right there
 
-  /* ---------- the tour bar: where you are, previous / next, the whole map, how far along you are ---------- */
+  /* ---------- the room bar: every room one click away, previous / next, the whole map ---------- */
+  const LABEL = { ...NAME, now: 'Home' };
   const tour = document.createElement('nav');
-  tour.className = 'tour'; tour.setAttribute('aria-label', 'Tour');
-  tour.innerHTML = '<button type="button" class="tour-prev"><i aria-hidden="true">←</i><span></span></button>'
-    + '<button type="button" class="tour-cur" aria-haspopup="true" aria-expanded="false"><b></b><span></span></button>'
-    + '<button type="button" class="tour-next"><span></span><i aria-hidden="true">→</i></button>'
-    + '<button type="button" class="tour-map" title="Whole map (0)"><i aria-hidden="true">⤢</i><span>Map</span></button>'
-    + '<i class="tour-prog" aria-hidden="true"></i>';
+  tour.className = 'tour'; tour.setAttribute('aria-label', 'Rooms');
+  const mk = (cls, html, label) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = html; if (label) b.setAttribute('aria-label', label); return b; };
+  const tPrev = mk('tour-prev', '<i aria-hidden="true">←</i>', 'Previous room');
+  const tNext = mk('tour-next', '<i aria-hidden="true">→</i>', 'Next room');
+  const tMap = mk('tour-map', '<i aria-hidden="true">⤢</i><span>Map</span>', 'See the whole map');
+  const strip = document.createElement('div');
+  strip.className = 'tour-rooms';
+  const chips = Object.fromEntries(STEPS.map((pl) => {
+    const b = mk('tour-room', ''); b.dataset.room = pl;
+    const t = document.createElement('b'); t.textContent = LABEL[pl] || pl; b.append(t);
+    b.addEventListener('click', () => go(pl));
+    strip.append(b);
+    return [pl, b];
+  }));
+  const tProg = document.createElement('i');
+  tProg.className = 'tour-prog'; tProg.setAttribute('aria-hidden', 'true');
+  tour.append(tPrev, strip, tNext, tMap, tProg);
   document.body.append(tour);
-  const [tPrev, tCur, tNext, tMap] = tour.querySelectorAll('button');
-  const tProg = tour.querySelector('.tour-prog');
-  let lastPlace = 'now', lastProg = -1;
+  let lastPlace = 'now', lastProg = -1, lastChip = null;
   function progress() {
     const f = LEN ? wrap(p) / LEN : 0;
     if (Math.abs(f - lastProg) < 0.001) return;
     lastProg = f; tProg.style.transform = `scaleX(${f.toFixed(4)})`;
   }
-  tMap.addEventListener('click', () => { togglePlaces(false); if (mode === 'path') go('all'); else go(lastPlace); });
+  tMap.addEventListener('click', () => { if (mode === 'path') go('all'); else go(lastPlace); });
   function step(d) {
     const pl = inRoom() || lastPlace, i = STEPS.indexOf(pl), L = STEPS.length;
     if (mode !== 'path') { go(pl); return; }
     // inside a room that's taller than the screen, "previous" first goes back to its top
     if (d < 0 && wrap(p) > ROOMS[i].a + 2 && wrap(p) <= ROOMS[i].b + 2) { glideTo(ROOMS[i].a); return; }
     go(STEPS[(i + d + L) % L]);
-    hideHint();
   }
   tPrev.addEventListener('click', () => step(-1));
   tNext.addEventListener('click', () => step(1));
   const placesEl = document.getElementById('places');
-  function togglePlaces(on) {
-    placesEl.classList.toggle('open', on);
-    tCur.setAttribute('aria-expanded', on);
-    if (on) (placesEl.querySelector('[aria-current]') || placeLinks[0]).focus({ preventScroll: true });
-  }
-  tCur.addEventListener('click', () => togglePlaces(!placesEl.classList.contains('open')));
-  placesEl.addEventListener('click', (e) => { if (e.target.closest('a')) togglePlaces(false); });
-  document.addEventListener('pointerdown', (e) => { if (placesEl.classList.contains('open') && !e.target.closest('.places, .tour')) togglePlaces(false); });
+  function togglePlaces() {}
 
-  function chrome() {   // refresh the tour bar for where you are
-    const pl = inRoom() || (mode === 'path' ? lastPlace : null);   // between two rooms, keep naming the last one
+  function chrome() {   // light up where you are in the room bar
+    const pl = inRoom() || (mode === 'path' ? lastPlace : null);
     if (pl) lastPlace = pl;
-    const i = STEPS.indexOf(pl), L = STEPS.length;
-    if (pl && mode === 'path') {
-      tCur.querySelector('b').textContent = NAME[pl];
-      tCur.querySelector('span').textContent = `${i + 1} / ${L}`;
-      tCur.title = 'All places';
-      tMap.querySelector('span').textContent = 'Map';
-      tMap.setAttribute('aria-label', 'See the whole map');
-      tPrev.querySelector('span').textContent = NAME[STEPS[(i - 1 + L) % L]];
-      tNext.querySelector('span').textContent = NAME[STEPS[(i + 1) % L]];
-      tPrev.hidden = false;
-      tNext.setAttribute('aria-label', 'Next: ' + NAME[STEPS[(i + 1) % L]]);
-      tPrev.setAttribute('aria-label', 'Previous: ' + NAME[STEPS[(i - 1 + L) % L]]);
-    } else {
-      tCur.querySelector('b').textContent = 'Whole map';
-      tCur.querySelector('span').textContent = 'click a room';
-      tCur.title = 'All places';
-      tMap.querySelector('span').textContent = 'Back';
-      tMap.setAttribute('aria-label', 'Back to ' + NAME[lastPlace]);
-      tPrev.hidden = true;
-      tNext.querySelector('span').textContent = NAME[lastPlace];
-      tNext.setAttribute('aria-label', 'Go to ' + NAME[lastPlace]);
+    const on = mode === 'path' ? chips[pl] : null;
+    if (on !== lastChip) {
+      lastChip?.removeAttribute('aria-current');
+      on?.setAttribute('aria-current', 'location');
+      lastChip = on;
+      if (on && strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
     }
+    tMap.querySelector('span').textContent = mode === 'path' ? 'Map' : 'Back';
+    tMap.setAttribute('aria-label', mode === 'path' ? 'See the whole map' : 'Back to ' + NAME[lastPlace]);
   }
 
   /* ---------- the hallway, drawn on the floor between rooms; it fills in as you walk it ---------- */
@@ -650,17 +659,21 @@
     }
   }
   // the orbit keeps turning; on the hallway the camera rides along with it, so what you're reading holds still
-  let lastSpin = 0, spinNow = OMEGA;
+  // The orbit turns only while you're looking at the whole map; on the hallway everything holds
+  // still, so reading costs nothing frame to frame.
+  let lastSpin = 0, spinning = 0, spinFrame = 0;
   function spin(now) {
-    requestAnimationFrame(spin);
+    spinning = 0;
+    if (mode !== 'free' || !OMEGA) { lastSpin = 0; return; }
+    spinning = requestAnimationFrame(spin);
+    if (document.hidden) return;
     const dt = lastSpin ? Math.min(100, now - lastSpin) : 16;
     lastSpin = now;
-    spinNow += ((mode === 'free' ? OMEGA * 5 : OMEGA) - spinNow) * Math.min(1, dt / 700);
-    if (!spinNow || document.hidden) return;
-    orbit(phi + spinNow * dt);
-    if (anim) return;
-    if (mode === 'path') { if (!loop) place(); } else apply();
+    orbit(phi + OMEGA * dt);
+    if (!anim && ++spinFrame % 6 === 0) sense();   // which rooms are on screen changes slowly
   }
+  function startSpin() { if (!spinning && OMEGA) spinning = requestAnimationFrame(spin); }
+
 
   /* ---------- start, and keep your place when the window changes ---------- */
   function anchorOf(q) {   // where you are, in terms that survive a re-layout
@@ -704,5 +717,4 @@
     place();
   }
   sense(); chrome(); progress();
-  requestAnimationFrame(spin);
 })();
