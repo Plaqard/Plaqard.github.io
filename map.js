@@ -27,10 +27,11 @@
     maxS = phone() ? 2.2 : 1.8;
     drawRoute();
     sizeMini();
+    neighbours();
   }
   function view() {   // the part of the screen not covered by the header, place list and phone bar
     const ph = phone();
-    return { l: ph ? 0 : 228, t: 56, r: innerWidth, b: innerHeight - (ph ? 66 : 0) };
+    return { l: ph ? 0 : 228, t: 56, r: innerWidth, b: innerHeight - (ph ? 66 : 70) };
   }
   const clampS = (v) => Math.max(minS, Math.min(maxS, v));
   const toWorld = (cx, cy) => [(cx - x) / s, (cy - y) / s];
@@ -56,19 +57,55 @@
     y = Math.min(cy, Math.max(cy - WH * s, y));
   }
 
+  /* ---------- rooms and their neighbours ---------- */
+  const ROOMY = 0.42;   // zoomed in past this you are "in" a room, and the view settles into it
+  const DIRS = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
+  const NAME = Object.fromEntries(placeLinks.map((a) => [a.dataset.go, a.querySelector('b').textContent]));
+  let NB = {};
+  function neighbours() {   // the room you reach going each way, from the layout itself
+    NB = {};
+    for (const a of stations) {
+      const A = R[a.dataset.place], ac = [A.x + A.w / 2, A.y + A.h / 2], out = {};
+      for (const [k, [dx, dy]] of Object.entries(DIRS)) {
+        let best = null, bd = Infinity;
+        for (const b of stations) {
+          if (b === a) continue;
+          const B = R[b.dataset.place], d = [B.x + B.w / 2 - ac[0], B.y + B.h / 2 - ac[1]];
+          const along = d[0] * dx + d[1] * dy, perp = Math.abs(d[0] * dy - d[1] * dx);
+          if (along > 0 && perp < along * 0.8 && along + perp < bd) { bd = along + perp; best = b.dataset.place; }
+        }
+        if (best) out[k] = best;
+      }
+      NB[a.dataset.place] = out;
+    }
+  }
+  function snapIn(place, p = { x, y, s }) {   // nearest camera (same zoom) that keeps you inside a room
+    const r = R[place], v = view(), m = phone() ? 14 : 48, tag = 26, ss = p.s;
+    const aw = v.r - v.l, ah = v.b - v.t, w = r.w * ss, h = r.h * ss;
+    const cl = (val, lo, hi) => Math.max(lo, Math.min(hi, val));
+    return {
+      s: ss,
+      x: w <= aw - 2 * m ? v.l + (aw - w) / 2 - r.x * ss : cl(p.x, v.r - m - (r.x + r.w) * ss, v.l + m - r.x * ss),
+      y: h <= ah - 2 * m - tag ? v.t + tag / 2 + (ah - h) / 2 - r.y * ss : cl(p.y, v.b - m - (r.y + r.h) * ss, v.t + m + tag - r.y * ss),
+    };
+  }
+  const inRoom = () => (here && s >= ROOMY ? here.dataset.place : null);
+  function goDir(dir) { const n = NB[inRoom()]?.[dir]; if (n) go(n, null, dir); return !!n; }
+
   /* ---------- camera ---------- */
   let raf = 0;
   function apply() {
     bound();
     world.style.transform = `translate3d(${x}px,${y}px,0) scale(${s})`;
-    const sk = s.toFixed(2); if (sk !== world.dataset.s) { world.dataset.s = sk; world.style.setProperty("--s", sk); }
-    if (!raf) raf = requestAnimationFrame(() => { raf = 0; sense(); drawMini(); });
+    const sk = s.toFixed(2); if (sk !== world.dataset.s) { world.dataset.s = sk; world.style.setProperty("--s", sk); world.classList.toggle('far', s < ROOMY); }
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; sense(); drawMini(); edgeState(); });
   }
   let anim = 0;
   const stop = () => { cancelAnimationFrame(anim); anim = 0; cancelAnimationFrame(glide); glide = 0; };
   const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
-  function flyTo(t, done) {
+  function flyTo(t, done, ms) {
     stop();
+    ex = ey = 0; acc = [0, 0]; pull('');
     const v = view(), cx = (v.l + v.r) / 2, cy = (v.t + v.b) / 2;
     const a = { x, y, s };
     const ca = [(cx - a.x) / a.s, (cy - a.y) / a.s], cb = [(cx - t.x) / t.s, (cy - t.y) / t.s];
@@ -77,7 +114,7 @@
     // long trips pull back so you see where you're going, then zoom in
     const dip = Math.min(a.s, t.s, (v.r - v.l) / (d + 900));
     const la = Math.log(a.s), lt = Math.log(t.s), lm = Math.min((la + lt) / 2, 2 * Math.log(dip) - (la + lt) / 2);
-    const dur = Math.min(1300, 520 + d * 0.28), t0 = performance.now();
+    const dur = ms || Math.min(1300, 520 + d * 0.28), t0 = performance.now();
     const stepF = (now) => {
       const k = Math.min(1, (now - t0) / dur), e = ease(k);
       s = Math.exp((1 - e) * (1 - e) * la + 2 * e * (1 - e) * lm + e * e * lt);
@@ -116,7 +153,7 @@
       const area = vw > 0 && vh > 0 ? vw * vh : 0;
       if (area > ba) { ba = area; best = st; }
     }
-    if (ba < va * 0.2 || s < 0.42) best = null;   // zoomed out: nowhere in particular
+    if (ba < va * 0.2 || s < ROOMY) best = null;   // zoomed out: nowhere in particular
     const nk = near.join();
     if (nk !== nearKey) { nearKey = nk; dispatchEvent(new CustomEvent('map:near', { detail: { near } })); }
     if (best !== here) {
@@ -127,6 +164,7 @@
       placeLinks.forEach((a) => (a.dataset.go === p ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
       if (phone() && p) placeLinks.find((a) => a.dataset.go === p)?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
       if (p) dispatchEvent(new CustomEvent('map:here', { detail: { place: p } }));
+      chrome();
     }
   }
   function settle() {   // remember the room in the address bar (without adding history entries)
@@ -136,11 +174,13 @@
   }
 
   /* ---------- go somewhere ---------- */
-  function go(place, focusEl) {
+  function go(place, focusEl, dir) {
     if (place === 'all') { flyTo(overview(), settle); return; }
     const st = byPlace[place];
     if (!st) return;
-    flyTo(fit(R[place]), () => { if (focusEl && focusEl !== st) reveal(focusEl, true); });
+    let t = fit(R[place]);
+    if (dir === 'up') t = snapIn(place, { x: t.x, y: -1e9, s: t.s });   // coming up from below: arrive at its bottom
+    flyTo(t, () => { if (focusEl && focusEl !== st) reveal(focusEl, true); });
   }
   function reveal(el, flash) {   // bring something inside a room on screen
     const st = el.closest('.station');
@@ -190,7 +230,7 @@
     if (e.pointerType === 'mouse' && e.target.closest('.sheet')) return;   // drag a robot sheet to orbit it instead
     stop();
     pts.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pts.size === 1) drag = { sx: e.clientX, sy: e.clientY, x0: x, y0: y, moved: false, vx: 0, vy: 0, lt: e.timeStamp, lx: e.clientX, ly: e.clientY };
+    if (pts.size === 1) drag = { room: inRoom(), sx: e.clientX, sy: e.clientY, x0: x, y0: y, moved: false, vx: 0, vy: 0, lt: e.timeStamp, lx: e.clientX, ly: e.clientY };
     if (pts.size === 2) startPinch();
   });
   function startPinch() {
@@ -230,7 +270,7 @@
     if (pts.size === 1 && pinch) {   // one finger left: keep panning from here
       pinch = null;
       const [p] = [...pts.values()];
-      drag = { sx: p[0], sy: p[1], x0: x, y0: y, moved: true, vx: 0, vy: 0, lt: e.timeStamp, lx: p[0], ly: p[1] };
+      drag = { room: inRoom(), sx: p[0], sy: p[1], x0: x, y0: y, moved: true, vx: 0, vy: 0, lt: e.timeStamp, lx: p[0], ly: p[1] };
       return;
     }
     if (pts.size) return;
@@ -241,6 +281,19 @@
       const cap = (v) => Math.max(-2.2, Math.min(2.2, v)) * 16;   // px per frame, at most a flick
       let vx = cap(drag.vx), vy = cap(drag.vy);
       if (reduce || e.timeStamp - drag.lt > 80) { vx = vy = 0; }
+      const start = drag.room;
+      if (start && s >= ROOMY) {
+        // in a room: drag past its edge (or flick) to go to the next room that way; otherwise settle back in
+        const v = view(), aw = v.r - v.l, ah = v.b - v.t;
+        const pr = { x: x + vx * 11, y: y + vy * 11, s }, t = snapIn(start, pr);
+        const ox = (pr.x - t.x) / aw, oy = (pr.y - t.y) / ah;
+        const dir = Math.abs(ox) > Math.abs(oy) ? (ox < 0 ? 'right' : 'left') : (oy < 0 ? 'down' : 'up');
+        const n = NB[start][dir];
+        if (Math.max(Math.abs(ox), Math.abs(oy)) > 0.14 && n) go(n, null, dir);
+        else flyTo(t.y === pr.y && t.x === pr.x ? pr : t, settle, 420);
+        drag = null;
+        return;
+      }
       const g = () => {
         vx *= 0.92; vy *= 0.92; x += vx; y += vy; apply();
         if (Math.hypot(vx, vy) > 0.4) glide = requestAnimationFrame(g); else { glide = 0; settle(); }
@@ -251,20 +304,61 @@
   }
   addEventListener('pointerup', up);
   addEventListener('pointercancel', up);
-  addEventListener('click', (e) => { if (swallow) { e.preventDefault(); e.stopPropagation(); swallow = false; } }, true);
+  addEventListener('click', (e) => {
+    if (swallow) { e.preventDefault(); e.stopPropagation(); swallow = false; return; }
+    const st = e.target.closest?.('.station');
+    if (st && s < ROOMY) { e.preventDefault(); e.stopPropagation(); go(st.dataset.place); }   // zoomed out: a click enters the room
+  }, true);
 
   /* ---------- wheel / trackpad ---------- */
-  let wheelEnd = 0;
+  // In a room, scrolling moves you around inside it. Keep scrolling past an edge and you
+  // stretch toward the next room (the arrow on that side lights up), then go there.
+  let wheelEnd = 0, wheelRoom = null, wheelLock = false, acc = [0, 0], ex = 0, ey = 0;
+  const PULL = 150;
+  const elastic = (a) => Math.sign(a) * Math.min(70, Math.abs(a) * 0.4);
   addEventListener('wheel', (e) => {
     if (!map.contains(e.target) || document.querySelector('dialog[open]')) return;
     e.preventDefault();
+    clearTimeout(wheelEnd);
+    wheelEnd = setTimeout(wheelDone, 220);
+    if (wheelLock) return;   // swallow the rest of a trackpad fling after changing rooms
     stop(); hideHint();
     let dx = e.deltaX, dy = e.deltaY;
     if (e.deltaMode === 1) { dx *= 18; dy *= 18; }
-    if (e.ctrlKey || e.metaKey) zoomAt(e.clientX, e.clientY, Math.max(0.8, Math.min(1.25, Math.exp(-dy * 0.01))));
-    else { if (e.shiftKey && !dx) { dx = dy; dy = 0; } x -= dx; y -= dy; apply(); }
-    clearTimeout(wheelEnd); wheelEnd = setTimeout(settle, 200);
+    if (e.shiftKey && !dx) { dx = dy; dy = 0; }
+    if (e.ctrlKey || e.metaKey) { zoomAt(e.clientX, e.clientY, Math.max(0.8, Math.min(1.25, Math.exp(-dy * 0.01)))); return; }
+    const room = wheelRoom || inRoom();
+    if (!room) { x -= dx; y -= dy; apply(); return; }
+    wheelRoom = room;
+    const p = { x: x - ex, y: y - ey, s };
+    const d = [-dx, -dy];
+    for (let i = 0; i < 2; i++) {   // scrolling back first undoes any stretch
+      if (acc[i] && d[i] && Math.sign(d[i]) !== Math.sign(acc[i])) {
+        const take = Math.min(Math.abs(d[i]), Math.abs(acc[i]));
+        acc[i] -= Math.sign(acc[i]) * take;
+        d[i] -= Math.sign(d[i]) * take;
+      }
+    }
+    p.x += d[0]; p.y += d[1];
+    const t = snapIn(room, p);
+    acc[0] += p.x - t.x; acc[1] += p.y - t.y;
+    const i = Math.abs(acc[0]) > Math.abs(acc[1]) ? 0 : 1;
+    const dir = i === 0 ? (acc[0] < 0 ? 'right' : 'left') : (acc[1] < 0 ? 'down' : 'up');
+    const n = NB[room][dir];
+    if (!n) acc[i] = Math.sign(acc[i]) * Math.min(Math.abs(acc[i]), 60);
+    if (n && Math.abs(acc[i]) > PULL) { wheelLock = true; wheelRoom = null; go(n, null, dir); return; }
+    ex = elastic(acc[0]); ey = elastic(acc[1]);
+    x = t.x + ex; y = t.y + ey;
+    pull(Math.abs(acc[i]) > 24 && n ? dir : '');
+    apply();
   }, { passive: false });
+  function wheelDone() {
+    wheelLock = false;
+    const room = wheelRoom;
+    wheelRoom = null;
+    if (room && (acc[0] || acc[1])) flyTo(snapIn(room, { x: x - ex, y: y - ey, s }), settle, 300);
+    else settle();
+  }
 
   /* ---------- keyboard ---------- */
   document.addEventListener('keydown', (e) => {
@@ -273,20 +367,26 @@
     if (e.target.closest?.('input, textarea, select, [contenteditable], [role=tablist]')) return;
     const k = e.key, big = e.shiftKey ? 3 : 1, v = view();
     const pan = (dx, dy) => flyTo({ x: x + dx, y: y + dy, s });
-    if (k === 'ArrowLeft') pan(160 * big, 0);
-    else if (k === 'ArrowRight') pan(-160 * big, 0);
-    else if (k === 'ArrowUp') pan(0, 140 * big);
-    else if (k === 'ArrowDown') pan(0, -140 * big);
-    else if (k === 'PageDown' || k === ' ' && !e.target.closest('a,button')) pan(0, -(v.b - v.t) * 0.8);
-    else if (k === 'PageUp') pan(0, (v.b - v.t) * 0.8);
+    const room = inRoom();
+    const vert = (sign, frac) => {   // scroll a tall room first; at its end, go to the room beyond
+      if (!room) return pan(0, sign * 140 * big);
+      const t = snapIn(room, { x, y: y + sign * (v.b - v.t) * frac, s });
+      if (Math.abs(t.y - y) > 4) flyTo(t, settle, 320); else goDir(sign < 0 ? 'down' : 'up');
+    };
+    if (k === 'ArrowLeft') room ? goDir('left') : pan(160 * big, 0);
+    else if (k === 'ArrowRight') room ? goDir('right') : pan(-160 * big, 0);
+    else if (k === 'ArrowUp') vert(1, 0.45);
+    else if (k === 'ArrowDown') vert(-1, 0.45);
+    else if (k === 'PageDown' || k === ' ' && !e.target.closest('a,button')) vert(-1, 0.85);
+    else if (k === 'PageUp') vert(1, 0.85);
     else if (k === '+' || k === '=') zoomBy(1.35);
     else if (k === '-' || k === '_') zoomBy(1 / 1.35);
     else if (k === '0') go('all');
     else if (k === 'Home') go('now');
-    else if (k === 'n' || k === ']' || k === 'p' || k === '[') {
-      const i = STEPS.indexOf(here?.dataset.place ?? 'now'), d = k === 'n' || k === ']' ? 1 : -1;
-      go(STEPS[(i + d + STEPS.length) % STEPS.length]);
-    } else return;
+    else if (k === 'n' || k === ']') step(1);
+    else if (k === 'p' || k === '[') step(-1);
+    else if (k === 'Escape' && placesEl.classList.contains('open')) togglePlaces(false);
+    else return;
     e.preventDefault(); hideHint();
   });
   // tabbing into something off screen brings it into view
@@ -306,7 +406,101 @@
     hideHint();
   });
   function hideHint() { hint?.classList.add('gone'); }
-  if (hint && matchMedia('(pointer:coarse)').matches) hint.textContent = 'Drag to move · pinch to zoom';
+  if (hint) hint.textContent = matchMedia('(pointer:coarse)').matches ? 'Swipe to the next room · pinch to zoom' : 'Scroll or use the arrows to move between rooms';
+
+  // arrows on each side of the screen, naming the room that way
+  const ARROW = { left: '←', right: '→', up: '↑', down: '↓' };
+  const edges = {};
+  for (const d of Object.keys(DIRS)) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'edge edge-' + d; b.hidden = true;
+    b.addEventListener('click', () => {
+      hideHint();
+      if (b.dataset.more) { const v = view(), room = inRoom(); flyTo(snapIn(room, { x, y: y - (v.b - v.t) * 0.7, s }), settle, 420); }
+      else goDir(d);
+    });
+    document.body.append(b);
+    edges[d] = b;
+  }
+  function pull(dir) { for (const d in edges) edges[d].classList.toggle('pull', d === dir); }
+
+  // the tour: every place in order, newest first, with previous / next
+  const tour = document.createElement('nav');
+  tour.className = 'tour'; tour.setAttribute('aria-label', 'Tour');
+  tour.innerHTML = '<button type="button" class="tour-prev"><i aria-hidden="true">←</i><span></span></button>'
+    + '<button type="button" class="tour-cur" aria-haspopup="true" aria-expanded="false"><b></b><span></span></button>'
+    + '<button type="button" class="tour-next"><span></span><i aria-hidden="true">→</i></button>';
+  document.body.append(tour);
+  const [tPrev, tCur, tNext] = tour.querySelectorAll('button');
+  let lastPlace = 'now';
+  function step(d) {
+    const p = inRoom();
+    if (!p) { go(lastPlace); return; }
+    const i = STEPS.indexOf(p);
+    go(STEPS[(i + d + STEPS.length) % STEPS.length]);
+    hideHint();
+  }
+  tPrev.addEventListener('click', () => step(-1));
+  tNext.addEventListener('click', () => step(1));
+  const placesEl = document.getElementById('places');
+  function togglePlaces(on) {
+    placesEl.classList.toggle('open', on);
+    tCur.setAttribute('aria-expanded', on);
+    if (on) placesEl.querySelector('[aria-current]')?.focus({ preventScroll: true }) || placeLinks[0].focus({ preventScroll: true });
+  }
+  tCur.addEventListener('click', () => {
+    if (phone()) togglePlaces(!placesEl.classList.contains('open'));
+    else if (inRoom()) go('all'); else go(lastPlace);
+  });
+  placesEl.addEventListener('click', (e) => { if (e.target.closest('a')) togglePlaces(false); });
+  document.addEventListener('pointerdown', (e) => { if (placesEl.classList.contains('open') && !e.target.closest('.places, .tour')) togglePlaces(false); });
+
+  // In a tall room the down arrow first offers the rest of the room; at the bottom it names the room below.
+  const edgeKey = {};
+  function edgeState() {
+    const p = inRoom();
+    for (const d in edges) {
+      const b = edges[d];
+      let n = p && NB[p]?.[d], label = n ? NAME[n] : '', more = false;
+      if (p) {
+        const t = snapIn(p, { x: d === 'left' ? x + 9 : d === 'right' ? x - 9 : x, y: d === 'up' ? y + 9 : d === 'down' ? y - 9 : y, s });
+        const room = d === 'left' || d === 'right' ? Math.abs(t.x - x) > 2 : Math.abs(t.y - y) > 2;   // can still move inside the room this way
+        if (room) { more = d === 'down'; n = more ? n : null; if (more) label = 'More below'; }
+      }
+      const key = n || more ? d + label : '';
+      if (edgeKey[d] === key) continue;
+      edgeKey[d] = key;
+      b.hidden = !(n || more);
+      b.dataset.more = more ? '1' : '';
+      if (!b.hidden) {
+        b.innerHTML = d === 'left' || d === 'up' ? `<i aria-hidden="true">${ARROW[d]}</i>${label}` : `${label}<i aria-hidden="true">${ARROW[d]}</i>`;
+        b.setAttribute('aria-label', more ? 'Scroll down this room' : `Go ${d} to ${label}`);
+      }
+    }
+  }
+  function chrome() {   // refresh the arrows and the tour bar for where you are
+    const p = inRoom();
+    if (p) lastPlace = p;
+    edgeState();
+    const i = STEPS.indexOf(p), L = STEPS.length;
+    if (p) {
+      tCur.querySelector('b').textContent = NAME[p];
+      tCur.querySelector('span').textContent = `${i + 1} / ${L}`;
+      tCur.title = phone() ? 'All places' : 'See the whole map';
+      tPrev.querySelector('span').textContent = NAME[STEPS[(i - 1 + L) % L]];
+      tNext.querySelector('span').textContent = NAME[STEPS[(i + 1) % L]];
+      tPrev.hidden = false;
+      tNext.setAttribute('aria-label', 'Next: ' + NAME[STEPS[(i + 1) % L]]);
+      tPrev.setAttribute('aria-label', 'Previous: ' + NAME[STEPS[(i - 1 + L) % L]]);
+    } else {
+      tCur.querySelector('b').textContent = 'Whole map';
+      tCur.querySelector('span').textContent = 'click a room';
+      tCur.title = 'Back to ' + NAME[lastPlace];
+      tPrev.hidden = true;
+      tNext.querySelector('span').textContent = NAME[lastPlace];
+      tNext.setAttribute('aria-label', 'Go to ' + NAME[lastPlace]);
+    }
+  }
   setTimeout(hideHint, 12000);
 
   /* ---------- the route: the order it all happened, drawn between rooms ---------- */
@@ -389,7 +583,13 @@
       const v = view(), t = { s, x: (v.l + v.r) / 2 - wx * s, y: (v.t + v.b) / 2 - wy * s };
       if (animate) flyTo(t); else { stop(); x = t.x; y = t.y; apply(); }
     };
-    mini.addEventListener('pointerdown', (e) => { mdrag = true; mini.setPointerCapture(e.pointerId); centerOn(e, true); hideHint(); });
+    mini.addEventListener('pointerdown', (e) => {
+      hideHint();
+      const b = mini.getBoundingClientRect(), wx = (e.clientX - b.left) / mk, wy = (e.clientY - b.top) / mk;
+      const hit = stations.find((st) => { const r = R[st.dataset.place]; return wx >= r.x && wx <= r.x + r.w && wy >= r.y && wy <= r.y + r.h; });
+      if (hit) { go(hit.dataset.place); return; }   // a room: go into it
+      mdrag = true; mini.setPointerCapture(e.pointerId); centerOn(e, true);
+    });
     mini.addEventListener('pointermove', (e) => { if (mdrag && e.buttons) centerOn(e, false); });
     mini.addEventListener('pointerup', () => { mdrag = false; settle(); });
   }
@@ -404,10 +604,11 @@
     if (place && Math.abs(innerWidth - lastW) > 40) { const t = fit(R[place]); x = t.x; y = t.y; s = t.s; }
     else { s = clampS(s); x = innerWidth / 2 - cx * s; y = innerHeight / 2 - cy * s; }
     lastW = innerWidth;
-    apply();
+    apply(); chrome();
   }).observe(world);
   addEventListener('resize', () => { measure(); apply(); });
 
+  chrome();
   const h = location.hash;
   const target = h.startsWith('#more-') ? byPlace[h.slice(6)] && '#' + byPlace[h.slice(6)].id : h && h.length > 1 && document.querySelector(h)?.closest('.station') ? h : '';
   if (target) {
