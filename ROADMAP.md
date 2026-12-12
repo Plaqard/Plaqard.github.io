@@ -1,0 +1,85 @@
+# Robot demo roadmap
+
+The hero robot is the first thing visitors see. Right now it moves a block, then
+pours coffee. The pour doesn't hold up: liquid made of droplets looks fake next to a
+precise CAD robot. This roadmap replaces it with a set of tasks that each read
+instantly and look right.
+
+## What a good hero task looks like
+
+1. **Readable in 3 seconds, with no caption.** "It stacked blocks" or "it drove
+   around the room" should be obvious at a glance.
+2. **Rigid objects only.** Blocks, bins, drawers, buttons. No liquids, cloth or
+   anything deformable: those need real physics to look believable, and the
+   blueprint style makes fakery obvious.
+3. **Uses what the model really has.** Two 5-joint arms with grippers, a
+   pan/tilt head with the depth camera, and a 2-wheel base. Every pose comes from
+   IK on the real URDF and is collision-checked, like the block demo.
+4. **Tells the "Now" story.** The headline says *teaching a robot to map a room,
+   then drive it*. The best demo is one that shows exactly that.
+5. **Honest.** It's a simulation from the URDF, not footage. The page should say so
+   in small print, and no demo should imply something the real robot hasn't done.
+6. **Cheap.** Holds 60 fps on a phone, the whole loop stays under about a minute,
+   and it pauses offscreen (as now).
+
+## Candidate tasks
+
+| Task | What it shows | Reads well? | Effort | Notes |
+|---|---|---|---|---|
+| **Head follows the cursor** | The depth camera "looks at" the visitor | Very | S | Uses the head pan/tilt joints. Interactive, works alongside any task. |
+| **Stack three blocks** | Precise pick and place | Very | S | Reuses the top-down grasp and the IK solver. Natural follow-on to the current demo. |
+| **Sort by colour into two bins** | Simple decision-making | Very | S–M | Highlight colour plus white blocks; bins are boxes on the table. |
+| **Two-arm handoff** | Bimanual coordination | Yes | M | The left arm passes a block to the right. Needs IK for the left arm (mirror of the right). |
+| **Open a drawer, place, close** | Articulated objects | Yes | M | A drawer on a slide joint; the gripper hooks the handle. |
+| **Press a button / flip a switch** | Small, satisfying contact | Yes | S | Good as a beat inside a longer sequence, e.g. "press to start". |
+| **Drive and map the room** | SLAM + Nav2, the actual current project | Very | L | The base drives a loop on the floor grid; a depth-camera cone sweeps; the floor paints in with the real RTAB-Map scan. Camera pulls back to frame it. |
+| ~~Pour coffee~~ | — | No | — | Drop. Liquids don't fit the style (see principle 2). |
+| ~~Wipe / fold cloth~~ | — | No | — | Deformable; same problem. |
+
+## Phases
+
+### Phase 0 · Foundation (do first)
+
+- **Remove the coffee pour.** Until a replacement lands, the hero plays the block demo only.
+- **Move the tools into the repo.** The IK solver, the collision checker and the
+  rig exporter currently live in a temporary scratch folder that can be wiped.
+  Put them under `tools/`, with a short note on how to re-run them.
+- **Make tasks data, not code.** Each task becomes a list of keyframes plus
+  props in `xlerobot-demo.json`. The page plays any task, so adding one stops
+  meaning editing `hero3d.js`.
+- **Automated checks.** Before shipping a task, a script steps it at 60 fps and
+  fails on any snap (a jump in a single frame), any finger through an object,
+  and any object through the table. This catches the bugs that slipped
+  through this week.
+
+### Phase 1 · Quick wins
+
+- **Head follows the cursor**, on desktop. On touch devices it glances around on its own.
+- **Stack three blocks**, replacing the coffee scene. The loop becomes: move a block, then stack three.
+- **Caption line** under the robot: *Simulated from the XLeRobot's URDF.*
+
+### Phase 2 · The flagship: drive and map
+
+- The base drives a slow loop around the grid, with the wheels turning to match the distance travelled.
+- A depth-camera frustum from the head sweeps the floor, and the occupancy grid
+  fills in where it looks. Reuse the real RTAB-Map scan, so the map that appears
+  is the one from the journey section.
+- At the end, a dashed path draws in and the robot follows it. That's "map a room,
+  then drive it" without a word of explanation.
+- Then the camera eases back in and the arm tasks play.
+
+### Phase 3 · Range
+
+- Two-arm handoff.
+- Drawer: open, place a block, close.
+- Colour sorting.
+- Optional: small chips under the robot ("Stack · Drive · Handoff") so visitors can pick a task.
+
+## Open questions
+
+- **Order:** should Drive and map come before the arm tasks? It's the strongest
+  story, but it's also the largest piece of work.
+- **Interactivity:** cursor tracking only, or also clickable task chips?
+- **Accuracy check:** do you want any task to mirror something the real robot
+  has done (for example, the first mapping run)? If so, show its caption and
+  date, like the journey section does.
