@@ -1,13 +1,13 @@
-// Command menu: Cmd/Ctrl+K or "/" opens it. Jump to any part of the page, open a link, or tell the
-// playground robot what to do (it listens for `play:act` events).
+// Command menu: Cmd/Ctrl+K or "/" opens it. Jump to any part of the page, open a project's details
+// (`details:open` events, see details.js) or a link.
 (() => {
   const ITEMS = [
-    { g: 'Robot', t: 'Drive the robot', k: 'play playground teleop', go: '#play' },
-    { g: 'Robot', t: 'Fetch the block', k: 'pick up deliver mission', act: 'fetch' },
-    { g: 'Robot', t: 'Auto-explore the room', k: 'map slam frontier', act: 'explore' },
-    { g: 'Robot', t: 'Reach with the arm', k: 'ik gripper', act: 'reach' },
-    { g: 'Robot', t: 'Top-down camera', k: 'view map', act: 'cam-top' },
-    { g: 'Robot', t: 'Reset the playground', k: 'restart', act: 'reset' },
+    { g: 'Details', t: 'XLeRobot · how it works', k: 'robot slam nav2 correll', more: 'xlerobot' },
+    { g: 'Details', t: 'Domer Rover · vision pipeline', k: 'yolo jetson zed', more: 'rover' },
+    { g: 'Details', t: 'Planetarium · Digistar wrapper', k: 'theater python', more: 'theater' },
+    { g: 'Details', t: 'NIST · MCP server', k: 'agents database', more: 'nist' },
+    { g: 'Details', t: 'Huibin Lab · food CNN', k: 'resnet images', more: 'huibin' },
+    { g: 'Details', t: 'NYCU · VR study', k: 'gaussian splatting unity', more: 'nycu' },
     { g: 'Go to', t: 'Top', k: 'home hero', go: '#top' },
     { g: 'Go to', t: 'Work', k: 'projects index', go: '#work' },
     { g: 'Go to', t: 'XLeRobot · Correll Lab', k: 'slam nav2 rtab-map', go: '#w-xlerobot' },
@@ -26,7 +26,7 @@
   const dlg = document.createElement('dialog');
   dlg.className = 'kbar';
   dlg.setAttribute('aria-label', 'Command menu');
-  dlg.innerHTML = '<div class="kbar-box"><input type="text" placeholder="Jump to a section, or tell the robot what to do…" aria-label="Search commands" autocomplete="off" spellcheck="false"><ul role="listbox"></ul><p class="kbar-foot"><span><kbd>↑</kbd><kbd>↓</kbd> choose</span><span><kbd>↵</kbd> go</span><span><kbd>esc</kbd> close</span></p></div>';
+  dlg.innerHTML = '<div class="kbar-box"><input type="text" placeholder="Jump to a project, a paper or a link…" aria-label="Search commands" autocomplete="off" spellcheck="false"><ul role="listbox"></ul><p class="kbar-foot"><span><kbd>↑</kbd><kbd>↓</kbd> choose</span><span><kbd>↵</kbd> go</span><span><kbd>esc</kbd> close</span></p></div>';
   document.body.append(dlg);
   const input = dlg.querySelector('input'), list = dlg.querySelector('ul');
   let shown = [], sel = 0;
@@ -58,7 +58,7 @@
   function run(it) {
     dlg.close();
     if (it.go) { document.querySelector(it.go)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); history.replaceState(null, '', it.go); }
-    else if (it.act) window.dispatchEvent(new CustomEvent('play:act', { detail: it.act }));
+    else if (it.more) window.dispatchEvent(new CustomEvent('details:open', { detail: { key: it.more } }));
     else if (it.copy) navigator.clipboard?.writeText(it.copy).then(() => flash('Copied ' + it.copy), () => flash(it.copy));
     else if (it.href) { if (it.href.startsWith('http')) open(it.href, '_blank', 'noopener'); else location.href = it.href; }
   }

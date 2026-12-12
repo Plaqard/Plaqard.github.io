@@ -207,6 +207,39 @@ function createDemo(sheet, task, delay) {
     if (s !== said && status) status.textContent = said = s;
   }
 
+  // ----- a pin on the part this sheet is about: click it for a note, and from there the full details -----
+  const PINS = {
+    move: { label: 'Arm', at: (v) => jaw.localToWorld(v.copy(GRASP)), step: 0,
+      text: 'I configured the arms’ motor drivers and LeRobot when I brought the robot up. Here the arm plays grasps solved offline from the robot’s URDF.' },
+    map: { label: 'Depth camera', at: (v) => headCam.getWorldPosition(v), step: 1,
+      text: 'A RealSense depth camera. On the real robot, RTAB-Map turns its depth images into a map like this one while tracking where the robot is.' },
+    fetch: { label: 'Base', at: (v) => chassis.getWorldPosition(v), step: 2,
+      text: 'The omniwheel base. On the real robot, Nav2 plans a path through the mapped free space, like this dashed route, and drives it.' },
+  };
+  const pinInfo = PINS[task.id];
+  let pinStep = () => {};
+  if (pinInfo) {
+    const pin = document.createElement('button');
+    pin.type = 'button'; pin.className = 'pin';
+    pin.setAttribute('aria-expanded', 'false');
+    pin.innerHTML = `<i aria-hidden="true"></i><span>${pinInfo.label}</span>`;
+    const note = document.createElement('div');
+    note.className = 'callout'; note.hidden = true;
+    note.innerHTML = `<b>${pinInfo.label}</b><p>${pinInfo.text}</p><button type="button" class="xlink" data-more="xlerobot" data-step="${pinInfo.step}">How the robot works →</button>`;
+    pin.setAttribute('aria-label', `${pinInfo.label}: what it is`);
+    sheet.append(pin, note);
+    for (const n of [pin, note]) n.addEventListener('pointerdown', (e) => e.stopPropagation());   // not a drag
+    const toggle = (on) => { note.hidden = !on; pin.setAttribute('aria-expanded', on); sheet.classList.toggle('noted', on); };
+    pin.addEventListener('click', () => toggle(note.hidden));
+    sheet.addEventListener('pointerleave', () => toggle(false));
+    const v = new THREE.Vector3();
+    pinStep = () => {
+      pinInfo.at(v).project(camera);
+      const r = sheet.getBoundingClientRect();
+      pin.style.transform = `translate(${((v.x + 1) / 2) * r.width}px, ${((1 - v.y) / 2) * r.height}px)`;
+    };
+  }
+
   // ----- start -----
   setPose(REST, 0);
   setBase(0, 0, 0);
@@ -220,7 +253,7 @@ function createDemo(sheet, task, delay) {
 
   let tSay = 0;
   return {
-    sheet, scene, camera, controls, task, visible: true, rect: null, moved: false, placeCamera, bpose, map, seq,
+    sheet, scene, camera, controls, task, visible: true, rect: null, moved: false, placeCamera, bpose, map, seq, pinStep: () => pinStep(),
     get cur() { return cur; }, get held() { return held; },
     tick(dt) {
       step(dt); effects(dt); headStep(dt); cameraStep(dt);
@@ -260,6 +293,7 @@ function render() {
     renderer.setScissor(x, H - y - h, w, h);
     d.controls.update();
     renderer.render(d.scene, d.camera);
+    d.pinStep();
   }
 }
 for (const d of demos) renderer.compile(d.scene, d.camera);

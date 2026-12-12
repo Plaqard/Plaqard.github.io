@@ -81,15 +81,6 @@ Ideas left from this phase:
 - Smoother navigation (driving and turning at once instead of stop-and-turn).
 - Show the real lab map in the journey section side by side with the simulated one.
 
-### Phase 2½ · Let visitors drive ✅ done (December 2026)
-
-Sheet 04 under the hero (`playground.js`): drive with WASD, arrows or a touch stick; click the floor
-or the minimap to send it (A* on the 2.5 cm grid, pure pursuit on the axle, reverse and replan when
-stuck); the depth camera maps as it goes, and auto-explore chases frontiers. The arm has joint
-sliders and a reach mode where the gripper follows the cursor by IK, so the block can be grabbed by
-hand. The fetch mission reuses the checked poses from this planner, with docking and undocking as
-straight scripted moves. A ⌘K menu can send the robot commands from anywhere on the page.
-
 ### Phase 3 · Range
 
 - Two-arm handoff.
