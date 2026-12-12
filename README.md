@@ -8,7 +8,7 @@ Charlie Hsu's site. Plain HTML, CSS and JS on GitHub Pages: no build step.
 |---|---|
 | `index.html` | All content: the "Now" hero, the work index, the six journey chapters, papers, contact |
 | `style.css` | All styles, including the journey visuals |
-| `map.js` | The site is one blueprint map: drag / scroll to pan, pinch / ⌘-scroll / buttons to zoom, fly between rooms (place list, minimap, links, `n` / `p`, arrows, `0` for the whole map). Draws the route between rooms and the robot that drives it. Rooms are laid out by the CSS grid in `.world` |
+| `map.js` | The site is one blueprint map of screen-sized rooms (CSS grid in `.world`; sizes from `--gx`, `--top`, `--bot`). Frames one room at a time and shrinks a room's `.st-in` (`--k`) if its contents would spill. Moves room to room by scroll / swipe past an edge, the doors on the walls, the bottom bar (prev / places / next / map), arrow keys and `n` / `p`; `0` or Map shows the whole map. Draws the route and the robot that drives it |
 | `main.js` | Room visuals that play when you arrive: the SLAM map, the planetarium stars, the FPS cubes, count-ups; the cursor coordinates |
 | `sim.js` | Robot model for the hero: loads the robot rig and task data, the blueprint look, the room, the occupancy map and the depth-camera scan |
 | `hero3d.js` | The three robot demos in the hero (pick and place, mapping, fetch), running at once on three sheets that share one canvas; each plays a task from `assets/xlerobot-demo.json` |

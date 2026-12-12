@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="style.css?v=36">
+<link rel="stylesheet" href="style.css?v=41">
 <!-- import map must come before any module preload, or Firefox ignores it -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
@@ -46,6 +46,7 @@
     <div class="bot" id="bot" aria-hidden="true"><i></i></div>
     <section class="station hub" id="now" data-place="now" aria-label="Now">
       <p class="st-tag" aria-hidden="true"><b>Now</b><span>you are here</span></p>
+      <div class="st-in">
       <div class="fit">
       <div class="hero-head">
       <div class="hero-copy">
@@ -81,23 +82,12 @@
     </div>
       <p class="sim-note">Simulated from the robot's URDF, all three at once · drag a sheet to rotate it</p>
       </div>
-      <div class="legend">
-        <p class="kicker">What I've worked on</p>
-        <h2 class="mega">Robots, agents,<br>vision and <span class="accent">VR.</span></h2>
-        <p class="sub">Every project is a room on this map. Use the arrows or the tour bar to walk through them, or jump to one:</p>
-        <ol class="index">
-        <li><a href="#w-xlerobot" data-go="xlerobot"><span>2026 – now</span>XLeRobot</a></li>
-        <li><a href="#w-rover" data-go="rover"><span>2026 – now</span>Domer Rover</a></li>
-        <li><a href="#w-theater" data-go="theater"><span>2026 – now</span>Planetarium</a></li>
-        <li><a href="#w-nist" data-go="nist"><span>2026</span>NIST</a></li>
-        <li><a href="#exp-huibin" data-go="huibin"><span>2025 – 26</span>Huibin Lab</a></li>
-        <li><a href="#exp-nycu" data-go="nycu"><span>2023 – 24</span>NYCU</a></li>
-        </ol>
       </div>
     </section>
 
     <section class="station" id="w-xlerobot" data-place="xlerobot" aria-labelledby="h-xlerobot">
       <p class="st-tag" aria-hidden="true"><b>XLeRobot</b><span>2026 – now</span></p>
+      <div class="st-in">
       <div class="chapter st-text" data-ch="xlerobot">
         <p class="num">2026 – now · Correll Lab</p>
         <h3 id="h-xlerobot">Teaching a robot<br>to find its way.</h3>
@@ -115,9 +105,11 @@
         <canvas id="map" width="1090" height="582" aria-hidden="true" data-more="xlerobot" data-step="1"></canvas><button type="button" class="vis-more" data-more="xlerobot" data-step="1">How it was mapped</button>
         <figcaption>First RTAB-Map room map, 0.05 m per cell. Route is illustrative.</figcaption>
       </figure>
+      </div>
     </section>
     <section class="station" id="w-rover" data-place="rover" aria-labelledby="h-rover">
       <p class="st-tag" aria-hidden="true"><b>Domer Rover</b><span>2026 – now</span></p>
+      <div class="st-in">
       <div class="chapter st-text" data-ch="rover">
         <p class="num">2026 – now · Domer Rover</p>
         <h3 id="h-rover">Eyes for<br>a rover.</h3>
@@ -163,9 +155,11 @@
           <button type="button" class="vis-more" data-more="rover">Explore the vision pipeline</button>
         <figcaption>Hammer detection on the rover camera feed (illustrative)</figcaption>
       </figure>
+      </div>
     </section>
     <section class="station" id="w-theater" data-place="theater" aria-labelledby="h-theater">
       <p class="st-tag" aria-hidden="true"><b>Planetarium</b><span>2026 – now</span></p>
+      <div class="st-in">
       <div class="chapter st-text" data-ch="theater">
         <p class="num">2026 – now · Digital Visualization Theater</p>
         <h3 id="h-theater">Python for<br>the planetarium.</h3>
@@ -195,9 +189,11 @@
           <button type="button" class="vis-more" data-more="theater">Explore the wrapper</button>
         <figcaption>Live Digistar scene entities as Python objects (illustrative)</figcaption>
       </figure>
+      </div>
     </section>
     <section class="station" id="w-nist" data-place="nist" aria-labelledby="h-nist">
       <p class="st-tag" aria-hidden="true"><b>NIST</b><span>2026</span></p>
+      <div class="st-in">
       <div class="chapter st-text" data-ch="nist">
         <p class="num">Summer 2026 · NIST</p>
         <h3 id="h-nist">Agents that<br>read the schema.</h3>
@@ -229,9 +225,11 @@
           <button type="button" class="vis-more" data-more="nist">Explore the agent flow</button>
         <figcaption>User → agent → MCP → yabadaba → many databases, and back</figcaption>
       </figure>
+      </div>
     </section>
     <section class="station" id="exp-huibin" data-place="huibin" aria-labelledby="h-huibin">
       <p class="st-tag" aria-hidden="true"><b>Huibin Lab</b><span>2025 – 26</span></p>
+      <div class="st-in">
       <div class="chapter st-text" data-ch="huibin">
         <p class="num">2025 – 2026 · Huibin Lab</p>
         <h3 id="h-huibin">Grading food<br>with a CNN.</h3>
@@ -255,9 +253,11 @@
           <button type="button" class="vis-more" data-more="huibin">Explore the network</button>
         <figcaption>Samples across the 72 h window, scored by one network with two heads</figcaption>
       </figure>
+      </div>
     </section>
     <section class="station" id="exp-nycu" data-place="nycu" aria-labelledby="h-nycu">
       <p class="st-tag" aria-hidden="true"><b>NYCU</b><span>2023 – 24</span></p>
+      <div class="st-in">
       <div class="chapter st-text" data-ch="nycu">
         <p class="num">2023 – 2024 · NYCU, Taiwan</p>
         <h3 id="h-nycu">Is Gaussian Splatting<br>VR's silver bullet?</h3>
@@ -273,10 +273,12 @@
           <button type="button" class="vis-more" data-more="nycu">Explore the study</button>
         <figcaption>The same object rendered at each measured frame rate</figcaption>
       </figure>
+      </div>
     </section>
 
     <section class="station papers" id="publications" data-place="papers" aria-labelledby="h-papers">
       <p class="st-tag" aria-hidden="true"><b>Papers</b><span>3 publications</span></p>
+      <div class="st-in">
       <p class="kicker">Publications</p>
       <h2 class="big" id="h-papers">Papers.</h2>
       <ol class="pubs">
@@ -305,10 +307,12 @@
       <p>B.S. Computer Science · expected December 2028</p>
       <p class="skills"><b>Languages</b> Python, C, C++, C#, Swift, R · <b>ML</b> PyTorch, TensorFlow, OpenCV, YOLOv8 · <b>Robotics</b> ROS 2, NVIDIA Jetson, Unity</p>
     </div>
+      </div>
     </section>
 
     <section class="station contact" id="contact" data-place="contact" aria-labelledby="h-contact">
       <p class="st-tag" aria-hidden="true"><b>Contact</b><span>say hi</span></p>
+      <div class="st-in">
       <h2 class="mega" id="h-contact">Let's build<br>something that <span class="accent">moves.</span></h2>
       <div class="cta">
       <a class="btn solid" href="mailto:chsu2@nd.edu">Email</a>
@@ -318,6 +322,7 @@
     </div>
       <p class="foot"><span>© 2026 Charlie Hsu · Updated December 2026</span> 
   <span>Built by hand. Map by RTAB-Map.</span> </p>
+      </div>
     </section>
 
   </div>
@@ -337,21 +342,11 @@
     <li><a href="#contact" data-go="contact"><b>Contact</b><span>email</span></a></li>
   </ol>
 </nav>
-<div class="coords" aria-hidden="true"><i class="cx"></i><i class="cy"></i><span>X <b id="cxv">0000</b> · Y <b id="cyv">0000</b> mm</span></div>
-<div class="mapui" id="mapui">
-  <p class="maphint" id="maphint">Drag or scroll to move · pinch or ⌘-scroll to zoom</p>
-  <div class="zoom" role="group" aria-label="Zoom">
-    <button type="button" data-zoom="-1" aria-label="Zoom out">−</button>
-    <button type="button" data-zoom="0" aria-label="Show the whole map" title="Whole map (0)">⤢</button>
-    <button type="button" data-zoom="1" aria-label="Zoom in">+</button>
-  </div>
-  <canvas class="minimap" id="minimap" aria-hidden="true"></canvas>
-</div>
 
 <script src="main.js?v=29" defer></script>
 <script src="palette.js?v=3" defer></script>
 <script src="details.js?v=2" defer></script>
-<script src="map.js?v=3" defer></script>
+<script src="map.js?v=5" defer></script>
 <script type="module" src="hero3d.js?v=37"></script>
 </body>
 </html>

@@ -19,7 +19,11 @@
   let WW = 0, WH = 0, R = {};                 // world size and room rectangles (world px)
 
   /* ---------- geometry ---------- */
+  let G = { gx: 32, top: 94, bot: 96 };   // the frame's gutters, from the CSS variables
   function measure() {
+    const cs = getComputedStyle(document.documentElement), num = (k, d) => parseFloat(cs.getPropertyValue(k)) || d;
+    G = { gx: num('--gx', 32), top: num('--top', 94), bot: num('--bot', 96) };
+    fitContents();
     WW = world.offsetWidth; WH = world.offsetHeight;
     for (const st of stations) R[st.dataset.place] = { x: st.offsetLeft, y: st.offsetTop, w: st.offsetWidth, h: st.offsetHeight };
     const v = view();
@@ -29,9 +33,27 @@
     sizeMini();
     neighbours();
   }
-  function view() {   // the part of the screen not covered by the header, place list and phone bar
-    const ph = phone();
-    return { l: ph ? 0 : 228, t: 56, r: innerWidth, b: innerHeight - (ph ? 66 : 70) };
+  function view() {   // the frame: between the header and the bottom bar
+    return { l: 0, t: G.top, r: innerWidth, b: innerHeight - G.bot };
+  }
+  // A room is one screen. If its contents would spill out, shrink them (--k) until they fit;
+  // on a phone, past a floor, let the room grow taller instead and scroll inside it.
+  function fitContents() {
+    const floor = phone() ? 0.72 : 0.5;
+    for (const st of stations) {
+      const inn = st.querySelector('.st-in');
+      if (!inn) continue;
+      st.style.height = '';
+      const fits = (k) => {
+        inn.style.setProperty('--k', k);
+        return inn.scrollHeight <= inn.clientHeight + 1 && inn.scrollWidth <= inn.clientWidth + 1;
+      };
+      if (fits(1)) continue;
+      let lo = floor, hi = 1;
+      if (!fits(lo)) { inn.style.setProperty('--k', lo); st.style.height = Math.ceil(inn.scrollHeight * lo) + 'px'; continue; }
+      for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; }
+      inn.style.setProperty('--k', lo.toFixed(3));
+    }
   }
   const clampS = (v) => Math.max(minS, Math.min(maxS, v));
   const toWorld = (cx, cy) => [(cx - x) / s, (cy - y) / s];
@@ -39,16 +61,14 @@
 
   function overview() {
     const v = view(), m = 24;
-    if (!phone()) v.r -= 176;   // leave the minimap clear
     const ns = Math.min((v.r - v.l - 2 * m) / WW, (v.b - v.t - 2 * m) / WH);
     return { s: ns, x: v.l + (v.r - v.l - WW * ns) / 2, y: v.t + (v.b - v.t - WH * ns) / 2 };
   }
-  function fit(r) {   // camera that shows a room: full width, and from its top when it's taller than the screen
-    const v = view(), ph = phone(), m = ph ? 14 : 48, tag = 26;
-    const aw = v.r - v.l - 2 * m, ah = v.b - v.t - 2 * m - tag;
+  function fit(r) {   // the camera that frames a room exactly (from its top, if a phone room runs long)
+    const v = view(), aw = innerWidth - 2 * G.gx, ah = v.b - v.t;
     const ns = clampS(Math.min(1, aw / r.w));
-    const nx = v.l + (v.r - v.l) / 2 - (r.x + r.w / 2) * ns;
-    const ny = r.h * ns <= ah ? v.t + tag / 2 + (v.b - v.t) / 2 - (r.y + r.h / 2) * ns : v.t + m + tag - r.y * ns;
+    const nx = (innerWidth - r.w * ns) / 2 - r.x * ns;
+    const ny = r.h * ns <= ah + 1 ? v.t + (ah - r.h * ns) / 2 - r.y * ns : v.t - r.y * ns;
     return { x: nx, y: ny, s: ns };
   }
   function bound() {   // keep the screen centre over the world
@@ -80,13 +100,13 @@
     }
   }
   function snapIn(place, p = { x, y, s }) {   // nearest camera (same zoom) that keeps you inside a room
-    const r = R[place], v = view(), m = phone() ? 14 : 48, tag = 26, ss = p.s;
+    const r = R[place], v = view(), m = G.gx, tag = 0, ss = p.s;
     const aw = v.r - v.l, ah = v.b - v.t, w = r.w * ss, h = r.h * ss;
     const cl = (val, lo, hi) => Math.max(lo, Math.min(hi, val));
     return {
       s: ss,
       x: w <= aw - 2 * m ? v.l + (aw - w) / 2 - r.x * ss : cl(p.x, v.r - m - (r.x + r.w) * ss, v.l + m - r.x * ss),
-      y: h <= ah - 2 * m - tag ? v.t + tag / 2 + (ah - h) / 2 - r.y * ss : cl(p.y, v.b - m - (r.y + r.h) * ss, v.t + m + tag - r.y * ss),
+      y: h <= ah + 1 ? v.t + (ah - h) / 2 - r.y * ss : cl(p.y, v.b - (r.y + r.h) * ss, v.t - r.y * ss),
     };
   }
   const inRoom = () => (here && s >= ROOMY ? here.dataset.place : null);
@@ -101,7 +121,7 @@
     if (!raf) raf = requestAnimationFrame(() => { raf = 0; sense(); drawMini(); edgeState(); });
   }
   let anim = 0;
-  const stop = () => { cancelAnimationFrame(anim); anim = 0; cancelAnimationFrame(glide); glide = 0; };
+  const stop = () => { cancelAnimationFrame(anim); anim = 0; cancelAnimationFrame(glide); glide = 0; document.body.classList.remove('moving'); };
   const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
   function flyTo(t, done, ms) {
     stop();
@@ -115,6 +135,7 @@
     const dip = Math.min(a.s, t.s, (v.r - v.l) / (d + 900));
     const la = Math.log(a.s), lt = Math.log(t.s), lm = Math.min((la + lt) / 2, 2 * Math.log(dip) - (la + lt) / 2);
     const dur = ms || Math.min(1300, 520 + d * 0.28), t0 = performance.now();
+    document.body.classList.add('moving');
     const stepF = (now) => {
       const k = Math.min(1, (now - t0) / dur), e = ease(k);
       s = Math.exp((1 - e) * (1 - e) * la + 2 * e * (1 - e) * lm + e * e * lt);
@@ -122,7 +143,7 @@
       x = cx - wx * s; y = cy - wy * s;
       if (k === 1) { x = t.x; y = t.y; s = t.s; }
       apply();
-      if (k < 1) anim = requestAnimationFrame(stepF); else { anim = 0; settle(); done?.(); }
+      if (k < 1) anim = requestAnimationFrame(stepF); else { anim = 0; document.body.classList.remove('moving'); settle(); done?.(); }
     };
     anim = requestAnimationFrame(stepF);
   }
@@ -255,7 +276,7 @@
     const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
     if (!drag.moved) {
       if (Math.hypot(dx, dy) < 6) return;
-      drag.moved = true; map.classList.add('dragging'); hideHint();
+      drag.moved = true; map.classList.add('dragging'); document.body.classList.add('moving'); hideHint();
       try { map.setPointerCapture(e.pointerId); } catch {}
     }
     const dt = Math.max(1, e.timeStamp - drag.lt);
@@ -276,6 +297,7 @@
     if (pts.size) return;
     pinch = null;
     map.classList.remove('dragging');
+    document.body.classList.remove('moving');
     if (drag?.moved) {
       swallow = true; setTimeout(() => { swallow = false; }, 0);
       const cap = (v) => Math.max(-2.2, Math.min(2.2, v)) * 16;   // px per frame, at most a flick
@@ -398,7 +420,7 @@
   map.addEventListener('scroll', () => { map.scrollTop = map.scrollLeft = 0; });
 
   /* ---------- controls ---------- */
-  document.getElementById('mapui').addEventListener('click', (e) => {
+  document.getElementById('mapui')?.addEventListener('click', (e) => {
     const b = e.target.closest('[data-zoom]');
     if (!b) return;
     const z = +b.dataset.zoom;
@@ -429,9 +451,11 @@
   tour.className = 'tour'; tour.setAttribute('aria-label', 'Tour');
   tour.innerHTML = '<button type="button" class="tour-prev"><i aria-hidden="true">←</i><span></span></button>'
     + '<button type="button" class="tour-cur" aria-haspopup="true" aria-expanded="false"><b></b><span></span></button>'
-    + '<button type="button" class="tour-next"><span></span><i aria-hidden="true">→</i></button>';
+    + '<button type="button" class="tour-next"><span></span><i aria-hidden="true">→</i></button>'
+    + '<button type="button" class="tour-map" title="Whole map (0)"><i aria-hidden="true">⤢</i><span>Map</span></button>';
   document.body.append(tour);
-  const [tPrev, tCur, tNext] = tour.querySelectorAll('button');
+  const [tPrev, tCur, tNext, tMap] = tour.querySelectorAll('button');
+  tMap.addEventListener('click', () => { togglePlaces(false); if (inRoom()) go('all'); else go(lastPlace); });
   let lastPlace = 'now';
   function step(d) {
     const p = inRoom();
@@ -446,12 +470,9 @@
   function togglePlaces(on) {
     placesEl.classList.toggle('open', on);
     tCur.setAttribute('aria-expanded', on);
-    if (on) placesEl.querySelector('[aria-current]')?.focus({ preventScroll: true }) || placeLinks[0].focus({ preventScroll: true });
+    if (on) (placesEl.querySelector('[aria-current]') || placeLinks[0]).focus({ preventScroll: true });
   }
-  tCur.addEventListener('click', () => {
-    if (phone()) togglePlaces(!placesEl.classList.contains('open'));
-    else if (inRoom()) go('all'); else go(lastPlace);
-  });
+  tCur.addEventListener('click', () => togglePlaces(!placesEl.classList.contains('open')));
   placesEl.addEventListener('click', (e) => { if (e.target.closest('a')) togglePlaces(false); });
   document.addEventListener('pointerdown', (e) => { if (placesEl.classList.contains('open') && !e.target.closest('.places, .tour')) togglePlaces(false); });
 
@@ -486,7 +507,9 @@
     if (p) {
       tCur.querySelector('b').textContent = NAME[p];
       tCur.querySelector('span').textContent = `${i + 1} / ${L}`;
-      tCur.title = phone() ? 'All places' : 'See the whole map';
+      tCur.title = 'All places';
+      tMap.querySelector('span').textContent = 'Map';
+      tMap.setAttribute('aria-label', 'See the whole map');
       tPrev.querySelector('span').textContent = NAME[STEPS[(i - 1 + L) % L]];
       tNext.querySelector('span').textContent = NAME[STEPS[(i + 1) % L]];
       tPrev.hidden = false;
@@ -495,7 +518,9 @@
     } else {
       tCur.querySelector('b').textContent = 'Whole map';
       tCur.querySelector('span').textContent = 'click a room';
-      tCur.title = 'Back to ' + NAME[lastPlace];
+      tCur.title = 'All places';
+      tMap.querySelector('span').textContent = 'Back';
+      tMap.setAttribute('aria-label', 'Back to ' + NAME[lastPlace]);
       tPrev.hidden = true;
       tNext.querySelector('span').textContent = NAME[lastPlace];
       tNext.setAttribute('aria-label', 'Go to ' + NAME[lastPlace]);

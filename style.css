@@ -496,13 +496,6 @@ html.js body{background-image:none}
 .edge i{font:500 16px/1 var(--text);color:var(--accent);font-style:normal;transition:transform .25s var(--ease)}
 .edge:hover,.edge.pull{background:var(--accent);color:#0f2a4d;border-color:var(--accent)}
 .edge:hover i,.edge.pull i{color:#0f2a4d}
-.edge-left{left:calc(var(--vl) + 14px);top:50%;transform:translateY(-50%)}
-.edge-right{right:16px;top:50%;transform:translateY(-50%)}
-.edge-up{top:70px;left:calc(var(--vl) + (100vw - var(--vl)) / 2);transform:translateX(-50%)}
-.edge-down{bottom:80px;left:calc(var(--vl) + (100vw - var(--vl)) / 2);transform:translateX(-50%)}
-.edge-left:hover i,.edge-left.pull i{transform:translateX(-3px)}.edge-right:hover i,.edge-right.pull i{transform:translateX(3px)}
-.edge-up:hover i,.edge-up.pull i{transform:translateY(-3px)}.edge-down:hover i,.edge-down.pull i{transform:translateY(3px)}
-.edge.pull{transform:translateY(-50%) scale(1.08)}.edge-up.pull,.edge-down.pull{transform:translateX(-50%) scale(1.08)}
 .tour{position:fixed;z-index:21;bottom:14px;left:calc(var(--vl) + (100vw - var(--vl)) / 2);transform:translateX(-50%);display:flex;align-items:stretch;border:1px solid rgba(243,248,255,.4);background:rgba(15,53,97,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:6px 6px 0 rgba(0,0,0,.2)}
 .tour button{display:flex;align-items:center;gap:9px;padding:11px 16px;border:0;background:none;color:var(--muted);font:500 13px/1 var(--text);cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
 .tour button[hidden]{display:none}
@@ -524,8 +517,6 @@ html.js body{background-image:none}
   :root{--vl:0px}
   .edge{padding:0;width:34px;height:34px;justify-content:center;font-size:0;border-radius:50%}
   .edge i{font-size:16px}
-  .edge-left{left:6px}.edge-right{right:6px}
-  .edge-up{top:64px}.edge-down{bottom:78px}
   .tour{left:0;right:0;bottom:0;transform:none;justify-content:space-between;border-width:1px 0 0;box-shadow:none;padding-bottom:env(safe-area-inset-bottom)}
   .tour button{padding:12px 14px}
   .tour .tour-prev span{display:none}
@@ -541,14 +532,83 @@ html.js body{background-image:none}
 .edge[data-more='1']{background:rgba(15,53,97,.75);color:var(--muted);font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
 .edge[data-more='1'] i{animation:nudge 1.8s ease-in-out infinite}
 @keyframes nudge{50%{transform:translateY(4px)}}
-@media (min-width:821px){
-  .edge-left,.edge-right{writing-mode:vertical-rl;padding:14px 7px;gap:10px}
-  .edge-left{left:calc(var(--vl) + 6px);transform:translateY(-50%) rotate(180deg)}
-  .edge-left.pull{transform:translateY(-50%) rotate(180deg) scale(1.08)}
-  .edge-left i,.edge-right i{writing-mode:horizontal-tb}
-  .edge-left i{transform:rotate(180deg)}
-  .edge-left:hover i,.edge-left.pull i{transform:rotate(180deg) translateX(3px)}
-  .edge-right{right:6px}
-}
 .js .places.open{z-index:23}
 @media (max-width:820px){.edge[data-more='1']{display:none}.edge{background:rgba(15,53,97,.8)}}
+
+/* =====================================================================
+   Every room is exactly one screen: framed between the header and the
+   bottom bar, with gutters for its name tag and its doors. map.js shrinks
+   a room's contents (--k) if they would not fit.
+   ===================================================================== */
+:root{--gx:32px;--top:94px;--bot:96px;--vl:0px;--rw:calc(100vw - 2 * var(--gx));--rh:calc(100svh - var(--top) - var(--bot))}
+.js .world{grid-template-columns:repeat(3,var(--rw));grid-template-rows:repeat(3,minmax(var(--rh),auto));gap:160px 180px;padding:320px;align-items:start}
+.js .world .station{width:var(--rw);height:var(--rh);padding:0;display:block;box-sizing:border-box;scroll-margin:0}
+.js .st-in{position:absolute;left:0;top:0;box-sizing:border-box;width:calc(100% / var(--k,1));height:calc(100% / var(--k,1));transform:scale(var(--k,1));transform-origin:0 0;padding:clamp(28px,5.5vh,52px) clamp(32px,4.5vw,64px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(32px,4vw,64px);align-items:safe center;align-content:safe center}
+.js .st-in .st-vis{margin:0}
+.js .hub .st-in{display:flex;flex-direction:column;gap:0;padding:clamp(24px,4vh,40px) clamp(28px,3.5vw,48px)}
+.js .hub .fit{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(12px,2.2vh,22px)}
+.js .hub h1{font-size:min(calc(var(--rw) * .085),13vh)}
+.js .hub .hero-line{margin-top:10px}
+.js .hub .cta{margin-top:clamp(12px,2.4vh,22px)}
+.js .hub .demos{flex:1;min-height:200px;height:auto}
+.js .hub .sim-note{margin:0}
+.js .papers .st-in{display:block;align-content:safe center}
+.js .papers .big{font-size:min(64px,9vh);margin-bottom:12px}
+.js .papers .pubs li{padding:clamp(12px,2.2vh,22px) 0}
+.js .papers .edu{margin-top:clamp(16px,3vh,32px)}
+.js .contact .st-in{display:flex;flex-direction:column;justify-content:safe center;align-items:center;text-align:center}
+.places,.mapui,.coords,.minimap{display:none}
+@media (max-width:1240px){.js .hub .titleblock{display:none}}
+@media (max-width:980px){.js .st-in{grid-template-columns:minmax(0,1fr);gap:24px}}
+
+/* doors: on the room's walls, naming the room through them */
+.edge-left,.edge-right{top:calc(var(--top) + var(--rh) / 2);writing-mode:vertical-rl;padding:14px 7px;gap:10px}
+.edge-left{left:var(--gx);transform:translate(-50%,-50%) rotate(180deg)}
+.edge-right{right:var(--gx);transform:translate(50%,-50%)}
+.edge-left i,.edge-right i{writing-mode:horizontal-tb}
+.edge-left i{transform:rotate(180deg)}
+.edge-up{top:var(--top);left:50%;transform:translate(-50%,-50%)}
+.edge-down{top:calc(var(--top) + var(--rh));left:50%;transform:translate(-50%,-50%)}
+.edge-left:hover i,.edge-left.pull i{transform:rotate(180deg) translateX(3px)}
+.edge-right:hover i,.edge-right.pull i{transform:translateX(3px)}
+.edge-up:hover i,.edge-up.pull i{transform:translateY(-3px)}
+.edge-down:hover i,.edge-down.pull i{transform:translateY(3px)}
+.edge-left.pull{transform:translate(-50%,-50%) rotate(180deg) scale(1.08)}
+.edge-right.pull{transform:translate(50%,-50%) scale(1.08)}
+.edge-up.pull,.edge-down.pull{transform:translate(-50%,-50%) scale(1.08)}
+.moving .edge{opacity:0;pointer-events:none}
+
+/* the bottom bar: previous / where you are (opens the place list) / next / whole map */
+.tour{bottom:calc((var(--bot) - 46px) / 2 - 6px);left:50%;transform:translateX(-50%)}
+.tour .tour-map{border-left:1px solid rgba(243,248,255,.2);color:var(--muted)}
+.tour .tour-map i{font-size:15px}
+.tour .tour-cur b::after{content:" ▾";color:var(--accent);font-size:11px}
+.js .places.open{display:block;position:fixed;z-index:23;left:50%;top:auto;bottom:calc(var(--bot) - 4px);transform:translateX(-50%);width:min(320px,calc(100vw - 20px));max-height:calc(100svh - var(--bot) - 70px);overflow:auto;padding:10px 8px 8px;border:1px solid rgba(243,248,255,.35);background:rgba(15,53,97,.97);box-shadow:6px 6px 0 rgba(0,0,0,.25)}
+.js .places.open ol{display:block}
+.js .places.open a{flex-direction:row;padding:10px;border-left:2px solid transparent;border-bottom:0}
+.js .places.open a[aria-current]{border-left-color:var(--accent)}
+
+@media (max-width:820px){
+  :root{--gx:10px;--top:90px;--bot:80px}
+  .js .world{gap:110px 120px;padding:200px}
+  .js .st-in{display:block;padding:22px 20px}
+  .js .st-in .st-vis{margin-top:22px}
+  .js .hub .demos{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr));min-height:330px}
+  .js .hub .sheet{aspect-ratio:auto}
+  .js .contact .st-in{display:flex}
+  .edge{width:30px;height:30px;padding:0;writing-mode:horizontal-tb}
+  .edge-left{left:calc(var(--gx) + 2px);transform:translate(0,-50%)}
+  .edge-right{right:calc(var(--gx) + 2px);transform:translate(0,-50%)}
+  .edge-left i{transform:none}
+  .edge-left.pull{transform:translate(0,-50%) scale(1.1)}.edge-right.pull{transform:translate(0,-50%) scale(1.1)}
+  .tour{left:0;right:0;transform:none;bottom:0}
+  .tour .tour-map span{display:none}
+}
+.js .places:not(.open){display:none}
+.js .papers .st-in{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);column-gap:clamp(32px,4vw,64px);align-content:safe center;align-items:start}
+.js .papers .kicker,.js .papers .big{grid-column:1/-1}
+.js .papers .edu{margin-top:0;padding-top:clamp(12px,2.2vh,22px);border-top:1px solid var(--line)}
+@media (max-width:980px){.js .papers .st-in{display:block}.js .papers .edu{margin-top:24px}}
+.js .st-in .stats .stat:last-child:nth-child(even){grid-column:auto}
+@media (max-width:820px){.js .st-in .st-vis figcaption,.js .st-in .pipeline{display:none}}
+@media (max-width:820px){.edge-up{left:auto;right:calc(var(--gx) + 40px);transform:translate(0,-50%)}.edge-up.pull{transform:translate(0,-50%) scale(1.1)}}
