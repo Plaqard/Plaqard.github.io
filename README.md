@@ -9,7 +9,8 @@ Charlie Hsu's site. Plain HTML, CSS and JS on GitHub Pages: no build step.
 | `index.html` | All content: the "Now" hero, the work index, the six journey chapters, papers, contact |
 | `style.css` | All styles, including the journey visuals |
 | `main.js` | Scroll logic: reveals, the sticky journey stage, the SLAM map, the progress rail, count-ups |
-| `hero3d.js` | The three.js XLeRobot demo in the hero |
+| `hero3d.js` | The three.js XLeRobot demo in the hero; it plays the tasks in `assets/xlerobot-demo.json` |
+| `tools/` | Offline IK planner and checker that generate those tasks (see `tools/README.md`) |
 | `404.html` | "Off the map" page |
 | `assets/` | Rig + demo poses, RTAB-Map scan, redacted resume, social card, touch icon |
 

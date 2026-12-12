@@ -56,7 +56,7 @@ resize();
 
 const [gltf, demo] = await Promise.all([
   new GLTFLoader().loadAsync('assets/xlerobot-rig.glb?v=8'),
-  fetch('assets/xlerobot-demo.json?v=10').then((r) => r.json()),
+  fetch('assets/xlerobot-demo.json?v=12').then((r) => r.json()),
 ]);
 const robot = gltf.scene;
 scene.add(robot);
@@ -87,9 +87,9 @@ function setJoint(name, q) {
 const REST_L = { Rotation_L: 1.57, Pitch_L: 3.3, Elbow_L: 3.0, Wrist_Pitch_L: 0.8 };
 for (const [k, v] of Object.entries(REST_L)) setJoint(k, v);
 
-// table + cube live in the robot's own (ROS, z-up) frame so the solved poses line up
+// table + props live in the robot's own (ROS, z-up) frame so the solved poses line up
 const world = robot.getObjectByName('world');
-const tz = demo.table_z, cs = demo.cube;
+const tz = demo.table_z;
 const tableMat = new THREE.MeshStandardMaterial({ color: 0x1e1b27, roughness: 0.6, metalness: 0.3 });
 const table = new THREE.Group();
 const top = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.42, 0.025), tableMat);
@@ -103,249 +103,160 @@ for (const [x, y] of [[-0.215, -0.055], [-0.445, -0.055], [-0.215, 0.345], [-0.4
 table.traverse((o) => { if (o.isMesh) blueprint(o); });
 world.add(table);
 
-const cube = new THREE.Mesh(
-  new THREE.BoxGeometry(cs, cs, cs),
-  new THREE.MeshBasicMaterial({ color: ACCENT, clippingPlanes: [draft] })
-);
-cube.castShadow = true;
-world.add(cube);
-const A = new THREE.Vector3(...demo.A), B = new THREE.Vector3(...demo.B);
-cube.position.copy(A);
-
-// grasp point between the jaws, in the fixed jaw's frame
+// ---------- tasks: plain data from tools/plan_tasks.py, checked by tools/check_tasks.py ----------
+const Z = new THREE.Vector3(0, 0, 1);
+const clamp = THREE.MathUtils.clamp;
+const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const jaw = robot.getObjectByName('Fixed_Jaw_2');
 const GRASP = new THREE.Vector3(...demo.grasp);
-const v = new THREE.Vector3();
-const qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
-function graspInWorld() {
-  robot.updateMatrixWorld(true);
-  return world.worldToLocal(jaw.localToWorld(v.copy(GRASP)));
-}
-// block orientation matching the gripper, so its faces stay square to the fingers
-function jawQuatInWorld() {
-  world.getWorldQuaternion(qa).invert();
-  return qa.multiply(jaw.getWorldQuaternion(qb));
-}
-
-// keyframes: pose, jaw (0 closed, 1 open), seconds to reach it, event on arrival
-const P = demo.poses, R0 = demo.rest;
-const C = demo.coffee, CQ = C.poses;
-const JC = (C.jaw_cup - demo.jaw_closed) / (demo.jaw_open - demo.jaw_closed); // jaw opening that just fits the cup
 const OPEN = demo.jaw_open, CLOSED = demo.jaw_closed;
-const keys = [
-  { q: R0, jaw: 0, t: 0.01 },
-  { q: P.hoverA, jaw: 1, t: 2.6 },
-  { q: P.graspA, jaw: 1, t: 1.0 },
-  { q: P.graspA, jaw: 0, t: 0.45, ev: 'grab' },
-  { q: P.liftA, jaw: 0, t: 0.8 },
-  { q: P.hoverB, jaw: 0, t: 1.5 },
-  { q: P.placeB, jaw: 0, t: 1.0 },
-  { q: P.placeB, jaw: 1, t: 0.45, ev: 'drop' },
-  { q: P.liftB, jaw: 1, t: 0.8 },
-  { q: P.liftB, jaw: 1, t: 0.5 },
-  { q: P.placeB, jaw: 1, t: 1.0 },
-  { q: P.placeB, jaw: 0, t: 0.45, ev: 'grab' },
-  { q: P.liftB, jaw: 0, t: 0.8 },
-  { q: P.hoverA, jaw: 0, t: 1.5 },
-  { q: P.graspA, jaw: 0, t: 1.0 },
-  { q: P.graspA, jaw: 1, t: 0.45, ev: 'drop' },
-  { q: P.liftA, jaw: 1, t: 0.8 },
-  { q: R0, jaw: 0, t: 1.4, ev: 'toCoffee' },
-  ...coffeeKeys(),
-  { q: R0, jaw: 0, t: 1.4, ev: 'toBlock', loop: 0 }, // back to the top: rest -> hover over the block
-];
-// ---------- scene 2: pour a cup of coffee into a mug ----------
-function coffeeKeys() {
-  return [
-    { q: CQ.pregrasp, jaw: 1, t: 3.0 }, // the long unfold from rest: slow, one motion
-    { q: CQ.grasp, jaw: 1, t: 1.0 },
-    { q: CQ.grasp, jaw: JC, t: 0.45, ev: 'grabCup' },
-    { q: CQ.lift, jaw: JC, t: 0.9 },
-    { q: CQ.carry, jaw: JC, t: 1.4 },
-    { q: CQ.pour, jaw: JC, t: 1.3 },
-    { q: CQ.pour, jaw: JC, t: 1.6 },
-    { q: CQ.carry, jaw: JC, t: 1.1 },
-    { q: CQ.lift, jaw: JC, t: 1.4 },
-    { q: CQ.grasp, jaw: JC, t: 0.9 },
-    { q: CQ.grasp, jaw: 1, t: 0.45, ev: 'dropCup' },
-    { q: CQ.pregrasp, jaw: 1, t: 0.8 },
-  ];
-}
-const cupGroup = new THREE.Group(), coffeeScene = new THREE.Group();
-world.add(coffeeScene);
-const liquidMat = new THREE.MeshBasicMaterial({ color: ACCENT, clippingPlanes: [draft] });
-function vessel(r, h, handle) {
-  const g = new THREE.Group();
-  const wall = new THREE.CylinderGeometry(r, r * 0.92, h, 40, 1, true).rotateX(Math.PI / 2).translate(0, 0, h / 2);
-  const base = new THREE.CircleGeometry(r * 0.92, 40);
-  for (const geo of [wall, base]) { const m = new THREE.Mesh(geo); blueprint(m); g.add(m); }
-  if (handle) {
-    const t = new THREE.Mesh(new THREE.TorusGeometry(h * 0.28, r * 0.14, 8, 24, Math.PI).rotateZ(-Math.PI / 2).rotateX(Math.PI / 2));
-    t.position.set(0, r, h * 0.5); blueprint(t); g.add(t);
-  }
-  return g;
-}
-// liquid: a cylinder whose origin is its base, scaled in z for the fill level
-function liquid(r, h) {
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 32).rotateX(Math.PI / 2).translate(0, 0, h / 2), liquidMat);
-  return m;
-}
-const cupBody = vessel(C.cup_d / 2, C.cup_h, false);
-// the cup is the thing being handled: draw it in the highlight colour, like the block
-const cupEdge = new THREE.LineBasicMaterial({ color: ACCENT, transparent: true, opacity: 0.95, clippingPlanes: [draft] });
-const cupFill = new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide, clippingPlanes: [draft] });
-cupBody.traverse((o) => { if (o.isLineSegments) o.material = cupEdge; else if (o.isMesh) o.material = cupFill; });
-// coffee in the cup: the whole inside, cut off by a level plane so its surface stays flat as the cup tips
-const level = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
-const cupLiquidMat = new THREE.MeshBasicMaterial({ color: ACCENT, side: THREE.DoubleSide, clippingPlanes: [draft, level] });
-const CUP_IN = C.cup_h - 0.003, FILL = 0.7; // full cup is 70% of the inside height
-const cupCoffee = new THREE.Mesh(new THREE.CylinderGeometry(C.cup_d / 2 - 0.002, C.cup_d / 2 * 0.92 - 0.002, CUP_IN, 32).rotateX(Math.PI / 2).translate(0, 0, CUP_IN / 2 + 0.002), cupLiquidMat);
-cupGroup.add(cupBody, cupCoffee);
-coffeeScene.add(cupGroup);
-const mug = vessel(C.mug_d / 2, C.mug_h, true);
-const mugFill = new THREE.MeshBasicMaterial({ color: 0xa9cdf2, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide, clippingPlanes: [draft] });
-mug.traverse((o) => { if (o.isMesh) o.material = mugFill; });
-const mugCoffee = liquid(C.mug_d / 2 - 0.002, C.mug_h * 0.72);
-mug.add(mugCoffee);
-mug.position.set(C.mug[0], C.mug[1], tz);
-coffeeScene.add(mug);
-const CUP_HOME = new THREE.Vector3(C.cup[0], C.cup[1], tz);
-let remaining = 1; // fraction of the cup still full
-function homeCup() {
-  coffeeScene.add(cupGroup);
-  cupGroup.position.copy(CUP_HOME); cupGroup.quaternion.identity(); cupGroup.scale.setScalar(1);
-}
-function resetCoffee() {
-  homeCup();
-  remaining = 1; cupCoffee.visible = true;
-  mugCoffee.scale.z = 0.001; mugCoffee.visible = false;
-  drops.forEach((d) => (d.life = 0));
-}
-// the stream: a pool of droplets under gravity, in the robot's z-up frame
-const DROPS = 220;
-const dropMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0026, 6, 4), liquidMat, DROPS);
-dropMesh.frustumCulled = false;
-coffeeScene.add(dropMesh);
-const drops = Array.from({ length: DROPS }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), life: 0 }));
-const M4 = new THREE.Matrix4(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
-const up = new THREE.Vector3(), base = new THREE.Vector3(), lvl = new THREE.Vector3(), lip = new THREE.Vector3(), side = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
-let spawnAcc = 0;
-function pourStep(dt) {
-  if (!coffeeScene.visible) return;
-  // cup's axis and lowest point of its rim, in world (robot) frame
-  cupGroup.updateMatrixWorld(true);
-  up.set(0, 0, 1).applyQuaternion(cupGroup.getWorldQuaternion(qa)).applyQuaternion(world.getWorldQuaternion(qb).invert());
-  // the lowest point of the rim, where coffee leaves
-  world.worldToLocal(cupGroup.localToWorld(lip.set(0, 0, C.cup_h)));
-  side.copy(Z).addScaledVector(up, -up.z).negate();
-  if (side.lengthSq() > 1e-6) lip.addScaledVector(side.normalize(), C.cup_d / 2);
-  // coffee level: a flat plane through the axis at the filled height (volume-preserving while upright-ish);
-  // once the cup is past ~78 degrees, whatever is left sits at the lip and runs out
-  world.worldToLocal(cupGroup.localToWorld(base.set(0, 0, 0.002)));
-  const zRaw = base.z + FILL * CUP_IN * remaining * up.z;
-  const steep = up.z < 0.2;
-  const zL = steep ? lip.z : Math.min(zRaw, lip.z);
-  const held = cupGroup.parent === jaw;
-  const rate = held && remaining > 0 ? (steep ? 1 : THREE.MathUtils.clamp((zRaw - lip.z) / 0.008, 0, 1)) : 0;
-  if (rate > 0) {
-    remaining = Math.max(0, remaining - rate * dt * 0.55);
-    if (remaining < 0.04) remaining = 0;
-    spawnAcc += rate * dt * 260;
-    while (spawnAcc >= 1) {
-      spawnAcc -= 1;
-      const d = drops.find((x) => x.life <= 0);
-      if (!d) break;
-      d.p.copy(lip).add(new THREE.Vector3((Math.random() - 0.5) * 0.004, (Math.random() - 0.5) * 0.004, 0));
-      d.v.set(up.x, up.y, 0).normalize().multiplyScalar(0.04 + Math.random() * 0.03); d.v.z = 0.01;
-      d.life = 1;
-    }
-  }
-  // level plane in three.js world space (robot z is world y)
-  level.constant = world.localToWorld(lvl.set(base.x, base.y, zL)).y;
-  cupCoffee.visible = remaining > 0;
-  const fill = 1 - remaining;
-  mugCoffee.visible = fill > 0.02;
-  mugCoffee.scale.z = Math.max(0.001, fill);
-  const surface = tz + 0.004 + C.mug_h * 0.72 * fill;
-  drops.forEach((d, i) => {
-    if (d.life > 0) {
-      d.v.z -= 2.2 * dt;
-      d.p.addScaledVector(d.v, dt);
-      const inMug = Math.hypot(d.p.x - C.mug[0], d.p.y - C.mug[1]) < C.mug_d / 2;
-      if ((inMug && d.p.z < surface) || d.p.z < tz) d.life = 0;
-      dropMesh.setMatrixAt(i, d.life > 0 ? M4.makeTranslation(d.p.x, d.p.y, d.p.z) : ZERO);
-    } else dropMesh.setMatrixAt(i, ZERO);
-  });
-  dropMesh.instanceMatrix.needsUpdate = true;
-}
-
-// scene swap: the outgoing props shrink away, the incoming ones draw in
-let mix = 0, mixTarget = 0;
-const sheet = [...document.querySelectorAll('.titleblock dt')].find((d) => d.textContent.trim() === 'Sheet')?.nextElementSibling;
-function setScene(coffee) {
-  mixTarget = coffee ? 1 : 0;
-  if (coffee) resetCoffee();
-  if (sheet) sheet.textContent = coffee ? '2 / 2' : '1 / 2';
-  el.setAttribute('aria-label', coffee
-    ? '3D model of the XLeRobot pouring a cup of coffee into a mug. Drag to look around.'
-    : '3D model of the XLeRobot picking up a block and moving it across a table. Drag to look around.');
-}
-function mixStep(dt) {
-  mix += THREE.MathUtils.clamp(mixTarget - mix, -dt * 1.8, dt * 1.8);
-  const e = ease(mix);
-  cube.scale.setScalar(Math.max(0.001, 1 - e));
-  coffeeScene.scale.setScalar(Math.max(0.001, e));
-  coffeeScene.position.set(C.mug[0] * (1 - e), C.mug[1] * (1 - e), tz * (1 - e)); // grow from the mug's spot
-  cube.visible = e < 0.999; coffeeScene.visible = e > 0.001;
-}
-
-const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-let k = 1, elapsed = 0, held = false;
-
-const VARS5 = [...demo.vars, 'Wrist_Roll_R'];
-const q5 = (q) => (q.length === 5 ? q : [...q, 0]);
-function pose(q, j) {
-  q5(q).forEach((x, i) => setJoint(VARS5[i], x));
+const POSES = demo.poses, REST = demo.rest, VARS = demo.vars;
+const qOf = (name) => (name === 'rest' ? REST : POSES[name]);
+function setPose(q, j) {
+  q.forEach((x, i) => setJoint(VARS[i], x));
   setJoint('Jaw_R', CLOSED + (OPEN - CLOSED) * j);
 }
 
-function step(dt) {
-  const a = keys[k - 1], b = keys[k];
-  elapsed += dt;
-  const u = ease(THREE.MathUtils.clamp(elapsed / b.t, 0, 1));
-  const qa5 = q5(a.q), qb5 = q5(b.q); // pad 4-joint poses with wrist roll 0, so roll interpolates too
-  pose(qa5.map((x, i) => x + (qb5[i] - x) * u), a.jaw + (b.jaw - a.jaw) * u);
-  if (held) { cube.position.copy(graspInWorld()); cube.quaternion.copy(jawQuatInWorld()); }
-  if (elapsed >= b.t) {
-    if (b.ev === 'grab') held = true;
-    if (b.ev === 'drop') { held = false; cube.position.z = tz + cs / 2; }
-    if (b.ev === 'grabCup') jaw.attach(cupGroup);
-    if (b.ev === 'dropCup') homeCup();
-    if (b.ev === 'toCoffee') setScene(true);
-    if (b.ev === 'toBlock') setScene(false);
-    elapsed = 0;
-    k = b.loop !== undefined ? b.loop + 1 : k + 1;
+// blocks: solid highlight colour with dark drafted edges, so a stack reads as separate blocks
+const blockMat = new THREE.MeshBasicMaterial({ color: ACCENT, clippingPlanes: [draft] });
+const blockEdge = new THREE.LineBasicMaterial({ color: 0x0f3561, clippingPlanes: [draft] });
+const tasks = demo.tasks.map((t) => {
+  const group = new THREE.Group();
+  world.add(group);
+  const props = {};
+  for (const p of t.props) {
+    const geo = new THREE.BoxGeometry(p.size, p.size, p.size);
+    const mesh = new THREE.Mesh(geo, blockMat);
+    mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), blockEdge));
+    group.add(mesh);
+    props[p.id] = { mesh, home: p };
+  }
+  return { ...t, group, props, mix: 0 };
+});
+function resetProps(task) {
+  for (const { mesh, home } of Object.values(task.props)) {
+    task.group.add(mesh);
+    mesh.position.set(...home.pos);
+    mesh.quaternion.setFromAxisAngle(Z, home.yaw);
   }
 }
 
-pose(P.graspA, 0);
-cube.quaternion.copy(jawQuatInWorld());
+// the loop: each task's keys, then back to rest, where the next task's blocks draw in
+const seq = [];
+tasks.forEach((t, ti) => {
+  t.keys.forEach((k) => seq.push({ ...k, task: ti }));
+  seq.push({ pose: 'rest', jaw: 0, t: 2.2, task: ti, end: true });
+});
+let cur = 0, fromQ = REST.slice(), fromJaw = 0, elapsed = 0, active = 0, held = null;
+const sheet = [...document.querySelectorAll('.titleblock dt')].find((d) => d.textContent.trim() === 'Sheet')?.nextElementSibling;
+function startTask(ti) {
+  active = ti;
+  resetProps(tasks[ti]);
+  if (sheet) sheet.textContent = tasks[ti].sheet;
+  el.setAttribute('aria-label', `3D model of the XLeRobot ${tasks[ti].label}. Drag to look around.`);
+}
+
+// a released block settles flat on its target in a fifth of a second (the checker keeps this tiny)
+const settles = [];
+const xa = new THREE.Vector3();
+function settle(mesh, at) {
+  xa.set(1, 0, 0).applyQuaternion(mesh.quaternion);
+  settles.push({ mesh, p0: mesh.position.clone(), q0: mesh.quaternion.clone(), p1: new THREE.Vector3(...at),
+    q1: new THREE.Quaternion().setFromAxisAngle(Z, Math.atan2(xa.y, xa.x)), u: 0 });
+}
+function settleStep(dt) {
+  for (let i = settles.length - 1; i >= 0; i--) {
+    const s = settles[i];
+    s.u = Math.min(1, s.u + dt / 0.2);
+    s.mesh.position.lerpVectors(s.p0, s.p1, ease(s.u));
+    s.mesh.quaternion.slerpQuaternions(s.q0, s.q1, ease(s.u));
+    if (s.u >= 1) settles.splice(i, 1);
+  }
+}
+
+function step(dt) {
+  const k = seq[cur];
+  elapsed += dt;
+  const u = ease(clamp(elapsed / k.t, 0, 1));
+  const qb = qOf(k.pose);
+  // straight moves pass through in-between poses (k.via), so the fingers don't bow sideways
+  const path = k.via ? [fromQ, ...k.via.map(qOf), qb] : [fromQ, qb];
+  const m = path.length - 1, s = Math.min(u * m, m - 1e-9), i0 = Math.floor(s), f = s - i0;
+  setPose(path[i0].map((x, i) => x + (path[i0 + 1][i] - x) * f), fromJaw + (k.jaw - fromJaw) * u);
+  if (elapsed < k.t) return;
+  fromQ = qb.slice(); fromJaw = k.jaw; elapsed = 0;
+  const task = tasks[k.task];
+  if (k.grab) { robot.updateMatrixWorld(true); held = task.props[k.grab]; jaw.attach(held.mesh); }
+  if (k.drop && held) { task.group.attach(held.mesh); settle(held.mesh, k.at); held = null; }
+  cur = (cur + 1) % seq.length;
+  if (k.end) startTask(seq[cur].task);
+}
+// swap: the finished task's blocks shrink away while the next task's grow in place
+function mixStep(dt) {
+  tasks.forEach((t, i) => {
+    t.mix = clamp(t.mix + (i === active ? dt : -dt) * 1.8, 0, 1);
+    const e = Math.max(0.001, ease(t.mix));
+    for (const { mesh } of Object.values(t.props)) mesh.scale.setScalar(e);
+    t.group.visible = t.mix > 0;
+  });
+}
+
+// ---------- the head (with its depth camera) looks at the cursor, otherwise at its own gripper ----------
+const headCam = robot.getObjectByName('head_camera_link');
+const pointer = new THREE.Vector2(), look = new THREE.Vector3(), hp = new THREE.Vector3(), mid = new THREE.Vector3();
+const ray = new THREE.Raycaster(), plane = new THREE.Plane();
+let lastPointer = -1e9, pan = 0, tilt = 0.4;
+addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  const r = el.getBoundingClientRect();
+  pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  lastPointer = performance.now();
+}, { passive: true });
+function headStep(dt, now) {
+  if (now - lastPointer < 2500) {
+    // a plane halfway between the robot and the viewer, so the head turns toward the visitor's cursor
+    ray.setFromCamera(pointer, camera);
+    mid.copy(controls.target).lerp(camera.position, 0.5);
+    plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(hp).negate(), mid);
+    if (!ray.ray.intersectPlane(plane, look)) return;
+    world.worldToLocal(look);
+  } else {
+    world.worldToLocal(jaw.localToWorld(look.copy(GRASP)));
+  }
+  world.worldToLocal(headCam.getWorldPosition(hp));
+  const d = look.sub(hp);
+  const tp = Math.atan2(-d.y, -d.x);                    // pan 0 faces the robot's forward (-x)
+  const tt = Math.atan2(-d.z, Math.hypot(d.x, d.y));    // positive tilt looks down
+  const k = 1 - Math.exp(-dt * 4);
+  pan += Math.atan2(Math.sin(tp - pan), Math.cos(tp - pan)) * k;
+  tilt += (clamp(tt, -0.7, 1.4) - tilt) * k;
+  setJoint('head_pan_joint', clamp(pan, -2.4, 2.4));
+  setJoint('head_tilt_joint', tilt);
+}
+
+// ---------- start ----------
 const qs = new URLSearchParams(location.search);
 const freeze = qs.get('pose');
-resetCoffee(); setScene(false); mixStep(1);
-// open on the coffee pour (?scene=block starts on the block instead)
-if (!reduce && (qs.get('scene') === 'coffee' || (qs.get('scene') !== 'block' && !freeze))) { k = keys.findIndex((x) => x.ev === 'toCoffee') + 1; setScene(true); mix = 1; mixStep(0); }
-if (freeze && (P[freeze] || CQ[freeze])) { setScene(!!CQ[freeze]); mix = CQ[freeze] ? 1 : 0; mixStep(0); pose(P[freeze] || CQ[freeze], CQ[freeze] ? JC : 0); }
-else if (reduce) pose(P.hoverA, 1);
-else pose(R0, 0);
+const first = Math.max(0, tasks.findIndex((t) => t.id === qs.get('task')));
+cur = seq.findIndex((k) => k.task === first);
+startTask(first);
+tasks[first].mix = 1;
+mixStep(0);
+setPose(REST, 0);
+if (freeze && POSES[freeze]) setPose(POSES[freeze], 0);
+else if (reduce) setPose(qOf(tasks[first].keys[0].pose), 1);
+elapsed = reduce ? 0 : -2.3; // hold the folded pose while the robot draws in
+renderer.compile(scene, camera);
 
-// hold the folded pose while the robot draws in (about 2 s), then start moving
-elapsed = reduce ? 0 : -2.3;
-coffeeScene.visible = true; cube.visible = true; renderer.compile(scene, camera); mixStep(0);
+if (qs.has('debug')) window.__dbg = {
+  THREE, camera, controls, world, jaw, tasks, seq, renderer, scene, GRASP,
+  get cur() { return cur; }, get held() { return held; },
+  advance(sec) {
+    for (let i = 0; i < sec * 60; i++) { step(1 / 60); mixStep(1 / 60); settleStep(1 / 60); headStep(1 / 60, performance.now()); }
+    controls.update(); renderer.render(scene, camera);
+  },
+};
 
-if (qs.has('debug')) window.__dbg = { THREE, camera, controls, world, jaw, cupGroup, mug, coffeeScene, graspInWorld, keys, get k() { return k; }, set k(v) { k = v; elapsed = 0; }, pose, CQ, JC,
-  advance(sec) { for (let i = 0; i < sec * 60; i++) { step(1 / 60); mixStep(1 / 60); pourStep(1 / 60); } controls.update(); renderer.render(scene, camera); },
-  get remaining() { return remaining; }, renderer, scene, cube, drops, mugCoffee, cupCoffee, get mix() { return mix; } };
 let visible = true;
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(el);
 const clock = new THREE.Clock();
@@ -354,7 +265,7 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
   if (!visible) return;
   if (draft.constant < 9) { const s = (performance.now() - t0) / 1000; draft.constant = s > 2 ? 9 : s * 0.8; }
-  if (!reduce && !freeze) { step(dt); mixStep(dt); pourStep(dt); }
+  if (!reduce && !freeze) { step(dt); mixStep(dt); settleStep(dt); headStep(dt, performance.now()); }
   controls.update();
   renderer.render(scene, camera);
 });

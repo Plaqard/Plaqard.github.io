@@ -38,21 +38,21 @@ instantly and look right.
 
 ## Phases
 
-### Phase 0 · Foundation (do first)
+### Phase 0 · Foundation ✅ done (December 2026)
 
-- **Remove the coffee pour.** Until a replacement lands, the hero plays the block demo only.
+- **Remove the coffee pour.** Done: replaced by block stacking.
 - **Move the tools into the repo.** The IK solver, the collision checker and the
   rig exporter currently live in a temporary scratch folder that can be wiped.
-  Put them under `tools/`, with a short note on how to re-run them.
+  Done: they're in [`tools/`](tools/README.md), with a short note on how to re-run them.
 - **Make tasks data, not code.** Each task becomes a list of keyframes plus
   props in `xlerobot-demo.json`. The page plays any task, so adding one stops
-  meaning editing `hero3d.js`.
+  meaning editing `hero3d.js`. Done: `tools/plan_tasks.py` writes the tasks; the page plays any of them.
 - **Automated checks.** Before shipping a task, a script steps it at 60 fps and
   fails on any snap (a jump in a single frame), any finger through an object,
   and any object through the table. This catches the bugs that slipped
-  through this week.
+  through this week. Done: `tools/check_tasks.py`.
 
-### Phase 1 · Quick wins
+### Phase 1 · Quick wins ✅ done (December 2026)
 
 - **Head follows the cursor**, on desktop. On touch devices it glances around on its own.
 - **Stack three blocks**, replacing the coffee scene. The loop becomes: move a block, then stack three.
