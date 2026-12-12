@@ -60,7 +60,8 @@ instantly and look right.
 
 ### Phase 2 · Drive, map and fetch ✅ done (December 2026)
 
-The hero now plays the three demos asked for, in a loop of about 90 seconds:
+The hero shows the three demos side by side, all running at once on their own drawing sheets
+(stacked on phones), each with a live status line:
 
 1. **Move an object.** The arm moves a block across the table and back.
 2. **Map a room.** The camera pulls back and a room draws in. The robot drives a loop, with
@@ -69,7 +70,7 @@ The hero now plays the three demos asked for, in a loop of about 90 seconds:
    camera can see, ray by ray, as in SLAM. Furniture leaves unseen shadows behind it.
 3. **Fetch: arm and base together.** The robot picks a block off the first table, reverses,
    drives along a dashed planned route across the mapped room, docks at the second table
-   and sets the block down, then drives home. The camera follows it so the block stays visible.
+   and sets the block down, then drives home, on a finished map. The camera follows it so the block stays visible.
 
 The room is synthetic, not the real RTAB-Map scan: the real map is a whole floor, which
 would shrink the robot to a dot. `tools/check_tasks.py` now replays the base too, and fails
@@ -89,8 +90,6 @@ Ideas left from this phase:
 
 ## Open questions
 
-- **Length:** the loop is about 90 s. Should the mapping drive be shorter, or should
-  visitors be able to jump straight to a demo?
 - **Interactivity:** cursor tracking only, or also clickable task chips?
 - **Accuracy check:** do you want any task to mirror something the real robot
   has done (for example, the first mapping run)? If so, show its caption and

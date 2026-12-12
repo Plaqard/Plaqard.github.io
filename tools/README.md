@@ -36,8 +36,8 @@ python3 -m venv .venv && .venv/bin/pip install numpy trimesh
    ```
 
 4. Bump `xlerobot-demo.json?v=` in `hero3d.js` and `hero3d.js?v=` in `index.html`.
-5. Look at it: `?task=<id>` starts on a task, `?debug` exposes `window.__dbg.advance(seconds)`
-   to step the animation in the console.
+5. Look at it: each sheet in the hero (`<figure class="sheet" data-task="<id>">` in `index.html`) plays one task.
+   `?debug` exposes `window.__dbg.advance(seconds)` to step all demos in the console.
 
 ## Keyframe format
 

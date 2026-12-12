@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="style.css?v=30">
 <!-- import map must come before any module preload, or Firefox ignores it -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
@@ -42,27 +42,39 @@
 <main id="top">
   <!-- NOW: always what I'm working on at the moment -->
   <section class="hero">
-    <div class="hero-copy">
-      <p class="kicker rise"><span class="live"></span>Now · Correll Lab · Notre Dame</p>
-      <h1 class="rise">Charlie<br>Hsu</h1>
-      <p class="hero-line rise">Right now I'm teaching a robot to <em>map a room</em>, then drive it.</p>
-      <div class="cta rise">
-        <a class="btn solid" href="#work">See my work</a>
-        <a class="btn" href="https://github.com/Plaqard">GitHub</a>
-        <a class="btn" href="https://www.linkedin.com/in/charlie-hsu/">LinkedIn</a>
+    <div class="hero-head">
+      <div class="hero-copy">
+        <p class="kicker rise"><span class="live"></span>Now · Correll Lab · Notre Dame</p>
+        <h1 class="rise">Charlie Hsu</h1>
+        <p class="hero-line rise">Right now I'm teaching a robot to <em>map a room</em>, then drive it.</p>
+        <div class="cta rise">
+          <a class="btn solid" href="#work">See my work</a>
+          <a class="btn" href="https://github.com/Plaqard">GitHub</a>
+          <a class="btn" href="https://www.linkedin.com/in/charlie-hsu/">LinkedIn</a>
+        </div>
       </div>
+      <dl class="titleblock" aria-hidden="true">
+        <div class="tb-wide"><dt>Project</dt><dd>XLeRobot Pro · SLAM + Nav2</dd></div>
+        <div><dt>Drawn</dt><dd>C. Hsu</dd></div>
+        <div><dt>Lab</dt><dd>Correll</dd></div>
+        <div><dt>Dwg no.</dt><dd>XLR-01</dd></div>
+        <div><dt>Scale</dt><dd>NTS</dd></div>
+        <div><dt>Rev</dt><dd>2026.12</dd></div>
+        <div><dt>Sheets</dt><dd>01–03</dd></div>
+      </dl>
     </div>
-    <div id="hero-3d" class="hero-model" role="img" aria-label="3D model of the XLeRobot moving a block across a table, mapping a room with its depth camera, then carrying a block across the room to another table. Drag to look around."><p class="sim-note" aria-hidden="true">Simulated from the robot's URDF · drag to rotate</p></div>
-    <dl class="titleblock" aria-hidden="true">
-      <div class="tb-wide"><dt>Project</dt><dd>XLeRobot Pro · SLAM + Nav2</dd></div>
-      <div><dt>Drawn</dt><dd>C. Hsu</dd></div>
-      <div><dt>Lab</dt><dd>Correll</dd></div>
-      <div><dt>Dwg no.</dt><dd>XLR-01</dd></div>
-      <div><dt>Scale</dt><dd>NTS</dd></div>
-      <div><dt>Rev</dt><dd>2026.12</dd></div>
-      <div><dt>Sheet</dt><dd>1 / 1</dd></div>
-    </dl>
-    <a class="scroll-cue" href="#work" aria-label="Scroll to my work"><span></span></a>
+    <div id="hero-3d" class="demos">
+      <figure class="sheet" data-task="move" role="img" aria-label="3D model of the XLeRobot's arm picking up a block and moving it across a table and back. Drag to look around.">
+        <figcaption><span class="no">01</span><b>Pick and place</b><span class="part">Arm</span><span class="status" aria-hidden="true"></span></figcaption>
+      </figure>
+      <figure class="sheet" data-task="map" role="img" aria-label="3D model of the XLeRobot driving around a room while its depth camera builds a map of the floor. Drag to look around.">
+        <figcaption><span class="no">02</span><b>Map a room</b><span class="part">Base + depth camera</span><span class="status" aria-hidden="true"></span></figcaption>
+      </figure>
+      <figure class="sheet" data-task="fetch" role="img" aria-label="3D model of the XLeRobot picking up a block, driving across the mapped room and setting it on another table. Drag to look around.">
+        <figcaption><span class="no">03</span><b>Fetch across the room</b><span class="part">Arm + base</span><span class="status" aria-hidden="true"></span></figcaption>
+      </figure>
+    </div>
+    <p class="sim-note">Simulated from the robot's URDF, all three at once · drag a sheet to rotate it</p>
   </section>
 
   <!-- WORK intro + index -->
@@ -312,6 +324,6 @@
   <span>Built by hand. Map by RTAB-Map.</span>
 </footer>
 <script src="main.js?v=27" defer></script>
-<script type="module" src="hero3d.js?v=33"></script>
+<script type="module" src="hero3d.js?v=34"></script>
 </body>
 </html>
