@@ -251,14 +251,7 @@
     target = Math.max(st[0], Math.min(st[1], target + d));
     kick();
   }
-  // Arriving somewhere: the room's contents rise into place, one after another (CSS does the work).
-  let arriveT = 0;
-  function arrive(pl) {
-    const st = byPlace[pl];
-    if (!st || reduce) return;
-    st.classList.remove('arrive'); void st.offsetWidth; st.classList.add('arrive');
-    clearTimeout(arriveT); arriveT = setTimeout(() => st.classList.remove('arrive'), 2400);
-  }
+  function arrive() {}   // rooms simply appear: no rise-in
   function glideTo(q, done, pl) {   // a jump: glide there, passing through whatever is between
     stopFly(); snapped = true;
     let d = wrap(q - p); if (d > LEN / 2) d -= LEN; q = p + d;   // the short way round
