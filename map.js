@@ -1,7 +1,6 @@
 /* The site as one floor plan you scroll through, continuously, like a page.
-   The rooms sit along a single hallway (down, across, down, across... on a wide screen; straight
-   down on a phone). Scrolling, swiping or the arrow keys glide the camera along it at whatever
-   speed you scroll. Stop just short of a room and it eases square; stop mid-hallway and it stays.
+   The rooms sit in a ring, joined by one hallway that loops round, so you can keep scrolling
+   forever. Scrolling, swiping or the arrow keys glide the camera along it at whatever speed you scroll. Stop just short of a room and it eases square; stop mid-hallway and it stays.
    The Map button pulls back to show the whole plan; click a room to go there.
    Rooms are sized by CSS (style.css); this file places them and moves the camera. */
 (() => {
@@ -69,44 +68,78 @@
     }
   }
   const clampS = (v) => Math.max(minS, Math.min(maxS, v));
-  const clampP = (q) => Math.max(0, Math.min(LEN, q));
+  const clampP = (q) => q;   // the hallway is a loop: there is no end to clamp to
+  const wrap = (q) => (LEN ? ((q % LEN) + LEN) % LEN : 0);
   const toWorld = (cx, cy) => [(cx - x) / s, (cy - y) / s];
   window.mapAt = toWorld;
   const screenH = () => (view().b - view().t) / S;              // a screen's height, in world px
   const inOff = (r) => Math.min(r.h, screenH()) / 2;            // room top -> camera centre on arrival
   const outY = (r) => (r.h <= screenH() + 1 ? r.y + r.h / 2 : r.y + r.h - screenH() / 2);   // camera centre on leaving
 
-  // Lay the rooms out along one hallway. Each step goes down, or (on a wide screen, every other
-  // step) across to the right, lined up so the camera never has to back-track.
+  // Lay the rooms out in a ring, in STEPS order, clockwise from the right-hand side, as tight as it
+  // goes without two rooms (plus a hallway) overlapping. The hallway runs round the ring and joins
+  // up, so scrolling never runs out: past Contact you're back at Now.
+  let RING = { c: [0, 0], rad: 0 }, HALLPTS = [];
   function layout() {
-    const across = !phone(), GX = across ? 200 : 120, GY = across ? 180 : 120, PAD = across ? 360 : 220;
-    const P = {};
-    STEPS.forEach((pl, i) => {
-      const st = byPlace[pl], r = { x: 0, y: 0, w: st.offsetWidth, h: st.offsetHeight };
-      if (i) {
-        const q = P[STEPS[i - 1]];
-        if (across && i % 2 === 0) { r.x = q.x + q.w + GX; r.y = outY(q) - inOff(r); }
-        else { r.x = q.x + (q.w - r.w) / 2; r.y = q.y + q.h + GY; }
+    const narrow = phone(), GX = narrow ? 110 : 200, GY = narrow ? 110 : 170, PAD = narrow ? 220 : 360, N = STEPS.length;
+    const rs = STEPS.map((pl) => ({ w: byPlace[pl].offsetWidth, h: byPlace[pl].offsetHeight }));
+    // Walk round the circle putting each room just clear of the one before (rooms are wide, so they
+    // bunch up on the sides and spread out across the top and bottom); find the smallest circle where
+    // that closes up, then share out what's left over.
+    const ok = (a, b, ta, tb, rad) => Math.abs(Math.cos(ta) - Math.cos(tb)) * rad >= (a.w + b.w) / 2 + GX
+      || Math.abs(Math.sin(ta) - Math.sin(tb)) * rad >= (a.h + b.h) / 2 + GY;
+    const steps = (rad) => {
+      const th = [0];
+      for (let i = 1; i <= N; i++) {
+        const a = rs[i - 1], b = rs[i % N], t0 = th[i - 1];
+        let d = 0.002;
+        while (!ok(a, b, t0, t0 + d, rad) && d < Math.PI) d += 0.002;
+        th.push(t0 + d);
       }
-      P[pl] = r;
-    });
-    const rs = Object.values(P), mx = Math.min(...rs.map((r) => r.x)), my = Math.min(...rs.map((r) => r.y));
+      return th;
+    };
+    let lo = 200, hi = 40000;
+    for (let it = 0; it < 30; it++) { const m = (lo + hi) / 2; if (steps(m)[N] <= Math.PI * 2) hi = m; else lo = m; }
+    let rad = hi, th = steps(rad);
+    const spare = (Math.PI * 2 - th[N]) / N;
+    th = th.map((t, i) => t + spare * i);
+    // make sure no two rooms anywhere on the ring touch (not just neighbours)
+    const clearAll = () => rs.every((a, i) => rs.every((b, j) => j <= i || ok(a, b, th[i], th[j], rad)));
+    while (!clearAll() && rad < 1e5) rad *= 1.02;
+    const ang = (i) => th[i];
+    const P = {};
+    STEPS.forEach((pl, i) => { const r = rs[i]; P[pl] = { x: rad * Math.cos(ang(i)) - r.w / 2, y: rad * Math.sin(ang(i)) - r.h / 2, w: r.w, h: r.h }; });
+    const all = Object.values(P), mx = Math.min(...all.map((r) => r.x)), my = Math.min(...all.map((r) => r.y));
     for (const pl in P) {
       const r = P[pl];
       r.x += PAD - mx; r.y += PAD - my;
       byPlace[pl].style.left = r.x + 'px'; byPlace[pl].style.top = r.y + 'px';
     }
-    WW = Math.max(...rs.map((r) => r.x + r.w)) + PAD; WH = Math.max(...rs.map((r) => r.y + r.h)) + PAD;
+    WW = Math.max(...all.map((r) => r.x + r.w)) + PAD; WH = Math.max(...all.map((r) => r.y + r.h)) + PAD;
     world.style.width = WW + 'px'; world.style.height = WH + 'px';
     R = P;
-    // the hallway: into each room, down through it if it's tall, out to the next
-    PATH = []; ROOMS = []; LEN = 0;
+    const c = [PAD - mx, PAD - my];
+    RING = { c, rad };
+    // the hallway: into each room, down through it if it's tall, then along the ring to the next
+    PATH = []; ROOMS = []; LEN = 0; HALLPTS = [];
     const add = (pt) => { const l = PATH[PATH.length - 1]; if (l) LEN += Math.hypot(pt[0] - l[0], pt[1] - l[1]); PATH.push(pt); return LEN; };
-    for (const pl of STEPS) {
-      const r = R[pl], cx = r.x + r.w / 2, iy = r.y + inOff(r), oy = outY(r);
-      const a = add([cx, iy]), b = oy > iy + 0.5 ? add([cx, oy]) : a;
-      ROOMS.push({ place: pl, a, b });
-    }
+    const ends = STEPS.map((pl) => { const r = R[pl], cx = r.x + r.w / 2, cy = r.y + r.h / 2; return { c: [cx, cy], i: [cx, r.y + inOff(r)], o: [cx, outY(r)] }; });
+    const M = 48;
+    ends.forEach((e, k) => {
+      const a = add(e.i), b = e.o[1] > e.i[1] + 0.5 ? add(e.o) : a;
+      const n = ends[(k + 1) % N], t0 = ang(k), t1 = ang(k + 1);
+      // halfway along, pull back far enough to see both rooms (never so far that you leave "room" zoom)
+      const v = view(), nr = R[STEPS[(k + 1) % N]], r = R[STEPS[k]];
+      const mid = Math.min((v.r - v.l) / (Math.abs(n.i[0] - e.o[0]) + (r.w + nr.w) / 2), (v.b - v.t) / (Math.abs(n.i[1] - e.o[1]) + (r.h + nr.h) / 2)) * 0.96;
+      ROOMS.push({ place: STEPS[k], a, b, dip: Math.max(ROOMY + 0.04, Math.min(S, mid)) / S });
+      const o0 = [e.o[0] - e.c[0], e.o[1] - e.c[1]], o1 = [n.i[0] - n.c[0], n.i[1] - n.c[1]], pts = [e.o];
+      for (let j = 1; j <= M; j++) {
+        const t = j / M, th = t0 + (t1 - t0) * t;
+        const pt = [c[0] + rad * Math.cos(th) + o0[0] + (o1[0] - o0[0]) * t, c[1] + rad * Math.sin(th) + o0[1] + (o1[1] - o0[1]) * t];
+        add(pt); pts.push(pt);
+      }
+      HALLPTS.push(pts);
+    });
   }
   function along(pts, d) {   // point at distance d along a polyline
     for (let i = 1; i < pts.length; i++) {
@@ -127,9 +160,16 @@
     }
     return best;
   }
+  function zoomFor(w) {   // in a hallway the camera eases back a little, most at the halfway point
+    for (let i = 0; i < ROOMS.length; i++) {
+      const a = ROOMS[i].b, b = i + 1 < ROOMS.length ? ROOMS[i + 1].a : LEN;
+      if (w > a && w < b) { const g = Math.sin((Math.PI * (w - a)) / (b - a)) ** 2; return S * Math.pow(ROOMS[i].dip, g); }
+    }
+    return S;
+  }
   function cam(q) {   // the camera for a point along the hallway
-    const [wx, wy] = along(PATH, q), v = view();
-    return { s: S, x: innerWidth / 2 - wx * S, y: (v.t + v.b) / 2 - wy * S };
+    const w = wrap(q), [wx, wy] = along(PATH, w), v = view(), z = zoomFor(w);
+    return { s: z, x: innerWidth / 2 - wx * z, y: (v.t + v.b) / 2 - wy * z };
   }
   function overview() {
     const v = view(), m = 24;
@@ -193,9 +233,10 @@
   // Just stopped. Near a room's edge, ease it square; in the middle of a hallway, stay put.
   const SNAP = 0.24;
   function snapFor(q) {
-    for (let i = 0; i + 1 < ROOMS.length; i++) {
-      const a = ROOMS[i].b, b = ROOMS[i + 1].a;
-      if (q > a + 0.5 && q < b - 0.5) { const f = (q - a) / (b - a); return f < SNAP ? a : f > 1 - SNAP ? b : q; }
+    const w = wrap(q);
+    for (let i = 0; i < ROOMS.length; i++) {
+      const a = ROOMS[i].b, b = i + 1 < ROOMS.length ? ROOMS[i + 1].a : LEN;
+      if (w > a + 0.5 && w < b - 0.5) { const f = (w - a) / (b - a); return q + (f < SNAP ? a : f > 1 - SNAP ? b : w) - w; }
     }
     return q;
   }
@@ -214,7 +255,8 @@
     kick();
   }
   function glideTo(q, done) {   // a jump: glide there, passing through whatever is between
-    stopFly(); q = clampP(q); snapped = true;
+    stopFly(); snapped = true;
+    let d = wrap(q - p); if (d > LEN / 2) d -= LEN; q = p + d;   // the short way round
     if (reduce || Math.abs(q - p) < 0.5) { tween = null; p = target = q; place(); settle(); done?.(); return; }
     tween = { from: p, to: q, t0: performance.now(), dur: Math.min(1400, 380 + Math.abs(q - p) * S * 0.16), done: () => { settle(); done?.(); } };
     target = q; kick();
@@ -402,7 +444,7 @@
     const dt = Math.max(1, e.timeStamp - drag.lt);
     drag.vx = 0.8 * ((e.clientX - drag.lx) / dt) + 0.2 * drag.vx; drag.vy = 0.8 * ((e.clientY - drag.ly) / dt) + 0.2 * drag.vy;
     drag.lt = e.timeStamp; drag.lx = e.clientX; drag.ly = e.clientY;
-    if (mode === 'path') { p = target = clampP(drag.p0 - (drag.ax ? dy : dx) / S); place(); }
+    if (mode === 'path') { const dd = drag.ax ? e.clientY - (drag.py ?? drag.sy) : e.clientX - (drag.px ?? drag.sx); drag.py = e.clientY; drag.px = e.clientX; p = target = p - dd / s; place(); }
     else { x = drag.x0 + dx; y = drag.y0 + dy; apply(); }
   });
   function up(e) {
@@ -426,7 +468,7 @@
     if (mode === 'path') {
       if (!d?.moved) { rest(); return; }
       const v = d.ax ? vy : vx;
-      target = clampP(p - (v * 330) / S); tau = 330;   // coast, slowing down like a page does
+      target = p - (v * 330) / s; tau = 330;   // coast, slowing down like a page does
       kick();
       return;
     }
@@ -473,7 +515,7 @@
     if (e.shiftKey && !dx) { dx = dy; dy = 0; }
     const d = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
     wheelAt = performance.now();
-    nudge(d / S);
+    nudge(d / s);   // a scroll moves the screen the same amount whether you're in a room or pulled back
     clearTimeout(wheelEnd); wheelEnd = setTimeout(rest, 160);
   }, { passive: false });
 
@@ -525,7 +567,7 @@
   const tProg = tour.querySelector('.tour-prog');
   let lastPlace = 'now', lastProg = -1;
   function progress() {
-    const f = LEN ? p / LEN : 0;
+    const f = LEN ? wrap(p) / LEN : 0;
     if (Math.abs(f - lastProg) < 0.001) return;
     lastProg = f; tProg.style.transform = `scaleX(${f.toFixed(4)})`;
   }
@@ -534,7 +576,7 @@
     const pl = inRoom() || lastPlace, i = STEPS.indexOf(pl), L = STEPS.length;
     if (mode !== 'path') { go(pl); return; }
     // inside a room that's taller than the screen, "previous" first goes back to its top
-    if (d < 0 && p > ROOMS[i].a + 2 && p <= ROOMS[i].b + 2) { glideTo(ROOMS[i].a); return; }
+    if (d < 0 && wrap(p) > ROOMS[i].a + 2 && wrap(p) <= ROOMS[i].b + 2) { glideTo(ROOMS[i].a); return; }
     go(STEPS[(i + d + L) % L]);
     hideHint();
   }
@@ -585,29 +627,23 @@
     svg.setAttribute('width', WW); svg.setAttribute('height', WH);
     svg.setAttribute('viewBox', `0 0 ${WW} ${WH}`);
     let html = '';
-    const narrow = phone(), cw = narrow ? 150 : 240;   // corridor width
-    for (let i = 0; i + 1 < STEPS.length; i++) {
-      const A = R[STEPS[i]], B = R[STEPS[i + 1]], [ax, ay] = along(PATH, ROOMS[i].b), [bx] = along(PATH, ROOMS[i + 1].a);
-      const down = Math.abs(bx - ax) < 1;
-      const x1 = down ? ax : A.x + A.w, y1 = down ? A.y + A.h : ay, x2 = down ? ax : B.x, y2 = down ? B.y : ay;
-      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, nxt = STEPS[i + 1];
+    const narrow = phone(), cw = narrow ? 150 : 240, N = STEPS.length;   // corridor width
+    HALLPTS.forEach((pts, i) => {
+      const nxt = STEPS[(i + 1) % N], d = 'M' + pts.map((q) => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L');
+      const mid = pts[Math.round(pts.length / 2)], ox = mid[0] - RING.c[0], oy = mid[1] - RING.c[1], ol = Math.hypot(ox, oy) || 1;
+      const lx = mid[0] + (ox / ol) * (cw / 2 + 28), ly = mid[1] + (oy / ol) * (cw / 2 + 28);   // just outside the ring
+      const anchor = ox / ol > 0.35 ? 'start' : ox / ol < -0.35 ? 'end' : 'middle';
       const label = `<tspan class="k">Next</tspan> ${esc(NAME[nxt] || nxt)}` + (narrow ? '' : `<tspan class="k"> · ${esc(WHEN[nxt])}</tspan>`);
-      html += down
-        ? `<rect class="hall" x="${x1 - cw / 2}" y="${y1 - 40}" width="${cw}" height="${y2 - y1 + 80}"/>`
-          + `<path class="doorway" d="M${x1 - cw / 2} ${y1}H${x1 + cw / 2}M${x1 - cw / 2} ${y2}H${x1 + cw / 2}"/>`
-          + `<text class="hlabel" x="${x1 + (narrow ? 18 : cw / 2 + 26)}" y="${my}" dominant-baseline="middle">${label}</text>`
-        : `<rect class="hall" x="${x1 - 40}" y="${y1 - cw / 2}" width="${x2 - x1 + 80}" height="${cw}"/>`
-          + `<path class="doorway" d="M${x1} ${y1 - cw / 2}V${y1 + cw / 2}M${x2} ${y1 - cw / 2}V${y1 + cw / 2}"/>`
-          + `<text class="hlabel" transform="translate(${mx} ${y1 + cw / 2 + 26}) rotate(90)" dominant-baseline="middle">${label}</text>`;
-      html += `<path class="lane" d="M${x1} ${y1}L${x2} ${y2}"/><path class="fill" pathLength="1" d="M${x1} ${y1}L${x2} ${y2}"/>`;
-    }
+      html += `<path class="hallw" d="${d}" style="stroke-width:${cw}px"/><path class="lane" d="${d}"/><path class="fill" pathLength="1" d="${d}"/>`
+        + `<text class="hlabel" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle">${label}</text>`;
+    });
     svg.innerHTML = html;
-    HALLS = [...svg.querySelectorAll('.fill')].map((el, i) => ({ el, a: ROOMS[i].b, b: ROOMS[i + 1].a, f: -1 }));
+    HALLS = [...svg.querySelectorAll('.fill')].map((el, i) => ({ el, a: ROOMS[i].b, b: i + 1 < ROOMS.length ? ROOMS[i + 1].a : LEN, f: -1 }));
     hallFill();
   }
   function hallFill() {
     for (const h of HALLS) {
-      const f = Math.max(0, Math.min(1, (p - h.a) / (h.b - h.a || 1)));
+      const f = Math.max(0, Math.min(1, (wrap(p) - h.a) / (h.b - h.a || 1)));
       if (Math.abs(f - h.f) < 0.002) continue;
       h.f = f; h.el.style.strokeDashoffset = (1 - f).toFixed(4);
     }
@@ -615,6 +651,7 @@
 
   /* ---------- start, and keep your place when the window changes ---------- */
   function anchorOf(q) {   // where you are, in terms that survive a re-layout
+    q = wrap(q);
     let i = 0;
     while (i + 1 < ROOMS.length && ROOMS[i + 1].a <= q) i++;
     const r = ROOMS[i], n = ROOMS[i + 1];

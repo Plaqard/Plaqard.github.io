@@ -713,3 +713,6 @@ body{background-image:radial-gradient(rgba(236,232,225,.11) 1px,transparent 1.3p
 .ridehint i{font-style:normal;color:var(--accent);display:inline-block;margin-left:4px;animation:ridebob 1.4s ease-in-out infinite}
 .ridehint.gone{opacity:0;transform:translate(-50%,8px)}
 @keyframes ridebob{50%{transform:translateY(3px)}}
+/* ---- the hallway is a ring now: curved corridors ---- */
+.route .hallw{fill:none;stroke:rgba(236,232,225,.03);stroke-linecap:butt;stroke-linejoin:round}
+.route .lane,.route .fill{stroke-linejoin:round}
