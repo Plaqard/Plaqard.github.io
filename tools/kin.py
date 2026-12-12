@@ -66,4 +66,4 @@ def link_verts(link):
             m.apply_scale([float(x) for x in g.get('scale', '1 1 1').split()])
             m.apply_transform(T(v.find('origin')))
             out.append(m.vertices)
-        return np.vstack(out)
+        return np.vstack(out) if out else None

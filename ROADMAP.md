@@ -58,27 +58,39 @@ instantly and look right.
 - **Stack three blocks**, replacing the coffee scene. The loop becomes: move a block, then stack three.
 - **Caption line** under the robot: *Simulated from the XLeRobot's URDF.*
 
-### Phase 2 · The flagship: drive and map
+### Phase 2 · Drive, map and fetch ✅ done (December 2026)
 
-- The base drives a slow loop around the grid, with the wheels turning to match the distance travelled.
-- A depth-camera frustum from the head sweeps the floor, and the occupancy grid
-  fills in where it looks. Reuse the real RTAB-Map scan, so the map that appears
-  is the one from the journey section.
-- At the end, a dashed path draws in and the robot follows it. That's "map a room,
-  then drive it" without a word of explanation.
-- Then the camera eases back in and the arm tasks play.
+The hero now plays the three demos asked for, in a loop of about 90 seconds:
+
+1. **Move an object.** The arm moves a block across the table and back.
+2. **Map a room.** The camera pulls back and a room draws in. The robot drives a loop, with
+   its wheels turning to match the distance travelled, while the head sweeps its depth
+   camera (shown as a faint cone). An occupancy grid fills in on the floor wherever the
+   camera can see, ray by ray, as in SLAM. Furniture leaves unseen shadows behind it.
+3. **Fetch: arm and base together.** The robot picks a block off the first table, reverses,
+   drives along a dashed planned route across the mapped room, docks at the second table
+   and sets the block down, then drives home. The camera follows it so the block stays visible.
+
+The room is synthetic, not the real RTAB-Map scan: the real map is a whole floor, which
+would shrink the robot to a dot. `tools/check_tasks.py` now replays the base too, and fails
+if any part of the robot touches a wall, furniture or table, or comes within 3 cm while driving.
+Stacking three blocks was dropped from the loop.
+
+Ideas left from this phase:
+- Smoother navigation (driving and turning at once instead of stop-and-turn).
+- Show the real lab map in the journey section side by side with the simulated one.
 
 ### Phase 3 · Range
 
 - Two-arm handoff.
 - Drawer: open, place a block, close.
 - Colour sorting.
-- Optional: small chips under the robot ("Stack · Drive · Handoff") so visitors can pick a task.
+- Optional: small chips under the robot ("Move · Map · Fetch") so visitors can pick a task.
 
 ## Open questions
 
-- **Order:** should Drive and map come before the arm tasks? It's the strongest
-  story, but it's also the largest piece of work.
+- **Length:** the loop is about 90 s. Should the mapping drive be shorter, or should
+  visitors be able to jump straight to a demo?
 - **Interactivity:** cursor tracking only, or also clickable task chips?
 - **Accuracy check:** do you want any task to mirror something the real robot
   has done (for example, the first mapping run)? If so, show its caption and
