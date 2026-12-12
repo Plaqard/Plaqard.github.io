@@ -716,3 +716,10 @@ body{background-image:radial-gradient(rgba(236,232,225,.11) 1px,transparent 1.3p
 /* ---- the hallway is a ring now: curved corridors ---- */
 .route .hallw{fill:none;stroke:rgba(236,232,225,.03);stroke-linecap:butt;stroke-linejoin:round}
 .route .lane,.route .fill{stroke-linejoin:round}
+/* ---- Home in the middle, the experiences on a turning orbit ---- */
+.js .world .station:not(.hub){will-change:transform}
+.js .route{will-change:transform}
+.hlabel{position:absolute;z-index:1;width:0;height:0;pointer-events:none;will-change:transform}
+.hlabel span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;padding:8px 14px;border:1px solid rgba(255,106,61,.4);border-radius:999px;background:#16171a;font:500 13px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg)}
+.hlabel i{font-style:normal;color:var(--muted)}
+.route .hlabel{display:none}

@@ -1,6 +1,6 @@
 /* The site as one floor plan you scroll through, continuously, like a page.
-   The rooms sit in a ring, joined by one hallway that loops round, so you can keep scrolling
-   forever. Scrolling, swiping or the arrow keys glide the camera along it at whatever speed you scroll. Stop just short of a room and it eases square; stop mid-hallway and it stays.
+   Home sits in the middle with the experiences on a slowly turning orbit round it, joined by one
+   hallway (out along a spoke, round the orbit, back in) that loops, so you can keep scrolling forever. Scrolling, swiping or the arrow keys glide the camera along it at whatever speed you scroll. Stop just short of a room and it eases square; stop mid-hallway and it stays.
    The Map button pulls back to show the whole plan; click a room to go there.
    Rooms are sized by CSS (style.css); this file places them and moves the camera. */
 (() => {
@@ -76,99 +76,86 @@
   const inOff = (r) => Math.min(r.h, screenH()) / 2;            // room top -> camera centre on arrival
   const outY = (r) => (r.h <= screenH() + 1 ? r.y + r.h / 2 : r.y + r.h - screenH() / 2);   // camera centre on leaving
 
-  // Lay the rooms out in a ring, in STEPS order, clockwise from the right-hand side, as tight as it
-  // goes without two rooms (plus a hallway) overlapping. The hallway runs round the ring and joins
-  // up, so scrolling never runs out: past Contact you're back at Now.
-  let RING = { c: [0, 0], rad: 0 }, HALLPTS = [];
+  // Home sits in the middle; the experiences sit on an orbit round it, in STEPS order, and the orbit
+  // slowly turns. One hallway loops through it all: out from Home along a spoke, round the orbit
+  // room by room, and back in along a spoke, so scrolling never runs out.
+  // The orbit is wide enough that rooms never touch, whatever angle it has turned to.
+  const HUB = STEPS[0], ORBIT = STEPS.slice(1);
+  let C = [0, 0], RAD = 0, TH = [], BASE = {}, SEGS = [], HALLS = [], phi = 0;
+  const OMEGA = reduce ? 0 : (Math.PI * 2) / 160000;   // radians per ms: one turn every 160 s (faster on the whole map)
   function layout() {
-    const narrow = phone(), GX = narrow ? 110 : 200, GY = narrow ? 110 : 170, PAD = narrow ? 220 : 360, N = STEPS.length;
-    const rs = STEPS.map((pl) => ({ w: byPlace[pl].offsetWidth, h: byPlace[pl].offsetHeight }));
-    // Walk round the circle putting each room just clear of the one before (rooms are wide, so they
-    // bunch up on the sides and spread out across the top and bottom); find the smallest circle where
-    // that closes up, then share out what's left over.
-    const ok = (a, b, ta, tb, rad) => Math.abs(Math.cos(ta) - Math.cos(tb)) * rad >= (a.w + b.w) / 2 + GX
-      || Math.abs(Math.sin(ta) - Math.sin(tb)) * rad >= (a.h + b.h) / 2 + GY;
-    const steps = (rad) => {
-      const th = [0];
-      for (let i = 1; i <= N; i++) {
-        const a = rs[i - 1], b = rs[i % N], t0 = th[i - 1];
-        let d = 0.002;
-        while (!ok(a, b, t0, t0 + d, rad) && d < Math.PI) d += 0.002;
-        th.push(t0 + d);
-      }
-      return th;
-    };
-    let lo = 200, hi = 40000;
-    for (let it = 0; it < 30; it++) { const m = (lo + hi) / 2; if (steps(m)[N] <= Math.PI * 2) hi = m; else lo = m; }
-    let rad = hi, th = steps(rad);
-    const spare = (Math.PI * 2 - th[N]) / N;
-    th = th.map((t, i) => t + spare * i);
-    // make sure no two rooms anywhere on the ring touch (not just neighbours)
-    const clearAll = () => rs.every((a, i) => rs.every((b, j) => j <= i || ok(a, b, th[i], th[j], rad)));
-    while (!clearAll() && rad < 1e5) rad *= 1.02;
-    const ang = (i) => th[i];
-    const P = {};
-    STEPS.forEach((pl, i) => { const r = rs[i]; P[pl] = { x: rad * Math.cos(ang(i)) - r.w / 2, y: rad * Math.sin(ang(i)) - r.h / 2, w: r.w, h: r.h }; });
-    const all = Object.values(P), mx = Math.min(...all.map((r) => r.x)), my = Math.min(...all.map((r) => r.y));
-    for (const pl in P) {
-      const r = P[pl];
-      r.x += PAD - mx; r.y += PAD - my;
-      byPlace[pl].style.left = r.x + 'px'; byPlace[pl].style.top = r.y + 'px';
-    }
-    WW = Math.max(...all.map((r) => r.x + r.w)) + PAD; WH = Math.max(...all.map((r) => r.y + r.h)) + PAD;
+    const narrow = phone(), GX = narrow ? 110 : 200, GY = narrow ? 110 : 170, PAD = narrow ? 260 : 400;
+    const size = (pl) => ({ w: byPlace[pl].offsetWidth, h: byPlace[pl].offsetHeight });
+    const hub = size(HUB), rs = ORBIT.map(size), M = rs.length;
+    const mw = Math.max(...rs.map((r) => r.w)), mh = Math.max(...rs.map((r) => r.h));
+    // two neighbours a chord apart clear each other at any angle once the chord is this long
+    RAD = Math.max(Math.hypot(mw + GX, mh + GY) / (2 * Math.sin(Math.PI / M)), Math.hypot((hub.w + mw) / 2 + GX, (hub.h + mh) / 2 + GY));
+    TH = ORBIT.map((_, k) => Math.PI / 2 + (k * 2 * Math.PI) / M);   // the first one straight below Home, then clockwise
+    C = [PAD + RAD + mw / 2, PAD + RAD + mh / 2];
+    WW = 2 * C[0]; WH = 2 * C[1];
     world.style.width = WW + 'px'; world.style.height = WH + 'px';
-    R = P;
-    const c = [PAD - mx, PAD - my];
-    RING = { c, rad };
-    // the hallway: into each room, down through it if it's tall, then along the ring to the next
-    PATH = []; ROOMS = []; LEN = 0; HALLPTS = [];
-    const add = (pt) => { const l = PATH[PATH.length - 1]; if (l) LEN += Math.hypot(pt[0] - l[0], pt[1] - l[1]); PATH.push(pt); return LEN; };
-    const ends = STEPS.map((pl) => { const r = R[pl], cx = r.x + r.w / 2, cy = r.y + r.h / 2; return { c: [cx, cy], i: [cx, r.y + inOff(r)], o: [cx, outY(r)] }; });
-    const M = 48;
-    ends.forEach((e, k) => {
-      const a = add(e.i), b = e.o[1] > e.i[1] + 0.5 ? add(e.o) : a;
-      const n = ends[(k + 1) % N], t0 = ang(k), t1 = ang(k + 1);
-      // halfway along, pull back far enough to see both rooms (never so far that you leave "room" zoom)
-      const v = view(), nr = R[STEPS[(k + 1) % N]], r = R[STEPS[k]];
-      const mid = Math.min((v.r - v.l) / (Math.abs(n.i[0] - e.o[0]) + (r.w + nr.w) / 2), (v.b - v.t) / (Math.abs(n.i[1] - e.o[1]) + (r.h + nr.h) / 2)) * 0.96;
-      ROOMS.push({ place: STEPS[k], a, b, dip: Math.max(ROOMY + 0.04, Math.min(S, mid)) / S });
-      const o0 = [e.o[0] - e.c[0], e.o[1] - e.c[1]], o1 = [n.i[0] - n.c[0], n.i[1] - n.c[1]], pts = [e.o];
-      for (let j = 1; j <= M; j++) {
-        const t = j / M, th = t0 + (t1 - t0) * t;
-        const pt = [c[0] + rad * Math.cos(th) + o0[0] + (o1[0] - o0[0]) * t, c[1] + rad * Math.sin(th) + o0[1] + (o1[1] - o0[1]) * t];
-        add(pt); pts.push(pt);
+    BASE = { [HUB]: { x: C[0] - hub.w / 2, y: C[1] - hub.h / 2, ...hub } };
+    ORBIT.forEach((pl, k) => { const r = rs[k]; BASE[pl] = { x: C[0] + RAD * Math.cos(TH[k]) - r.w / 2, y: C[1] + RAD * Math.sin(TH[k]) - r.h / 2, ...r }; });
+    for (const pl in BASE) { byPlace[pl].style.left = BASE[pl].x + 'px'; byPlace[pl].style.top = BASE[pl].y + 'px'; }
+    R = Object.fromEntries(Object.entries(BASE).map(([k, r]) => [k, { ...r }]));
+    // The hallway, as pieces whose shape follows the orbit: fn(t, angle) -> world point
+    const io = (r) => [r.h <= screenH() + 1 ? 0 : screenH() / 2 - r.h / 2, r.h <= screenH() + 1 ? 0 : r.h / 2 - screenH() / 2];   // in / out, from the centre
+    const ctr = (k, a) => [C[0] + RAD * Math.cos(TH[k] + a), C[1] + RAD * Math.sin(TH[k] + a)];
+    const lerp = (P, Q, t) => [P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t];
+    const [hi, ho] = io(hub), hubIn = [C[0], C[1] + hi], hubOut = [C[0], C[1] + ho];
+    SEGS = []; ROOMS = []; HALLS = [];
+    const seg = (o) => { const pts = []; for (let j = 0; j <= 24; j++) pts.push(o.fn(j / 24, 0)); o.L = Math.max(0.001, pts.reduce((L, q, j) => (j ? L + Math.hypot(q[0] - pts[j - 1][0], q[1] - pts[j - 1][1]) : 0), 0)); SEGS.push(o); return o; };
+    const room = (pl, fn) => seg({ room: pl, fn });
+    const hall = (from, to, fn, kind) => { const o = seg({ hall: HALLS.length, from, to, kind, fn }); HALLS.push(o); return o; };
+    room(HUB, (t) => lerp(hubIn, hubOut, t));
+    hall(HUB, ORBIT[0], (t, a) => { const c = ctr(0, a); return lerp(hubOut, [c[0], c[1] + io(rs[0])[0]], t); }, 'spoke');
+    ORBIT.forEach((pl, k) => {
+      const [i0, o0] = io(rs[k]);
+      room(pl, (t, a) => { const c = ctr(k, a); return [c[0], c[1] + i0 + (o0 - i0) * t]; });
+      if (k + 1 < M) {
+        const i1 = io(rs[k + 1])[0], d = TH[k + 1] - TH[k];
+        hall(pl, ORBIT[k + 1], (t, a) => { const th = TH[k] + a + d * t; return [C[0] + RAD * Math.cos(th), C[1] + RAD * Math.sin(th) + o0 + (i1 - o0) * t]; }, 'arc');
       }
-      HALLPTS.push(pts);
     });
+    hall(ORBIT[M - 1], HUB, (t, a) => { const c = ctr(M - 1, a); return lerp([c[0], c[1] + io(rs[M - 1])[1]], hubIn, t); }, 'spoke');
+    LEN = 0;
+    for (const o of SEGS) { o.a = LEN; LEN += o.L; o.b = LEN; if (o.room) ROOMS.push({ place: o.room, a: o.a, b: o.b }); }
+    orbit(phi);
   }
-  function along(pts, d) {   // point at distance d along a polyline
-    for (let i = 1; i < pts.length; i++) {
-      const a = pts[i - 1], b = pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      if (d <= l || i === pts.length - 1) { const k = l ? Math.max(0, Math.min(1, d / l)) : 0; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; }
-      d -= l;
-    }
-    return pts[0] ? [...pts[0]] : [0, 0];
-  }
+  function segAt(w) { for (const o of SEGS) if (w < o.b) return o; return SEGS[SEGS.length - 1]; }
+  function pointAt(w, a = phi) { const o = segAt(w); return o.fn(Math.max(0, Math.min(1, (w - o.a) / o.L)), a); }
   function nearestP(wx, wy) {   // the point on the hallway closest to a world point
-    let best = 0, bd = Infinity, run = 0;
-    for (let i = 1; i < PATH.length; i++) {
-      const a = PATH[i - 1], b = PATH[i], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy, l = Math.sqrt(l2);
-      const k = l2 ? Math.max(0, Math.min(1, ((wx - a[0]) * dx + (wy - a[1]) * dy) / l2)) : 0;
-      const d = Math.hypot(a[0] + dx * k - wx, a[1] + dy * k - wy);
-      if (d < bd) { bd = d; best = run + k * l; }
-      run += l;
+    let best = 0, bd = Infinity;
+    for (const o of SEGS) for (let j = 0; j <= 24; j++) {
+      const q = o.fn(j / 24, phi), d = Math.hypot(q[0] - wx, q[1] - wy);
+      if (d < bd) { bd = d; best = o.a + (o.L * j) / 24; }
     }
     return best;
   }
-  function zoomFor(w) {   // in a hallway the camera eases back a little, most at the halfway point
-    for (let i = 0; i < ROOMS.length; i++) {
-      const a = ROOMS[i].b, b = i + 1 < ROOMS.length ? ROOMS[i + 1].a : LEN;
-      if (w > a && w < b) { const g = Math.sin((Math.PI * (w - a)) / (b - a)) ** 2; return S * Math.pow(ROOMS[i].dip, g); }
+  // Turn the orbit to angle a: move each experience (Home stays put), its hallways and labels.
+  let ringEl = null, labels = [];
+  function orbit(a) {
+    phi = a;
+    const cs = Math.cos(a), sn = Math.sin(a);
+    const rot = (q) => [C[0] + (q[0] - C[0]) * cs - (q[1] - C[1]) * sn, C[1] + (q[0] - C[0]) * sn + (q[1] - C[1]) * cs];
+    for (const pl of ORBIT) {
+      const b = BASE[pl], [cx, cy] = rot([b.x + b.w / 2, b.y + b.h / 2]), r = R[pl];
+      r.x = cx - b.w / 2; r.y = cy - b.h / 2;
+      byPlace[pl].style.transform = `translate3d(${(r.x - b.x).toFixed(2)}px,${(r.y - b.y).toFixed(2)}px,0)`;
     }
-    return S;
+    if (ringEl) ringEl.style.transform = `rotate(${a}rad)`;
+    for (const l of labels) { const [lx, ly] = rot(l.at); l.el.style.transform = `translate3d(${(lx - l.at[0]).toFixed(2)}px,${(ly - l.at[1]).toFixed(2)}px,0)`; }
   }
-  function cam(q) {   // the camera for a point along the hallway
-    const w = wrap(q), [wx, wy] = along(PATH, w), v = view(), z = zoomFor(w);
+  function zoomFor(w) {   // in a hallway the camera eases back far enough to see both rooms, most at the halfway point
+    const o = segAt(w);
+    if (!o.hall && o.hall !== 0) return S;
+    const A = R[o.from], B = R[o.to], P0 = o.fn(0, phi), P1 = o.fn(1, phi), v = view();
+    const mid = Math.min((v.r - v.l) / (Math.abs(P1[0] - P0[0]) + (A.w + B.w) / 2), (v.b - v.t) / (Math.abs(P1[1] - P0[1]) + (A.h + B.h) / 2)) * 0.96;
+    const g = Math.sin((Math.PI * (w - o.a)) / o.L) ** 2;
+    return S * Math.pow(Math.max(0.34, Math.min(S, mid)) / S, g);
+  }
+  function cam(q, a = phi) {   // the camera for a point along the hallway (a: the orbit's angle)
+    const w = wrap(q), [wx, wy] = pointAt(w, a), v = view(), z = zoomFor(w);
     return { s: z, x: innerWidth / 2 - wx * z, y: (v.t + v.b) / 2 - wy * z };
   }
   function overview() {
@@ -185,13 +172,14 @@
   /* ---------- camera ---------- */
   const ROOMY = 0.42;   // zoomed in past this you are "in" a room
   let raf = 0, fs = 0;
-  function apply() {
+  function apply(fx, fy) {
     bound();
+    if (fx === undefined) { fx = x; fy = y; }
     world.style.transform = `translate3d(${x}px,${y}px,0) scale(${s})`;
     zoomVar(false);
     const c = 120 * s;
     if (s !== fs) { fs = s; floor.style.backgroundSize = `${c}px ${c}px,${c / 5}px ${c / 5}px`; }
-    floor.style.transform = `translate3d(${(((x + 300) % c) + c) % c}px,${(((y + 300) % c) + c) % c}px,0)`;
+    floor.style.transform = `translate3d(${(((fx + 300) % c) + c) % c}px,${(((fy + 300) % c) + c) % c}px,0)`;
     if (!raf) raf = requestAnimationFrame(() => { raf = 0; sense(); });
   }
   let zs = 0;
@@ -202,9 +190,9 @@
     world.classList.toggle('far', s < ROOMY);
   }
   function place() {   // put the camera where p says
-    const c = cam(p);
+    const c = cam(p), c0 = cam(p, 0);
     x = c.x; y = c.y; s = c.s;
-    apply(); hallFill(); progress();
+    apply(c0.x, c0.y); hallFill(); progress();   // the floor moves only when you do, not with the orbit
   }
 
   // Scrolling along the hallway: p eases toward target (smooth wheel, coasting after a swipe),
@@ -269,16 +257,21 @@
   function flyTo(t, done, ms) {
     stopFly(); stopPath();
     const v = view(), cx = (v.l + v.r) / 2, cy = (v.t + v.b) / 2;
+    const T = typeof t === 'function' ? t : () => t;   // a function: aim at a room that is moving
+    t = T();
     const a = { x, y, s };
-    const ca = [(cx - a.x) / a.s, (cy - a.y) / a.s], cb = [(cx - t.x) / t.s, (cy - t.y) / t.s];
+    const ca = [(cx - a.x) / a.s, (cy - a.y) / a.s];
+    let cb = [(cx - t.x) / t.s, (cy - t.y) / t.s];
     const d = Math.hypot(cb[0] - ca[0], cb[1] - ca[1]);
     const end = () => { anim = 0; zoomVar(true); if (done) done(); else settle(); };
     if (reduce || d < 1 && Math.abs(t.s - a.s) < 0.001) { x = t.x; y = t.y; s = t.s; apply(); end(); return; }
     const dip = Math.min(a.s, t.s, (v.r - v.l) / (d + 900));   // long trips pull back so you see where you're going
-    const la = Math.log(a.s), lt = Math.log(t.s), lm = Math.min((la + lt) / 2, 2 * Math.log(dip) - (la + lt) / 2);
+    let lt = Math.log(t.s);
+    const la = Math.log(a.s), lm = Math.min((la + lt) / 2, 2 * Math.log(dip) - (la + lt) / 2);
     const dur = ms || Math.min(1300, 520 + d * 0.28), t0 = performance.now();
     const stepF = (now) => {
       const k = Math.min(1, (now - t0) / dur), e = ease(k);
+      t = T(); cb = [(cx - t.x) / t.s, (cy - t.y) / t.s]; lt = Math.log(t.s);
       s = Math.exp((1 - e) * (1 - e) * la + 2 * e * (1 - e) * lm + e * e * lt);
       const wx = ca[0] + (cb[0] - ca[0]) * e, wy = ca[1] + (cb[1] - ca[1]) * e;
       x = cx - wx * s; y = cy - wy * s;
@@ -296,7 +289,7 @@
   }
   function toPath(q, done) {   // fly back down onto the hallway at q
     q = clampP(q); landing = true;
-    flyTo(cam(q), () => { landing = false; mode = 'path'; p = target = q; snapped = true; place(); settle(); chrome(); done?.(); });
+    flyTo(() => cam(q), () => { landing = false; mode = 'path'; p = target = q; snapped = true; place(); settle(); chrome(); done?.(); });
   }
   function backToPath() {   // from wherever the free camera is looking
     const v = view(), [wx, wy] = toWorld(innerWidth / 2, (v.t + v.b) / 2);
@@ -620,33 +613,53 @@
   }
 
   /* ---------- the hallway, drawn on the floor between rooms; it fills in as you walk it ---------- */
-  let HALLS = [];
   const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   function drawRoute() {
     if (!svg) return;
     svg.setAttribute('width', WW); svg.setAttribute('height', WH);
     svg.setAttribute('viewBox', `0 0 ${WW} ${WH}`);
+    const narrow = phone(), cw = narrow ? 150 : 240;   // corridor width
     let html = '';
-    const narrow = phone(), cw = narrow ? 150 : 240, N = STEPS.length;   // corridor width
-    HALLPTS.forEach((pts, i) => {
-      const nxt = STEPS[(i + 1) % N], d = 'M' + pts.map((q) => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L');
-      const mid = pts[Math.round(pts.length / 2)], ox = mid[0] - RING.c[0], oy = mid[1] - RING.c[1], ol = Math.hypot(ox, oy) || 1;
-      const lx = mid[0] + (ox / ol) * (cw / 2 + 28), ly = mid[1] + (oy / ol) * (cw / 2 + 28);   // just outside the ring
-      const anchor = ox / ol > 0.35 ? 'start' : ox / ol < -0.35 ? 'end' : 'middle';
-      const label = `<tspan class="k">Next</tspan> ${esc(NAME[nxt] || nxt)}` + (narrow ? '' : `<tspan class="k"> · ${esc(WHEN[nxt])}</tspan>`);
-      html += `<path class="hallw" d="${d}" style="stroke-width:${cw}px"/><path class="lane" d="${d}"/><path class="fill" pathLength="1" d="${d}"/>`
-        + `<text class="hlabel" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle">${label}</text>`;
-    });
+    for (const h of HALLS) {   // drawn as at angle 0; the whole drawing turns with the orbit
+      const pts = []; for (let j = 0; j <= 48; j++) pts.push(h.fn(j / 48, 0));
+      const d = 'M' + pts.map((q) => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L');
+      html += `<path class="hallw" d="${d}" style="stroke-width:${cw}px"/><path class="lane" d="${d}"/><path class="fill" pathLength="1" d="${d}"/>`;
+    }
     svg.innerHTML = html;
-    HALLS = [...svg.querySelectorAll('.fill')].map((el, i) => ({ el, a: ROOMS[i].b, b: i + 1 < ROOMS.length ? ROOMS[i + 1].a : LEN, f: -1 }));
+    ringEl = svg; svg.style.transformOrigin = `${C[0]}px ${C[1]}px`;
+    [...svg.querySelectorAll('.fill')].forEach((el, i) => { HALLS[i].el = el; HALLS[i].f = -1; });
+    // a sign halfway down each hallway, naming the room it leads to (kept upright as the orbit turns)
+    for (const l of labels) l.el.remove();
+    labels = HALLS.map((h) => {
+      const el = document.createElement('div'), at = h.fn(0.5, 0), to = h.to;
+      el.className = 'hlabel'; el.setAttribute('aria-hidden', 'true');
+      el.style.left = at[0] + 'px'; el.style.top = at[1] + 'px';
+      el.innerHTML = `<span><i>${to === HUB ? 'Back to' : 'Next'}</i> ${esc(NAME[to] || to)}${narrow || to === HUB ? '' : `<i> · ${esc(WHEN[to])}</i>`}</span>`;
+      world.append(el);
+      return { el, at };
+    });
+    orbit(phi);
     hallFill();
   }
   function hallFill() {
+    const w = wrap(p);
     for (const h of HALLS) {
-      const f = Math.max(0, Math.min(1, (wrap(p) - h.a) / (h.b - h.a || 1)));
-      if (Math.abs(f - h.f) < 0.002) continue;
+      const f = Math.max(0, Math.min(1, (w - h.a) / h.L));
+      if (!h.el || Math.abs(f - h.f) < 0.002) continue;
       h.f = f; h.el.style.strokeDashoffset = (1 - f).toFixed(4);
     }
+  }
+  // the orbit keeps turning; on the hallway the camera rides along with it, so what you're reading holds still
+  let lastSpin = 0, spinNow = OMEGA;
+  function spin(now) {
+    requestAnimationFrame(spin);
+    const dt = lastSpin ? Math.min(100, now - lastSpin) : 16;
+    lastSpin = now;
+    spinNow += ((mode === 'free' ? OMEGA * 5 : OMEGA) - spinNow) * Math.min(1, dt / 700);
+    if (!spinNow || document.hidden) return;
+    orbit(phi + spinNow * dt);
+    if (anim) return;
+    if (mode === 'path') { if (!loop) place(); } else apply();
   }
 
   /* ---------- start, and keep your place when the window changes ---------- */
@@ -691,4 +704,5 @@
     place();
   }
   sense(); chrome(); progress();
+  requestAnimationFrame(spin);
 })();
