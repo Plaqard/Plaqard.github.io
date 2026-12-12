@@ -642,3 +642,37 @@ body{background-image:radial-gradient(rgba(236,232,225,.11) 1px,transparent 1.3p
 .btn{border-color:rgba(236,232,225,.22)}
 .btn.solid{background:var(--accent);border-color:var(--accent);color:#111214}
 .detail{background-image:radial-gradient(rgba(236,232,225,.07) 1px,transparent 1.3px);background-size:24px 24px}
+
+/* ---- the opening room: big name on the left, the robots filling the right ---- */
+.js .world .station.hub{--px:clamp(28px,3.2vw,48px);--py:clamp(24px,4vh,44px)}
+@media (min-width:981px){
+  .js .world .hub .st-in{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr);grid-template-rows:minmax(0,1fr) auto;gap:10px clamp(28px,3.5vw,56px);align-items:stretch;align-content:stretch}
+  .js .hub .fit,.js .hub .hero-head{display:contents}
+  .js .hub .hero-copy{grid-column:1;grid-row:1/3;align-self:center}
+  .js .hub .titleblock{display:none}
+  .js .hub .kicker{margin-bottom:clamp(14px,2.4vh,24px)}
+  .js .hub h1{font-size:clamp(64px,min(9vw,16vh),168px);line-height:.88;letter-spacing:-.05em}
+  .js .hub .hero-line{font-size:clamp(20px,min(2.1vw,3.6vh),34px);line-height:1.22;margin-top:clamp(16px,3vh,28px);max-width:16em}
+  .js .hub .cta{margin-top:clamp(20px,4vh,40px)}
+  .js .hub .cta .btn{font-size:clamp(14px,1.15vw,17px);padding:clamp(11px,1.6vh,15px) clamp(18px,1.8vw,28px)}
+  .js .hub .demos{grid-column:2;grid-row:1;min-height:0;height:auto;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1.45fr) minmax(0,1fr);gap:12px}
+  .js .hub .sheet{min-height:0;aspect-ratio:auto}
+  .js .hub .sheet[data-task=map]{grid-column:1/-1;grid-row:1}
+  .js .hub .sheet[data-task=move]{grid-column:1;grid-row:2}
+  .js .hub .sheet[data-task=fetch]{grid-column:2;grid-row:2}
+  .js .hub .sim-note{grid-column:2;grid-row:2;margin:4px 0 0}
+}
+@media (min-width:981px){.js .hub h1{white-space:normal;overflow-wrap:normal;font-size:clamp(64px,min(8.4vw,15vh),160px)}}
+@media (min-width:981px){.js .hub .cta{flex-wrap:nowrap;gap:10px}.js .hub .cta .btn{white-space:nowrap;padding-left:clamp(14px,1.5vw,28px);padding-right:clamp(14px,1.5vw,28px)}}
+@media (max-width:980px){
+  .js .hub h1{font-size:clamp(52px,15vw,96px);line-height:.9;white-space:normal}
+  .js .hub .hero-line{font-size:clamp(18px,5vw,24px)}
+  .js .hub .cta{flex-wrap:nowrap;gap:8px}
+  .js .hub .cta .btn{white-space:nowrap;padding:11px 14px;font-size:14px}
+  .js .hub .demos{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1.4fr) minmax(0,1fr);gap:8px;min-height:300px}
+  .js .hub .sheet[data-task=map]{grid-column:1/-1;grid-row:1}
+  .js .hub .sheet[data-task=move]{grid-column:1;grid-row:2}
+  .js .hub .sheet[data-task=fetch]{grid-column:2;grid-row:2}
+  .js .hub .sheet .part{display:none}
+}
+@media (max-width:980px){.js .hub .demos{margin-top:18px}.js .hub .sheet figcaption b{font-size:13px}}

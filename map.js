@@ -641,9 +641,13 @@
     x = t.x; y = t.y; s = t.s; apply();
     if (el !== st) requestAnimationFrame(() => reveal(el, true));
   } else {
-    // open on the whole map for a beat, so it reads as a map, then land on Now
-    const o = overview();
-    x = o.x; y = o.y; s = o.s; apply();
-    if (reduce) go('now'); else setTimeout(() => go('now'), 700);
+    // open on Now, framed, with a slight settle-in
+    const t = fit(R.now);
+    if (reduce) { x = t.x; y = t.y; s = t.s; apply(); }
+    else {
+      const v = view(), cx = innerWidth / 2, cy = (v.t + v.b) / 2, s0 = t.s * 0.94;
+      s = s0; x = cx - ((cx - t.x) * s0) / t.s; y = cy - ((cy - t.y) * s0) / t.s; apply();
+      requestAnimationFrame(() => flyTo(t, settle, 700));
+    }
   }
 })();
