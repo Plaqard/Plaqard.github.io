@@ -1,27 +1,13 @@
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.documentElement.classList.add('js');
-
-  /* ---------- reveals ---------- */
-  const io = new IntersectionObserver((es) => {
-    for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
-
-  /* ---------- SLAM map on canvas ---------- */
   const canvas = document.getElementById('map');
-  const story = document.querySelector('.story');
-  const chapters = [...document.querySelectorAll('.chapter')];
-  const label = document.getElementById('stage-label');
-  const panels = [...document.querySelectorAll('.panel')];
-  const NAMES = { xlerobot: 'XLeRobot', rover: 'Domer Rover', theater: 'Planetarium', nist: 'NIST', huibin: 'Huibin Lab', nycu: 'NYCU' };
-  const railLinks = [...document.querySelectorAll('.rail a')];
-  const railN = document.getElementById('rail-n'), railName = document.getElementById('rail-name');
+  const near = (k) => document.querySelector(`.station[data-place="${k}"]`)?.classList.contains('near');
 
-  /* count-up for headline numbers, once, the first time a chapter becomes active */
+  /* count-up for headline numbers, the first time you arrive in a room */
   const counted = new Set();
   function countUp(ch) {
-    if (reduce || counted.has(ch)) return;
+    if (reduce || !ch || counted.has(ch)) return;
     counted.add(ch);
     ch.querySelectorAll('.stat b').forEach((el) => {
       const txt = el.textContent, m = txt.match(/^([−-]?)(\d+(?:\.\d+)?)(\D*)$/);
@@ -36,28 +22,6 @@
       })(t0);
     });
   }
-
-  /* nav: underline the section in view */
-  const navLinks = [...document.querySelectorAll('.nav a[data-sec]')];
-  const secs = [['work', document.getElementById('work'), document.getElementById('journey')], ['publications', document.getElementById('publications')]];
-  function navState() {
-    const y = innerHeight * 0.4;
-    let cur = '';
-    for (const [name, ...els] of secs) {
-      const top = els[0].getBoundingClientRect().top, bot = els[els.length - 1].getBoundingClientRect().bottom;
-      if (top < y && bot > y) cur = name;
-    }
-    navLinks.forEach((a) => a.classList.toggle('cur', a.dataset.sec === cur));
-  }
-
-  const LABELS = {
-    xlerobot: 'First RTAB-Map room map, 0.05 m per cell. Route is illustrative.',
-    rover: 'Hammer detection on the rover camera feed (illustrative)',
-    theater: 'Live Digistar scene entities as Python objects (illustrative)',
-    nist: 'User → agent → MCP → yabadaba → many databases, and back',
-    huibin: 'Samples across the 72 h window, scored by one network with two heads',
-    nycu: 'The same object rendered at each measured frame rate',
-  };
 
   /* planetarium dome: seeded star field */
   let seed = 7;
@@ -106,7 +70,7 @@
   }
   let fpsRunning = false;
   function fpsLoop(t) {
-    if (story.dataset.active !== 'nycu') { fpsRunning = false; return; }
+    if (!near('nycu')) { fpsRunning = false; return; }
     fpsCans.forEach((c) => drawFps(c, t));
     requestAnimationFrame(fpsLoop);
   }
@@ -238,50 +202,26 @@
   }
 
   const clamp = (v) => Math.max(0, Math.min(1, v));
-  function progress(ch) {
-    const r = ch.getBoundingClientRect(), vh = innerHeight;
-    return clamp((vh * 0.75 - r.top) / (r.height * 0.8));
+  /* the SLAM map plays out over time once you reach the XLeRobot room, then the robot idles */
+  let t0 = 0, running = false;
+  function play(t) {
+    if (!near('xlerobot')) { running = false; return; }
+    if (!t0) t0 = t;
+    const p = clamp((t - t0) / 9000);
+    draw(clamp(p * 2), clamp((p - 0.4) * 4), clamp((p - 0.5) * 2.2), t);
+    requestAnimationFrame(play);
   }
-  let ticking = false;
-  function update(t = performance.now()) {
-    ticking = false;
-    const vh = innerHeight;
-    let active = chapters[0];
-    for (const c of chapters) {
-      const r = c.getBoundingClientRect();
-      if (r.top < vh * 0.55) active = c;
-    }
-    chapters.forEach((c) => c.classList.toggle('on', c === active));
-    const name = active.dataset.ch;
-    // rail: finished chapters full, the active one by progress, later ones empty
-    const ai = chapters.indexOf(active);
-    railLinks.forEach((a, i) => {
-      const p = i < ai ? 1 : i > ai ? 0 : Math.max(0.04, progress(active));
-      a.firstElementChild.style.setProperty('--p', p.toFixed(3));
-      if (i === ai) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
-    });
-    navState();
-    { const r = active.getBoundingClientRect(); if (r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.3) countUp(active); }
-    if (story.dataset.active !== name) {
-      railN.textContent = String(ai + 1).padStart(2, '0');
-      railName.textContent = NAMES[name];
-      story.dataset.active = name;
-      panels.forEach((p) => p.classList.toggle('on', p.dataset.for === name));
-      label.textContent = LABELS[name];
-      if (name === 'nycu') startFps();
-    }
+  function wake() {
     if (reduce) { draw(1, 1, 1, 0); return; }
-    const px = progress(chapters[0]);
-    if (name === 'xlerobot') draw(clamp(px * 2), clamp((px - 0.4) * 4), clamp((px - 0.5) * 2.2), t);
+    if (!running && near('xlerobot')) { running = true; requestAnimationFrame(play); }
   }
-  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
-  // gentle pulse on the robot's pose, only while that chapter is on screen
-  let pulsing = false;
-  function pulse(t) { if (story.dataset.active !== 'xlerobot') { pulsing = false; return; } update(t); requestAnimationFrame(pulse); }
-  if (!reduce) addEventListener('scroll', () => { if (!pulsing && story.dataset.active === 'xlerobot') { pulsing = true; requestAnimationFrame(pulse); } }, { passive: true });
-  update();
+  addEventListener('map:near', (e) => {
+    const set = e.detail.near;
+    if (set.includes('xlerobot')) wake();
+    if (set.includes('nycu')) startFps();
+  });
+  addEventListener('map:here', (e) => countUp(document.querySelector(`.station[data-place="${e.detail.place}"] .chapter`)));
+  function update() { if (reduce || !t0) draw(reduce ? 1 : 0, reduce ? 1 : 0, reduce ? 1 : 0, 0); wake(); }
 })();
 
 // blueprint crosshair: follows the mouse and reads out page coordinates in "mm"
@@ -298,7 +238,8 @@
     raf = requestAnimationFrame(() => {
       raf = 0;
       cx.style.transform = `translateY(${y}px)`; cy.style.transform = `translateX(${x}px)`;
-      xv.textContent = pad(x * 0.2646); yv.textContent = pad((y + scrollY) * 0.2646);
+      const [wx, wy] = window.mapAt ? window.mapAt(x, y) : [x, y + scrollY];
+      xv.textContent = pad(Math.max(0, wx) * 0.2646); yv.textContent = pad(Math.max(0, wy) * 0.2646);
       box.classList.add('on');
     });
   }, { passive: true });

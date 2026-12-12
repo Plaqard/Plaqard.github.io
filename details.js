@@ -24,7 +24,7 @@
         { b: '5 × 2.5 m', s: 'first room mapped, 9 Nov 2026', m: 'Mapped by RTAB-Map at 0.05 m per cell. The journey section shows that map.' },
       ],
       tools: ['ROS 2', 'LeRobot', 'RTAB-Map', 'Nav2', 'RealSense', 'Motor drivers'],
-      links: [{ t: 'Watch the simulated robot at the top of the page', href: '#top' }],
+      links: [{ t: 'Watch the simulated robot in Now, the middle of the map', href: '#now' }],
     },
     rover: {
       title: 'Domer Rover', when: 'Sep 2026 – now', org: 'Domer Rover', role: 'Developer', at: 'w-rover',
@@ -201,7 +201,7 @@
     $('.dt-nums').innerHTML = p.nums.map((n) => `<div><b>${n.b}</b><span>${n.s}</span><p>${n.m}</p></div>`).join('');
     $('.dt-did').innerHTML = p.did.map((d) => `<li>${d}</li>`).join('');
     $('.dt-tags').innerHTML = p.tools.map((t) => `<span>${t}</span>`).join('');
-    const links = [{ t: 'Show it in the timeline', href: '#' + p.at }, ...p.links];
+    const links = [{ t: 'Show it on the map', href: '#' + p.at }, ...p.links];
     $('.dt-links').innerHTML = links.map((l) => `<a class="xlink" href="${l.href}"${l.href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${l.t}${l.href.startsWith('http') ? ' ↗' : ' →'}</a>`).join('');
     const prev = ORDER[(i + ORDER.length - 1) % ORDER.length], next = ORDER[(i + 1) % ORDER.length];
     const [bp, bn] = dlg.querySelectorAll('.dt-nav');
@@ -234,7 +234,7 @@
       const href = a.getAttribute('href');
       opener = null;
       close();
-      document.querySelector(href)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (window.mapGo) window.mapGo(href); else document.querySelector(href)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   });
   flow.addEventListener('keydown', (e) => {

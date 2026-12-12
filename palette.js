@@ -8,8 +8,8 @@
     { g: 'Details', t: 'NIST · MCP server', k: 'agents database', more: 'nist' },
     { g: 'Details', t: 'Huibin Lab · food CNN', k: 'resnet images', more: 'huibin' },
     { g: 'Details', t: 'NYCU · VR study', k: 'gaussian splatting unity', more: 'nycu' },
-    { g: 'Go to', t: 'Top', k: 'home hero', go: '#top' },
-    { g: 'Go to', t: 'Work', k: 'projects index', go: '#work' },
+    { g: 'Go to', t: 'Now · the middle of the map', k: 'home hero top start', go: '#now' },
+    { g: 'Go to', t: 'Whole map', k: 'overview zoom out work index', go: '#map-all' },
     { g: 'Go to', t: 'XLeRobot · Correll Lab', k: 'slam nav2 rtab-map', go: '#w-xlerobot' },
     { g: 'Go to', t: 'Domer Rover', k: 'yolo jetson vision', go: '#w-rover' },
     { g: 'Go to', t: 'Planetarium · Digistar', k: 'theater python', go: '#w-theater' },
@@ -17,6 +17,7 @@
     { g: 'Go to', t: 'Huibin Lab · food CNN', k: 'resnet classification', go: '#exp-huibin' },
     { g: 'Go to', t: 'NYCU · VR study', k: 'gaussian splatting unity', go: '#exp-nycu' },
     { g: 'Go to', t: 'Papers', k: 'publications', go: '#publications' },
+    { g: 'Go to', t: 'Contact', k: 'email say hi', go: '#contact' },
     { g: 'Links', t: 'Resume (PDF)', k: 'cv', href: 'assets/Charlie_Hsu_Resume.pdf' },
     { g: 'Links', t: 'GitHub', k: 'code', href: 'https://github.com/Plaqard' },
     { g: 'Links', t: 'LinkedIn', k: 'profile', href: 'https://www.linkedin.com/in/charlie-hsu/' },
@@ -57,7 +58,7 @@
   }
   function run(it) {
     dlg.close();
-    if (it.go) { document.querySelector(it.go)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); history.replaceState(null, '', it.go); }
+    if (it.go) { if (window.mapGo) window.mapGo(it.go); else { document.querySelector(it.go)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); history.replaceState(null, '', it.go); } }
     else if (it.more) window.dispatchEvent(new CustomEvent('details:open', { detail: { key: it.more } }));
     else if (it.copy) navigator.clipboard?.writeText(it.copy).then(() => flash('Copied ' + it.copy), () => flash(it.copy));
     else if (it.href) { if (it.href.startsWith('http')) open(it.href, '_blank', 'noopener'); else location.href = it.href; }

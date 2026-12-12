@@ -8,7 +8,8 @@ Charlie Hsu's site. Plain HTML, CSS and JS on GitHub Pages: no build step.
 |---|---|
 | `index.html` | All content: the "Now" hero, the work index, the six journey chapters, papers, contact |
 | `style.css` | All styles, including the journey visuals |
-| `main.js` | Scroll logic: reveals, the sticky journey stage, the SLAM map, the progress rail, count-ups |
+| `map.js` | The site is one blueprint map: drag / scroll to pan, pinch / ⌘-scroll / buttons to zoom, fly between rooms (place list, minimap, links, `n` / `p`, arrows, `0` for the whole map). Draws the route between rooms and the robot that drives it. Rooms are laid out by the CSS grid in `.world` |
+| `main.js` | Room visuals that play when you arrive: the SLAM map, the planetarium stars, the FPS cubes, count-ups; the cursor coordinates |
 | `sim.js` | Robot model for the hero: loads the robot rig and task data, the blueprint look, the room, the occupancy map and the depth-camera scan |
 | `hero3d.js` | The three robot demos in the hero (pick and place, mapping, fetch), running at once on three sheets that share one canvas; each plays a task from `assets/xlerobot-demo.json` |
 | `details.js` | Click-to-learn-more: the project data (from the resume and page text only) and the detail sheet. Opened by the work index, each chapter's "How it works" button, tool chips, numbers, the journey drawings (parts marked `data-more` / `data-step`), and the pins on the hero robots. `#more-<key>` links straight to one |
@@ -26,14 +27,15 @@ The first screen should always be what I'm working on right now.
 3. Update `Updated <month year>` in the footer.
 4. If the hero visual changes, swap or remove `#hero-3d` and the `hero3d.js` script tag.
 
-## Adding a journey chapter
+## Adding a project room
 
-Each chapter shares one key, e.g. `rover`. Add, in order:
+Each room shares one key, e.g. `rover`. Add:
 
-1. `index.html` → an `<article class="chapter" data-ch="KEY" id="…">` in `.chapters`.
-2. `index.html` → a `<div class="panel" data-for="KEY" aria-hidden="true">` visual in `.stage-inner`.
-3. `index.html` → a rail link `<a href="#id" data-to="KEY">` and an `.index` entry; bump the `/ 06` count.
-4. `main.js` → `NAMES` and `LABELS` entries for the key.
+1. `index.html` → a `<section class="station" id="…" data-place="KEY">` in `.world` (copy one: tag, `.chapter` text, `.st-vis` figure).
+2. `style.css` → place it in `.world`'s `grid-template-areas` and add `.station[data-place=KEY]{grid-area:KEY}`.
+3. `index.html` → a link in `.places` and in the Now room's `.index`.
+4. `map.js` → add the key to `TOUR` (the route, oldest first) and `STEPS` (the `n` / `p` order).
+5. `details.js` → its detail-sheet entry.
 
 ## Cache busting
 
