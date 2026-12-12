@@ -7,7 +7,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 export { THREE };
 export const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-export const ACCENT = 0xffcf5c;
+export const ACCENT = 0xff6a3d;
 
 // drafting reveal: every drawing builds up from the floor in the first two seconds
 export const draft = new THREE.Plane(new THREE.Vector3(0, -1, 0), reduce ? 9 : 0);
@@ -23,16 +23,16 @@ const [gltf, demo] = await Promise.all([
 export { demo };
 
 // ---------- the look: translucent blue solids with white drafted edges ----------
-export const fillMat = new THREE.MeshBasicMaterial({ color: 0x2a6fb5, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide, clippingPlanes: [draft] });
-export const edgeMat = new THREE.LineBasicMaterial({ color: 0xf3f8ff, transparent: true, opacity: 0.85, clippingPlanes: [draft] });
+export const fillMat = new THREE.MeshBasicMaterial({ color: 0x4a4e55, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide, clippingPlanes: [draft] });
+export const edgeMat = new THREE.LineBasicMaterial({ color: 0xece8e1, transparent: true, opacity: 0.85, clippingPlanes: [draft] });
 export function blueprint(o) {
   o.material = fillMat;
   o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 28), edgeMat));
 }
 gltf.scene.traverse((o) => { if (o.isMesh) blueprint(o); });   // once; copies share these geometries
 export const blockMat = new THREE.MeshBasicMaterial({ color: ACCENT, clippingPlanes: [draft] });
-export const blockEdge = new THREE.LineBasicMaterial({ color: 0x0f3561, clippingPlanes: [draft] });
-export const gridMat = new THREE.LineBasicMaterial({ color: 0xf3f8ff, transparent: true, opacity: 0.18 });
+export const blockEdge = new THREE.LineBasicMaterial({ color: 0x111214, clippingPlanes: [draft] });
+export const gridMat = new THREE.LineBasicMaterial({ color: 0xece8e1, transparent: true, opacity: 0.18 });
 
 // ---------- task data ----------
 export const Z = new THREE.Vector3(0, 0, 1);
@@ -164,7 +164,7 @@ export function makeMap(world) {
   const plane = new THREE.Mesh(new THREE.PlaneGeometry(mx1 - mx0, my1 - my0), mat);
   plane.position.set((mx0 + mx1) / 2, (my0 + my1) / 2, 0.004);
   world.add(plane);
-  const seen = new Uint8Array(MW * MH), FREE = [110, 175, 255, 90], WALL = [243, 248, 255, 235];
+  const seen = new Uint8Array(MW * MH), FREE = [236, 232, 225, 34], WALL = [236, 232, 225, 235];
   const total = occ.reduce((n, v) => n + (v ? 0 : 1), 0);
   return {
     canvas, mat, plane, seen, free: 0, total, dirty: false, version: 0,

@@ -46,7 +46,7 @@
       st.style.height = '';
       const fits = (k) => {
         inn.style.setProperty('--k', k);
-        return inn.scrollHeight <= inn.clientHeight + 1 && inn.scrollWidth <= inn.clientWidth + 1;
+        return inn.scrollHeight <= inn.clientHeight && inn.scrollWidth <= inn.clientWidth;
       };
       if (fits(1)) continue;
       let lo = floor, hi = 1;
@@ -588,13 +588,13 @@
     if (!mctx || !mini.offsetParent) return;
     const w = 150, h = (WH * mk);
     mctx.clearRect(0, 0, w, h);
-    mctx.strokeStyle = 'rgba(255,207,92,.7)'; mctx.lineWidth = 1; mctx.setLineDash([2, 3]);
+    mctx.strokeStyle = 'rgba(255,106,61,.7)'; mctx.lineWidth = 1; mctx.setLineDash([2, 3]);
     mctx.beginPath();
     TOUR.forEach((p, i) => { const r = R[p], cx = (r.x + r.w / 2) * mk, cy = (r.y + r.h / 2) * mk; i ? mctx.lineTo(cx, cy) : mctx.moveTo(cx, cy); });
     mctx.stroke(); mctx.setLineDash([]);
     for (const st of stations) {
       const r = R[st.dataset.place], on = st === here;
-      mctx.fillStyle = on ? 'rgba(255,207,92,.9)' : 'rgba(217,230,245,.28)';
+      mctx.fillStyle = on ? 'rgba(255,106,61,.9)' : 'rgba(216,211,203,.28)';
       mctx.fillRect(r.x * mk, r.y * mk, r.w * mk, r.h * mk);
     }
     const [vx, vy] = toWorld(0, 56), [vx2, vy2] = toWorld(innerWidth, innerHeight);

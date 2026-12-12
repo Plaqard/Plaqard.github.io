@@ -6,7 +6,7 @@
 import {
   THREE, reduce, ACCENT, draft, draftTick, demo, gridMat, Z, clamp, ease, POSES, REST, VARS, PATHS, BASE, qOf, along,
   mx0, mx1, my0, my1, ROOM, makeRobot, makeTable, buildRoom, makeBlock, makeMap, scan as scanMap, makeCone,
-} from './sim.js?v=1';
+} from './sim.js?v=3';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const el = document.getElementById('hero-3d');
