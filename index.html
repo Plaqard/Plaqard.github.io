@@ -25,8 +25,8 @@
 <script>document.documentElement.classList.add('js')</script>
 <link rel="stylesheet" href="style.css?v=54">
 <!-- import map must come before any module preload, or Firefox ignores it -->
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<link rel="modulepreload" href="vendor/three/build/three.module.min.js">
 <link rel="preload" href="assets/xlerobot-rig.glb?v=8" as="fetch" crossorigin>
 </head>
 <body>

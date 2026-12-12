@@ -12,6 +12,7 @@ Charlie Hsu's site. Plain HTML, CSS and JS on GitHub Pages: no build step.
 | `main.js` | Room visuals that play when you arrive: the SLAM map, the planetarium stars, the FPS cubes, count-ups; the cursor coordinates |
 | `sim.js` | Robot model for the hero: loads the robot rig and task data, the blueprint look, the room, the occupancy map and the depth-camera scan |
 | `hero3d.js` | The three robot demos in the hero (pick and place, mapping, fetch), running at once on three sheets that share one canvas; each plays a task from `assets/xlerobot-demo.json` |
+| `vendor/three/` | three.js 0.160.0 (MIT, from the npm package), served from the site so the 3D demos don't depend on a CDN; the import map in `index.html` points `three` and `three/addons/` here. To upgrade, copy the same files from a newer npm release |
 | `details.js` | Click-to-learn-more: the project data (from the resume and page text only) and the detail sheet. Opened by the work index, each chapter's "How it works" button, tool chips, numbers, the journey drawings (parts marked `data-more` / `data-step`), and the pins on the hero robots. `#more-<key>` links straight to one |
 | `palette.js` | The ⌘K / Ctrl K / `/` command menu: jump to sections, open a project's details, or open links |
 | `tools/` | Offline IK planner and checker that generate those tasks (see `tools/README.md`) |
