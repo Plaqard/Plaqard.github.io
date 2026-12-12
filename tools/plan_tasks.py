@@ -245,6 +245,9 @@ demo.update({
     'grasp': arm.GRASP[:3].tolist(), 'jaw_open': arm.JAW_OPEN, 'jaw_closed': arm.JAW_CLOSED,
     'paths': PATHS, 'room': base.ROOM, 'table': base.TABLE,
     'base': {'axle': base.AXLE, 'wheel_r': base.WHEEL_R, 'wheel_y': base.WHEEL_Y},
+    # for the playground: joint limits (arm sliders and in-browser IK) and where the pick and place work from
+    'limits': {n: list(arm.LIMITS[n]) for n in arm.VARS + ['Jaw_R']},
+    'docks': {'A': list(base.DOCK_A), 'B': list(base.DOCK_B)},
 })
 json.dump(CACHE, open(CACHE_PATH, 'w'))
 json.dump(demo, open(DEMO, 'w'))

@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=30">
+<link rel="stylesheet" href="style.css?v=31">
 <!-- import map must come before any module preload, or Firefox ignores it -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
@@ -33,9 +33,11 @@
 <header class="nav">
   <a class="brand" href="#top">Charlie Hsu</a>
   <nav>
+    <a href="#play" data-sec="play">Play</a>
     <a href="#work" data-sec="work">Work</a>
     <a href="#publications" data-sec="publications">Papers</a>
     <a href="assets/Charlie_Hsu_Resume.pdf">Resume</a>
+    <button type="button" class="kbar-btn" data-kbar aria-label="Open the command menu"><kbd>⌘K</kbd></button>
   </nav>
 </header>
 
@@ -49,6 +51,7 @@
         <p class="hero-line rise">Right now I'm teaching a robot to <em>map a room</em>, then drive it.</p>
         <div class="cta rise">
           <a class="btn solid" href="#work">See my work</a>
+          <a class="btn" href="#play">Drive the robot</a>
           <a class="btn" href="https://github.com/Plaqard">GitHub</a>
           <a class="btn" href="https://www.linkedin.com/in/charlie-hsu/">LinkedIn</a>
         </div>
@@ -74,7 +77,80 @@
         <figcaption><span class="no">03</span><b>Fetch across the room</b><span class="part">Arm + base</span><span class="status" aria-hidden="true"></span></figcaption>
       </figure>
     </div>
-    <p class="sim-note">Simulated from the robot's URDF, all three at once · drag a sheet to rotate it</p>
+    <p class="sim-note">Simulated from the robot's URDF, all three at once · drag a sheet to rotate it · <a href="#play">drive it yourself ↓</a></p>
+  </section>
+
+  <!-- PLAYGROUND: the same robot, driven by the visitor -->
+  <section class="play" id="play">
+    <div class="play-head">
+      <div>
+        <p class="kicker">Sheet 04 · Your turn</p>
+        <h2 class="big">Drive it yourself.</h2>
+      </div>
+      <p class="play-intro">Same robot, same room, running in your browser. Drive it, send it somewhere with a click, let it map the room on its own, or work the arm. Then get the block onto the far table.</p>
+    </div>
+    <div class="console">
+      <div class="viewport" id="play-view" tabindex="0" role="application" aria-roledescription="robot simulator" aria-label="Robot playground. W A S D or arrow keys drive, E picks up or delivers the block, X explores, F toggles reach mode, C changes the camera, R resets, Escape releases the keyboard." aria-describedby="play-hint">
+        <div class="hud-top">
+          <span class="mode" id="play-mode" data-m="MANUAL">MANUAL</span>
+          <div class="seg" role="group" aria-label="Camera">
+            <button type="button" data-act="cam-follow" title="Orbit (1)">Orbit</button><button type="button" data-act="cam-chase" title="Chase (2)">Chase</button><button type="button" data-act="cam-top" title="Top (3)">Top</button>
+          </div>
+          <button type="button" class="release" data-act="done" aria-label="Release controls">Done</button>
+        </div>
+        <p class="tele" id="play-tele" aria-hidden="true"></p>
+        <p class="hint" id="play-hint"></p>
+        <p class="toast" id="play-toast" role="status" aria-live="polite"></p>
+        <div class="engage-cue" aria-hidden="true"><span>Click to take control</span></div>
+        <div class="joy" aria-hidden="true"><i></i></div>
+        <div class="acts">
+          <button type="button" class="act solid" data-act="fetch"><kbd>E</kbd><span>Pick up</span></button>
+          <button type="button" class="act" data-act="explore"><kbd>X</kbd>Explore</button>
+          <button type="button" class="act" data-act="reach"><kbd>F</kbd>Reach</button>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="card mission">
+          <header><span>Mission · Fetch</span><b class="timer" id="play-timer">00:00.0</b></header>
+          <ol class="steps">
+            <li data-s="reach">Drive to the block</li>
+            <li data-s="pick">Pick it up</li>
+            <li data-s="carry">Carry it across the room</li>
+            <li data-s="place">Set it on the far table</li>
+          </ol>
+          <div class="row"><button type="button" class="chip solid" data-act="fetch"><kbd>E</kbd><span>Pick up</span></button><button type="button" class="chip" data-act="reset"><kbd>R</kbd>Reset</button><span class="best">Best <b id="play-best">—</b></span></div>
+        </div>
+
+        <div class="card">
+          <header><span>Map · depth camera</span><b id="play-pct">0%</b></header>
+          <canvas id="minimap" aria-label="Map of the room as the robot has seen it. Click to send the robot there."></canvas>
+          <div class="row"><button type="button" class="chip" data-act="explore"><kbd>X</kbd>Auto-explore</button><button type="button" class="chip" data-act="clearmap">Clear map</button></div>
+        </div>
+
+        <div class="card arm">
+          <header><span>Right arm</span><span class="row tight"><button type="button" class="chip" data-act="reach"><kbd>F</kbd>Reach</button><button type="button" class="chip" data-act="fold">Fold</button></span></header>
+          <label class="joint"><span>Base yaw</span><input type="range" aria-label="Arm base yaw"><output></output></label>
+          <label class="joint"><span>Shoulder</span><input type="range" aria-label="Shoulder pitch"><output></output></label>
+          <label class="joint"><span>Elbow</span><input type="range" aria-label="Elbow"><output></output></label>
+          <label class="joint"><span>Wrist pitch</span><input type="range" aria-label="Wrist pitch"><output></output></label>
+          <label class="joint"><span>Wrist roll</span><input type="range" aria-label="Wrist roll"><output></output></label>
+          <label class="joint"><span>Gripper</span><input type="range" aria-label="Gripper opening"><output></output></label>
+        </div>
+
+        <div class="card">
+          <header><span>Badges</span><span class="muted">saved in this browser</span></header>
+          <ul class="badges">
+            <li class="badge" data-b="map"><b>Cartographer</b><span>Map 95% of the floor</span></li>
+            <li class="badge" data-b="courier"><b>Courier</b><span>Deliver the block</span></li>
+            <li class="badge" data-b="pilot"><b>No autopilot</b><span>Deliver driving by hand</span></li>
+            <li class="badge" data-b="hands"><b>Steady hands</b><span>Grab it yourself in reach mode</span></li>
+            <li class="badge" data-b="speed"><b>Under 25 s</b><span>Deliver in under 25 seconds</span></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+    <p class="sim-note">Kinematics from the robot's URDF · A* path planning and pure pursuit · frontier exploration · damped least-squares IK, all in your browser</p>
   </section>
 
   <!-- WORK intro + index -->
@@ -323,7 +399,9 @@
   <span>© 2026 Charlie Hsu · Updated December 2026</span>
   <span>Built by hand. Map by RTAB-Map.</span>
 </footer>
-<script src="main.js?v=27" defer></script>
-<script type="module" src="hero3d.js?v=34"></script>
+<script src="main.js?v=28" defer></script>
+<script src="palette.js?v=1" defer></script>
+<script type="module" src="hero3d.js?v=35"></script>
+<script type="module" src="playground.js?v=1"></script>
 </body>
 </html>

@@ -39,7 +39,7 @@
 
   /* nav: underline the section in view */
   const navLinks = [...document.querySelectorAll('.nav a[data-sec]')];
-  const secs = [['work', document.getElementById('work'), document.getElementById('journey')], ['publications', document.getElementById('publications')]];
+  const secs = [['play', document.getElementById('play')], ['work', document.getElementById('work'), document.getElementById('journey')], ['publications', document.getElementById('publications')]];
   function navState() {
     const y = innerHeight * 0.4;
     let cur = '';
@@ -294,6 +294,7 @@
   let raf = 0, x = 0, y = 0;
   addEventListener('pointermove', (e) => {
     x = e.clientX; y = e.clientY;
+    box.classList.toggle('off', !!e.target.closest?.('.console'));   // the playground has its own cursor
     if (raf) return;
     raf = requestAnimationFrame(() => {
       raf = 0;
