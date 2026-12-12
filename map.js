@@ -82,7 +82,7 @@
   // The orbit is wide enough that rooms never touch, whatever angle it has turned to.
   const HUB = STEPS[0], ORBIT = STEPS.slice(1);
   let C = [0, 0], RAD = 0, TH = [], BASE = {}, SEGS = [], HALLS = [], phi = 0;
-  const OMEGA = reduce ? 0 : (Math.PI * 2) / 50000;    // radians per ms: one turn every 50 s, on the whole map
+  const OMEGA = reduce ? 0 : (Math.PI * 2) / 200000;   // radians per ms: one slow turn every 200 s, on the whole map
   function layout() {
     const narrow = phone(), GX = narrow ? 110 : 200, GY = narrow ? 110 : 170, PAD = narrow ? 260 : 400;
     const size = (pl) => ({ w: byPlace[pl].offsetWidth, h: byPlace[pl].offsetHeight });
@@ -257,13 +257,13 @@
     const st = byPlace[pl];
     if (!st || reduce) return;
     st.classList.remove('arrive'); void st.offsetWidth; st.classList.add('arrive');
-    clearTimeout(arriveT); arriveT = setTimeout(() => st.classList.remove('arrive'), 1600);
+    clearTimeout(arriveT); arriveT = setTimeout(() => st.classList.remove('arrive'), 2400);
   }
   function glideTo(q, done, pl) {   // a jump: glide there, passing through whatever is between
     stopFly(); snapped = true;
     let d = wrap(q - p); if (d > LEN / 2) d -= LEN; q = p + d;   // the short way round
     if (reduce || Math.abs(q - p) < 0.5) { tween = null; p = target = q; place(); settle(); done?.(); return; }
-    tween = { from: p, to: q, pl, t0: performance.now(), dur: Math.min(1400, 380 + Math.abs(q - p) * S * 0.16), done: () => { settle(); done?.(); } };
+    tween = { from: p, to: q, pl, t0: performance.now(), dur: Math.min(2200, 700 + Math.abs(q - p) * S * 0.22), done: () => { settle(); done?.(); } };
     target = q; kick();
   }
   function stopPath() { tween = null; target = p; cancelAnimationFrame(loop); loop = 0; }

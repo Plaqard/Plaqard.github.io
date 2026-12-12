@@ -269,7 +269,7 @@ if (qs.has('debug')) window.__dbg = {
   advance(sec) { for (let i = 0; i < sec * 60; i++) for (const d of demos) d.tick(1 / 60); render(); },
 };
 
-// 30 frames a second is plenty for these slow robots, and they stop entirely when Home is off
+// 24 frames a second is plenty for these slow robots, and they stop entirely when Home is off
 // screen or the whole map is showing (far too small to see).
 const clock = new THREE.Clock(), worldEl = document.getElementById('world');
 let since = 0, looping = false;
@@ -281,7 +281,7 @@ function loop(on) {   // no frame callbacks at all while Home is off screen
 }
 function frame() {
   since += clock.getDelta();
-  if (since < 1 / 31) return;
+  if (since < 1 / 25) return;
   const dt = Math.min(since, 0.05);
   since = 0;
   if (!anyVisible()) { queueMicrotask(() => loop(anyVisible())); return; }   // after this frame: three.js books the next one once we return
