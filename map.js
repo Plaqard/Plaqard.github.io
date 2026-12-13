@@ -62,7 +62,12 @@
       };
       if (fits(1)) continue;
       let lo = lowest, hi = 1;
-      if (!fits(lo)) { inn.style.setProperty('--k', lo); st.style.height = Math.ceil(inn.scrollHeight * lo) + 'px'; continue; }
+      if (!fits(lo)) {   // grow the room until everything is inside its frame (re-measure: growing can reflow)
+        inn.style.setProperty('--k', lo);
+        for (let i = 0; i < 4 && inn.scrollHeight > inn.clientHeight + 1; i++)
+          st.style.height = Math.ceil(st.offsetHeight + (inn.scrollHeight - inn.clientHeight) * lo + 2) + 'px';
+        continue;
+      }
       for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; }
       inn.style.setProperty('--k', lo.toFixed(3));
     }
@@ -278,7 +283,7 @@
     const dip = Math.min(a.s, t.s, (v.r - v.l) / (d + 900));   // long trips pull back so you see where you're going
     let lt = Math.log(t.s);
     const la = Math.log(a.s), lm = Math.min((la + lt) / 2, 2 * Math.log(dip) - (la + lt) / 2);
-    const dur = ms || Math.min(1300, 520 + d * 0.28), t0 = performance.now();
+    const dur = ms || Math.min(1900, 700 + d * 0.3), t0 = performance.now();
     const stepF = (now) => {
       const k = Math.min(1, (now - t0) / dur), e = ease(k);
       t = T(); cb = [(cx - t.x) / t.s, (cy - t.y) / t.s]; lt = Math.log(t.s);
@@ -361,8 +366,9 @@
     const i = STEPS.indexOf(pl);
     if (i < 0) return;
     if (focusEl && focusEl !== byPlace[pl]) { reveal(focusEl, true); return; }
-    if (mode !== 'path') { arrive(pl); toPath(ROOMS[i].a); }
-    else if (Math.abs(wrap(p) - ROOMS[i].a) > 1) glideTo(ROOMS[i].a, null, pl);
+    // fly straight there (no walking past the rooms in between)
+    const q = p - wrap(p) + ROOMS[i].a;
+    if (mode !== 'path' || Math.abs(wrap(p) - ROOMS[i].a) > 1) toPath(q);
   }
   function reveal(el, flash) {   // bring something inside a room on screen
     const st = el.closest('.station');
@@ -579,7 +585,7 @@
   }));
   const tProg = document.createElement('i');
   tProg.className = 'tour-prog'; tProg.setAttribute('aria-hidden', 'true');
-  tour.append(tPrev, strip, tNext, tMap, tProg);
+  tour.append(strip, tMap);   // no previous / next or progress: the rooms aren't a sequence
   document.body.append(tour);
   let lastPlace = 'now', lastProg = -1, lastChip = null;
   function progress() {
@@ -621,25 +627,16 @@
     svg.setAttribute('width', WW); svg.setAttribute('height', WH);
     svg.setAttribute('viewBox', `0 0 ${WW} ${WH}`);
     const narrow = phone(), cw = narrow ? 150 : 240;   // corridor width
+    // Just a spoke from Home to each room: the rooms aren't in any order, so nothing says "next".
     let html = '';
-    for (const h of HALLS) {   // drawn as at angle 0; the whole drawing turns with the orbit
-      const pts = []; for (let j = 0; j <= 48; j++) pts.push(h.fn(j / 48, 0));
-      const d = 'M' + pts.map((q) => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L');
-      html += `<path class="hallw" d="${d}" style="stroke-width:${cw}px"/><path class="lane" d="${d}"/><path class="fill" pathLength="1" d="${d}"/>`;
-    }
+    TH.forEach((th) => {
+      const ex = C[0] + RAD * Math.cos(th), ey = C[1] + RAD * Math.sin(th);
+      html += `<path class="hallw" d="M${C[0].toFixed(1)} ${C[1].toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}" style="stroke-width:${cw}px"/>`;
+    });
     svg.innerHTML = html;
     ringEl = svg; svg.style.transformOrigin = `${C[0]}px ${C[1]}px`;
-    [...svg.querySelectorAll('.fill')].forEach((el, i) => { HALLS[i].el = el; HALLS[i].f = -1; });
-    // a sign halfway down each hallway, naming the room it leads to (kept upright as the orbit turns)
     for (const l of labels) l.el.remove();
-    labels = HALLS.map((h) => {
-      const el = document.createElement('div'), at = h.fn(0.5, 0), to = h.to;
-      el.className = 'hlabel'; el.setAttribute('aria-hidden', 'true');
-      el.style.left = at[0] + 'px'; el.style.top = at[1] + 'px';
-      el.innerHTML = `<span><i>${to === HUB ? 'Back to' : 'Next'}</i> ${esc(NAME[to] || to)}${narrow || to === HUB ? '' : `<i> · ${esc(WHEN[to])}</i>`}</span>`;
-      world.append(el);
-      return { el, at };
-    });
+    labels = [];
     orbit(phi);
     hallFill();
   }
