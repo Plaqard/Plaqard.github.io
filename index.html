@@ -22,8 +22,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="style.css?v=61">
+<script>(() => {   // map view, or a plain list: your last choice, ?view=list|map, or the list on a device asking to save data or with little memory
+  const d = document.documentElement; d.classList.add('js');
+  let v = new URLSearchParams(location.search).get('view');
+  try { if (v) localStorage.setItem('view', v); else v = localStorage.getItem('view'); } catch (e) {}
+  const weak = (navigator.connection && navigator.connection.saveData) || (navigator.deviceMemory && navigator.deviceMemory <= 2) || !('IntersectionObserver' in window);
+  if (v === 'list' || (!v && weak)) d.classList.add('list');
+})()</script>
+<link rel="stylesheet" href="style.css?v=67">
 <!-- import map must come before any module preload, or Firefox ignores it -->
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 <link rel="modulepreload" href="vendor/three/build/three.module.min.js">
@@ -52,8 +58,9 @@
         <p class="kicker rise"><span class="live"></span>Now · Correll Lab · Notre Dame</p>
         <h1 class="rise">Charlie Hsu</h1>
         <p class="hero-line rise">Right now I'm teaching a robot to <em>map a room</em>, then drive it.</p>
+        <p class="seeking"><b>Status</b> Looking for robotics and ML internships for summer 2027.</p>
         <div class="cta rise">
-          <a class="btn solid" href="#w-xlerobot" data-go="xlerobot">Start the tour →</a>
+          <a class="btn solid" href="#w-xlerobot" data-go="xlerobot">See the XLeRobot →</a>
           <a class="btn" href="https://github.com/Plaqard">GitHub</a>
           <a class="btn" href="https://www.linkedin.com/in/charlie-hsu/">LinkedIn</a>
         </div>
@@ -345,7 +352,7 @@
 <script src="main.js?v=34" defer></script>
 <script src="palette.js?v=3" defer></script>
 <script src="details.js?v=2" defer></script>
-<script src="map.js?v=28" defer></script>
+<script src="map.js?v=30" defer></script>
 <script type="module" src="hero3d.js?v=44"></script>
 </body>
 </html>

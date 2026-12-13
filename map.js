@@ -10,11 +10,69 @@
   const phone = () => innerWidth <= 820;
   const stations = [...world.querySelectorAll('.station')];
   const byPlace = Object.fromEntries(stations.map((s) => [s.dataset.place, s]));
-  const STEPS = ['now', 'xlerobot', 'rover', 'theater', 'nist', 'huibin', 'nycu', 'papers', 'contact'].filter((p) => byPlace[p]);
+  // Rooms are grouped by kind, not by date: the orbit, the room bar and the list all use this order.
+  const STEPS = ['now', 'xlerobot', 'rover', 'nist', 'huibin', 'nycu', 'papers', 'theater', 'contact'].filter((p) => byPlace[p]);
+  const GROUP = { xlerobot: 'Robots', rover: 'Robots', nist: 'AI & vision', huibin: 'AI & vision', nycu: 'AI & vision', papers: 'Papers', theater: 'Also', contact: 'Also' };
   const placeLinks = [...document.querySelectorAll('.places a[data-go]')];
   const NAME = Object.fromEntries(placeLinks.map((a) => [a.dataset.go, a.querySelector('b').textContent]));
   const WHEN = Object.fromEntries(stations.map((st) => [st.dataset.place, st.querySelector('.st-tag span')?.textContent || '']));
   const svg = document.getElementById('route');
+  const LABEL = { ...NAME, now: 'Home' };
+  const setView = (v) => { try { localStorage.setItem('view', v); } catch {} location.replace(location.pathname + location.hash); };
+  const viewBtn = (cls, html, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = html; b.setAttribute('aria-label', label); b.addEventListener('click', fn); return b; };
+
+  // each room's headline number, shown beside its name on the whole map
+  for (const st of stations) {
+    const b = st.querySelector('.stat b'), sp = b?.nextElementSibling;
+    if (!b) continue;
+    const k = document.createElement('p');
+    k.className = 'st-key'; k.setAttribute('aria-hidden', 'true');
+    k.innerHTML = '<b></b><span></span>';
+    k.firstChild.textContent = b.textContent.replace(/\s+/g, ' ');
+    if (sp) k.lastChild.textContent = sp.textContent.replace(/\s+/g, ' ');
+    st.append(k);
+  }
+
+  /* ---------- list view: the same rooms as one ordinary scrolling page ---------- */
+  if (document.documentElement.classList.contains('list')) {
+    STEPS.forEach((pl, i) => { byPlace[pl].style.order = i; });
+    const bar = document.createElement('nav');
+    bar.className = 'tour'; bar.setAttribute('aria-label', 'Rooms');
+    const strip = document.createElement('div'); strip.className = 'tour-rooms';
+    const chips = {};
+    for (const pl of STEPS) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tour-room'; b.dataset.room = pl;
+      const t = document.createElement('b'); t.textContent = LABEL[pl] || pl; b.append(t);
+      b.addEventListener('click', () => byPlace[pl].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }));
+      strip.append(b); chips[pl] = b;
+    }
+    bar.append(strip, viewBtn('tour-map', '<i aria-hidden="true">⌖</i><span>Map view</span>', 'Switch to the map view', () => setView('map')));
+    document.body.append(bar);
+    document.getElementById('maphint')?.remove();
+    const vis = new Set();
+    let cur = null;
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) { e.target.classList.toggle('near', e.isIntersecting); e.isIntersecting ? vis.add(e.target.dataset.place) : vis.delete(e.target.dataset.place); }
+      dispatchEvent(new CustomEvent('map:near', { detail: { near: [...vis] } }));
+    }, { rootMargin: '200px 0px' });
+    const mid = new IntersectionObserver((es) => {
+      for (const e of es) if (e.isIntersecting) {
+        const pl = e.target.dataset.place;
+        if (pl === cur) continue;
+        chips[cur]?.removeAttribute('aria-current'); cur = pl; chips[pl].setAttribute('aria-current', 'location');
+        stations.forEach((st) => st.classList.toggle('here', st === e.target));
+        dispatchEvent(new CustomEvent('map:here', { detail: { place: pl } }));
+        if (strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: chips[pl].offsetLeft - (strip.clientWidth - chips[pl].offsetWidth) / 2, behavior: 'smooth' });
+      }
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    stations.forEach((st) => { io.observe(st); mid.observe(st); });
+    document.addEventListener('click', (e) => {   // in-page links to a room scroll to it
+      const g = e.target.closest('[data-go]');
+      if (!g || !byPlace[g.dataset.go]) return;
+      e.preventDefault(); byPlace[g.dataset.go].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    });
+    return;
+  }
   document.getElementById('bot')?.remove();
   let hint = document.getElementById('maphint');
   if (!hint) {
@@ -26,6 +84,16 @@
   const floor = document.createElement('div');
   floor.className = 'floor'; floor.setAttribute('aria-hidden', 'true');
   map.prepend(floor);
+  // a corner readout of where the camera is (only rewritten when the numbers change)
+  const hud = document.createElement('div');
+  hud.className = 'hud-read'; hud.setAttribute('aria-hidden', 'true');
+  document.body.append(hud);
+  let hudTxt = '';
+  function readout() {
+    const v = view(), cx = ((innerWidth / 2 - x) / s) | 0, cy = (((v.t + v.b) / 2 - y) / s) | 0;
+    const t = `X ${String(cx).padStart(5, '0')}  Y ${String(cy).padStart(5, '0')}  Z ${s.toFixed(2)}`;
+    if (t !== hudTxt) { hudTxt = t; hud.textContent = t; }
+  }
 
   let x = 0, y = 0, s = 1, minS = 0.1, maxS = 2, S = 1;   // camera; S is the zoom you read at
   let WW = 0, WH = 0, R = {};                             // world size and room rectangles (world px)
@@ -182,8 +250,9 @@
     if (fx === undefined) { fx = x; fy = y; }
     world.style.transform = `translate3d(${x}px,${y}px,0) scale(${s})`;
     zoomVar(false);
+    readout();
     const c = 120 * s;
-    if (s !== fs) { fs = s; floor.style.backgroundSize = `${c}px ${c}px,${c / 5}px ${c / 5}px`; }
+    if (s !== fs) { fs = s; floor.style.backgroundSize = `${c}px ${c}px,${c / 5}px ${c / 5}px,${c}px ${c}px,${c}px ${c}px`; }
     floor.style.transform = `translate3d(${(((fx + 300) % c) + c) % c}px,${(((fy + 300) % c) + c) % c}px,0)`;
     if (!raf) raf = requestAnimationFrame(() => { raf = 0; sense(); });
   }
@@ -480,6 +549,8 @@
     if (reduce || !d || e.timeStamp - d.lt > 80) vx = vy = 0;
     if (mode === 'path') {
       if (!d?.moved) { rest(); return; }
+      const dx = e.clientX - d.sx;
+      if (!d.ax && Math.abs(dx) > 70) { step(dx < 0 ? 1 : -1); return; }   // a sideways swipe: the next room in the bar
       const v = d.ax ? vy : vx;
       if (d.st) { target = Math.max(d.st[0], Math.min(d.st[1], p - (v * 330) / s)); tau = 330; }   // coast, like a page
       kick();
@@ -567,7 +638,6 @@
   hideHint();   // nothing to teach: the room bar is right there
 
   /* ---------- the room bar: every room one click away, previous / next, the whole map ---------- */
-  const LABEL = { ...NAME, now: 'Home' };
   const tour = document.createElement('nav');
   tour.className = 'tour'; tour.setAttribute('aria-label', 'Rooms');
   const mk = (cls, html, label) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = html; if (label) b.setAttribute('aria-label', label); return b; };
@@ -580,12 +650,15 @@
     const b = mk('tour-room', ''); b.dataset.room = pl;
     const t = document.createElement('b'); t.textContent = LABEL[pl] || pl; b.append(t);
     b.addEventListener('click', () => go(pl));
+    const prev = STEPS[STEPS.indexOf(pl) - 1];
+    if (prev && GROUP[prev] !== GROUP[pl]) b.classList.add('grp');   // a thin divider between groups
     strip.append(b);
     return [pl, b];
   }));
   const tProg = document.createElement('i');
   tProg.className = 'tour-prog'; tProg.setAttribute('aria-hidden', 'true');
-  tour.append(strip, tMap);   // no previous / next or progress: the rooms aren't a sequence
+  const tList = viewBtn('tour-list', '<i aria-hidden="true">☰</i><span>List</span>', 'Switch to a plain list view', () => setView('list'));
+  tour.append(strip, tMap, tList);   // no previous / next or progress: the rooms aren't a sequence
   document.body.append(tour);
   let lastPlace = 'now', lastProg = -1, lastChip = null;
   function progress() {
@@ -637,6 +710,19 @@
     ringEl = svg; svg.style.transformOrigin = `${C[0]}px ${C[1]}px`;
     for (const l of labels) l.el.remove();
     labels = [];
+    // on the whole map: a label for each group, just outside the orbit (turns with it)
+    const groups = {};
+    ORBIT.forEach((pl, k) => { (groups[GROUP[pl]] ||= []).push(TH[k]); });
+    const out = RAD + Math.max(...ORBIT.map((pl) => Math.hypot(BASE[pl].w, BASE[pl].h))) / 2 + (narrow ? 160 : 260);
+    for (const g in groups) {
+      const th = groups[g].reduce((a, b) => a + b, 0) / groups[g].length;
+      const at = [C[0] + out * Math.cos(th), C[1] + out * Math.sin(th)];
+      const el = document.createElement('div');
+      el.className = 'glabel'; el.setAttribute('aria-hidden', 'true');
+      el.style.left = at[0] + 'px'; el.style.top = at[1] + 'px';
+      el.innerHTML = `<span>${esc(g)}<i>${groups[g].length}</i></span>`;
+      world.append(el); labels.push({ el, at });
+    }
     orbit(phi);
     hallFill();
   }
