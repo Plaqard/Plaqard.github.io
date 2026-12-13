@@ -274,12 +274,13 @@ if (qs.has('debug')) window.__dbg = {
 const clock = new THREE.Clock(), worldEl = document.getElementById('world');
 let since = 0, looping = false;
 function loop(on) {   // no frame callbacks at all while Home is off screen
-  if (on === looping) return;
+  if (on === looping) { if (!on) renderer.setAnimationLoop(null); return; }
   looping = on;
   renderer.setAnimationLoop(on ? frame : null);
   if (on) clock.getDelta();
 }
 function frame() {
+  if (!anyVisible()) { queueMicrotask(() => loop(anyVisible())); return; }
   since += clock.getDelta();
   if (since < 1 / 25) return;
   const dt = Math.min(since, 0.05);

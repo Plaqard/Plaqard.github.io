@@ -763,7 +763,8 @@ html,body{background-color:var(--bg)}
 /* the floor: dots plus a faint cyan survey grid */
 .floor{background-image:radial-gradient(rgba(236,232,225,.13) 1px,transparent 1.3px),radial-gradient(rgba(236,232,225,.045) 1px,transparent 1.3px),linear-gradient(rgba(95,212,224,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(95,212,224,.075) 1px,transparent 1px);background-size:120px 120px,24px 24px,120px 120px,120px 120px}
 /* fine scan lines over everything, drawn once */
-.js body::after{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+.js body::after{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+html.js:has(.world.far) body::after{display:none}   /* no scan lines over the whole map */
 
 /* rooms: hairline instrument frames with corner brackets */
 .js .world .station{border:1px solid var(--hud-line);box-shadow:0 30px 60px -24px rgba(0,0,0,.7);
@@ -833,3 +834,19 @@ html.list .world .station .st-in>*,html.list .hub .fit,html.list .hub .hero-head
 html.list .cta{flex-wrap:wrap}
 @media (max-width:820px){html.list .world{padding:110px 12px 120px;gap:80px}html.list .world .station .st-in{padding:24px 18px}}
 @media (max-width:820px){html.list .stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 18px}html.list .stat b{font-size:34px;white-space:normal}}
+
+/* ---- whole map: rooms show a lightweight face instead of painting everything inside them ---- */
+.st-face{display:none}
+.js .world.far .station .st-in{visibility:hidden}
+.js .world.far .station{background:#121518;box-shadow:none}
+.js .world.far .st-face{display:flex;flex-direction:column;justify-content:center;gap:.5em;position:absolute;inset:0;padding:0 7%;pointer-events:none;font-size:min(150px,calc(11px / var(--s,1)))}
+.st-face b{font:500 .42em/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--hud)}
+.st-face span{font:700 1em/1.05 var(--display);letter-spacing:-.02em;color:var(--fg)}
+.js .world.far .station.hub .st-face span{color:var(--accent)}
+@media (max-width:820px){
+  .world.far .st-key{display:none}
+  .glabel span{font-size:10px;letter-spacing:.14em;padding:5px 7px}
+  .js .world.far .st-face{font-size:min(110px,calc(7px / var(--s,1)));padding:0 6%}
+  .st-face b{display:none}
+  .js .world.far .st-tag{scale:max(1,calc(.45 / var(--s,1)))}
+}

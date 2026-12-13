@@ -21,8 +21,17 @@
   const setView = (v) => { try { localStorage.setItem('view', v); } catch {} location.replace(location.pathname + location.hash); };
   const viewBtn = (cls, html, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = html; b.setAttribute('aria-label', label); b.addEventListener('click', fn); return b; };
 
-  // each room's headline number, shown beside its name on the whole map
+  // each room's headline number, shown beside its name on the whole map; and a plain face
+  // (group + title) the whole map shows instead of painting the room's full contents
   for (const st of stations) {
+    const face = document.createElement('div');
+    face.className = 'st-face'; face.setAttribute('aria-hidden', 'true');
+    face.innerHTML = '<b></b><span></span>';
+    face.firstChild.textContent = GROUP[st.dataset.place] || 'Home';
+    const h = st.querySelector('h1, h2, h3')?.cloneNode(true);
+    h?.querySelectorAll('br').forEach((br) => br.replaceWith(' '));
+    face.lastChild.textContent = (h?.textContent || '').replace(/\s+/g, ' ').trim();
+    st.append(face);
     const b = st.querySelector('.stat b'), sp = b?.nextElementSibling;
     if (!b) continue;
     const k = document.createElement('p');
@@ -251,8 +260,8 @@
     world.style.transform = `translate3d(${x}px,${y}px,0) scale(${s})`;
     zoomVar(false);
     readout();
-    const c = 120 * s;
-    if (s !== fs) { fs = s; floor.style.backgroundSize = `${c}px ${c}px,${c / 5}px ${c / 5}px,${c}px ${c}px,${c}px ${c}px`; }
+    const c = 120 * (fs && Math.abs(Math.log(s / fs)) <= 0.03 ? fs : s);
+    if (!fs || Math.abs(Math.log(s / fs)) > 0.03) { fs = s; floor.style.backgroundSize = `${c}px ${c}px,${c / 5}px ${c / 5}px,${c}px ${c}px,${c}px ${c}px`; }
     floor.style.transform = `translate3d(${(((fx + 300) % c) + c) % c}px,${(((fy + 300) % c) + c) % c}px,0)`;
     if (!raf) raf = requestAnimationFrame(() => { raf = 0; sense(); });
   }
