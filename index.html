@@ -33,7 +33,7 @@
     setTimeout(() => { if (d.classList.contains('m3-boot')) d.classList.remove('m3-boot', 'm3-open'); }, 12000);   // in case map.js never runs
   }
 })()</script>
-<link rel="stylesheet" href="style.css?v=84">
+<link rel="stylesheet" href="style.css?v=85">
 <!-- import map must come before any module preload, or Firefox ignores it -->
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 <link rel="modulepreload" href="vendor/three/build/three.module.min.js">
@@ -110,7 +110,7 @@
           <li>RealSense</li><li>RTAB-Map</li><li>Nav2</li><li>3 omniwheels</li>
         </ol>
         <div class="stats">
-          <div class="stat"><b>3&nbsp;weeks</b><span>to build and bring up the robot, against a projected 6 months</span></div>
+          <div class="stat"><b>3&nbsp;weeks</b><span>to build and bring up the robot, versus 6 months for an earlier build</span></div>
           <div class="stat"><b>5&nbsp;×&nbsp;2.5&nbsp;m</b><span>first room mapped, 9 Nov 2026</span></div>
         </div>
         <p class="note">The drawn route illustrates a planned path through free space; it isn't a logged run.</p>
@@ -211,8 +211,8 @@
       <div class="chapter st-text" data-ch="nist">
         <p class="num">Summer 2026 · NIST</p>
         <h3 id="h-nist">Agents that<br>read the schema.</h3>
-        <p>An MCP server (FastMCP, asyncio) that lets AI agents query databases by inspecting their schemas instead of relying on hard-coded endpoints. Token-aware compaction turns large results into summaries and representative samples. The agent sits between the user and <a href="https://github.com/usnistgov/yabadaba">yabadaba</a>, NIST&rsquo;s database abstraction layer, so one interface reaches MongoDB, CDCS and local stores.</p>
-        <div class="stat"><b class="accent">−40.2%</b><span>agent context consumption</span></div>
+        <p>An MCP server in Python (FastMCP) that lets AI agents answer plain-language questions from NIST databases. Four tools find the records, read the documentation, inspect the schema and run the query, so the agent uses real field names instead of guesses. Large results are capped to save context. The agent sits between the user and <a href="https://github.com/usnistgov/yabadaba">yabadaba</a>, NIST&rsquo;s database abstraction layer, so one interface reaches MongoDB, CDCS and local stores.</p>
+        <div class="stat"><b class="accent">4 tools</b><span>from finding a record to querying it</span></div>
       </div>
       <figure class="st-vis">
         <button type="button" class="vis-more" data-more="nist">Explore the agent flow</button>
@@ -235,17 +235,17 @@
               <g class="db hot" data-more="nist" data-step="5"><path d="M130 160 a30 5 0 0 1 60 0 v22 a30 5 0 0 1 -60 0z"/><text x="160" y="176">CDCS</text></g>
               <g class="db hot" data-more="nist" data-step="5"><path d="M220 160 a30 5 0 0 1 60 0 v22 a30 5 0 0 1 -60 0z"/><text x="250" y="176">local</text></g>
             </svg>
-            <div class="meter hot" data-more="nist" data-step="4"><label>context</label><div><i></i></div><b><span class="m0">100%</span><span class="m1">59.8%</span></b></div>
+            <div class="tools4 hot" data-more="nist" data-step="3"><i>Find</i><i>Docs</i><i>Schema</i><i>Query</i></div>
           </div>
         <figcaption>User → agent → MCP → yabadaba → many databases, and back</figcaption>
       </figure>
       </div>
     </section>
     <section class="station" id="exp-huibin" data-place="huibin" aria-labelledby="h-huibin">
-      <p class="st-tag" aria-hidden="true"><b>Huibin Lab</b><span>2025 – 26</span></p>
+      <p class="st-tag" aria-hidden="true"><b>HB Lab</b><span>2025 – 26</span></p>
       <div class="st-in">
       <div class="chapter st-text" data-ch="huibin">
-        <p class="num">2025 – 2026 · Huibin Lab</p>
+        <p class="num">2025 – 2026 · HB Lab</p>
         <h3 id="h-huibin">Grading food<br>with a CNN.</h3>
         <p>A multi-task ResNet-18 that classifies food-sample quality and predicts storage time, fed by an image pipeline that standardized collection across 42,936 images.</p>
         <div class="stats">
@@ -300,13 +300,13 @@
         <span class="venue">Nature Food · under review · 2026</span>
         <h4>Edible dual-reservoir microneedles for food preservation and risk-aware freshness assessment</h4>
         <p>L. Li, Q. Cao, <b>C. Hsu</b>, et al. · U.S. Provisional Patent 64/187,236</p>
-        <span class="links-row"><span class="nolink">Not yet public</span><a class="xlink" href="#exp-huibin">← Huibin Lab work</a></span>
+        <span class="links-row"><span class="nolink">Not yet public</span><a class="xlink" href="#exp-huibin">← HB Lab work</a></span>
       </li>
       <li id="pub-fiberpro">
         <span class="venue">bioRxiv · 2026</span>
         <h4><a href="https://doi.org/10.64898/2026.09.18.752775">FiberPro 1.0: Multiagent AI-Guided Design for High-Throughput Production and Conformal Deposition of Functional Protein Micro/Nanofibers</a></h4>
         <p>L. Li, C. Moses, Y. Noh, <b>C. Hsu</b>, et al.</p>
-        <span class="links-row"><a class="xlink" href="https://doi.org/10.64898/2026.09.18.752775">Preprint ↗</a><a class="xlink" href="#exp-huibin">← Huibin Lab work</a></span>
+        <span class="links-row"><a class="xlink" href="https://doi.org/10.64898/2026.09.18.752775">Preprint ↗</a><a class="xlink" href="#exp-huibin">← HB Lab work</a></span>
       </li>
       <li id="pub-mipr">
         <span class="venue">IEEE MIPR · 2024</span>
@@ -355,7 +355,7 @@
     <li><a href="#w-rover" data-go="rover"><b>Domer Rover</b><span>2026 – now</span></a></li>
     <li><a href="#w-theater" data-go="theater"><b>Planetarium</b><span>2026 – now</span></a></li>
     <li><a href="#w-nist" data-go="nist"><b>NIST</b><span>2026</span></a></li>
-    <li><a href="#exp-huibin" data-go="huibin"><b>Huibin Lab</b><span>2025 – 26</span></a></li>
+    <li><a href="#exp-huibin" data-go="huibin"><b>HB Lab</b><span>2025 – 26</span></a></li>
     <li><a href="#exp-nycu" data-go="nycu"><b>NYCU</b><span>2023 – 24</span></a></li>
     <li><a href="#publications" data-go="papers"><b>Papers</b><span>3</span></a></li>
     <li><a href="#contact" data-go="contact"><b>Contact</b><span>email</span></a></li>
@@ -363,8 +363,8 @@
 </nav>
 
 <script src="main.js?v=40" defer></script>
-<script src="palette.js?v=4" defer></script>
-<script src="details.js?v=3" defer></script>
+<script src="palette.js?v=5" defer></script>
+<script src="details.js?v=4" defer></script>
 <script src="map.js?v=42" defer></script>
 <script type="module" src="hero3d.js?v=45"></script>
 </body>

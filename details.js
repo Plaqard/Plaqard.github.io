@@ -16,11 +16,11 @@
         { chip: 'Omniwheels', t: 'Move: the omniwheel base', d: 'Omniwheels have rollers around their rims, so the base can drive sideways as well as forward and turn on the spot.', chips: ['3 omniwheels'] },
       ],
       did: [
-        'Assembled and deployed the XLeRobot Pro research platform: built the hardware and configured its onboard software (ROS, LeRobot, motor drivers) in 3 weeks, against a projected 6-month timeline.',
+        'Assembled and deployed the XLeRobot Pro research platform: built the hardware and configured its onboard software (ROS, LeRobot, motor drivers) in 3 weeks, versus 6 months for an earlier build at the lab’s Boulder site.',
         'Deployed a ROS 2 SLAM and Nav2 navigation stack to map the lab, giving researchers the localization and navigation foundation for VLA policy deployment.',
       ],
       nums: [
-        { b: '3 weeks', s: 'to build and bring up the robot', m: 'The projected timeline was 6 months.' },
+        { b: '3 weeks', s: 'to build and bring up the robot', m: 'An earlier build at the lab’s Boulder site took 6 months.' },
         { b: '5 × 2.5 m', s: 'first room mapped, 9 Nov 2026', m: 'Mapped by RTAB-Map at 0.05 m per cell. The journey section shows that map.' },
       ],
       tools: ['ROS 2', 'LeRobot', 'RTAB-Map', 'Nav2', 'RealSense', 'Motor drivers'],
@@ -64,26 +64,28 @@
     },
     nist: {
       title: 'Agents that read the schema', when: 'May – Aug 2026', org: 'NIST · Gaithersburg, Maryland', role: 'Software Developer Intern', at: 'w-nist',
-      lede: 'A Model Context Protocol (MCP) server that lets AI agents query databases by inspecting their schemas, instead of relying on hard-coded endpoints.',
+      lede: 'A Model Context Protocol (MCP) server that lets AI agents answer plain-language questions from NIST databases, by reading each database’s schema before querying it.',
       flowTitle: 'One question, start to finish',
       steps: [
         { chip: 'User', t: 'A question', d: 'Someone asks an AI agent something that needs data from one of NIST’s databases.', chips: [] },
         { chip: 'AI agent', t: 'The agent picks a tool', d: 'The agent decides which tools to call, and with what, to answer the question.', chips: [] },
-        { chip: 'MCP server', t: 'My MCP server', d: 'MCP is a standard way for agents to call tools. My server (FastMCP, asyncio) gives the agent tools to inspect a database and query it.', chips: [] },
-        { chip: 'Schema', t: 'Read the schema first', d: 'Rather than calling endpoints written for one database, the agent first reads what the database holds, so workflows scale to new databases without new code.', chips: [] },
-        { chip: 'Compaction', t: 'Shrink the answer', d: 'Large results are turned into a structured summary plus representative samples before they reach the agent. That cut the agent’s context use by 40.2%.', chips: [] },
+        { chip: 'MCP server', t: 'My MCP server', d: 'MCP is a standard way for agents to call tools. My server, written in Python with FastMCP, gives the agent four: find records, read the documentation, inspect the schema, and query.', chips: [] },
+        { chip: 'Schema', t: 'Read the schema first', d: 'Before querying, the agent reads what the database holds, so it uses the real field names instead of guessing them.', chips: [] },
+        { chip: 'Capped results', t: 'Keep the answer small', d: 'An agent can only hold so much text at once (its context). Large query results are capped before they reach it, to limit how much they use.', chips: [] },
         { chip: 'yabadaba', t: 'One API, many databases', d: 'yabadaba is NIST’s database abstraction layer, so one interface reaches MongoDB, CDCS and local stores.', chips: [] },
       ],
       did: [
-        'Prototyped an MCP server (FastMCP, asyncio) letting AI agents query databases through dynamic schema inspection, replacing hard-coded endpoints.',
-        'Reduced agent context consumption by 40.2% with token-aware query-result compaction, turning large database returns into structured summaries and representative samples.',
+        'Built an MCP server in Python (FastMCP) that lets AI agents answer natural-language questions from databases managed with yabadaba, NIST’s Python framework for MongoDB, CDCS and local file databases.',
+        'Designed a 4-tool workflow covering record discovery, documentation, schema inspection and querying, guiding agents to real field names and capping large query results.',
+        'Automated startup, health monitoring and clean shutdown of the server and its Open WebUI chat interface.',
+        'Finished early and prototyped an analytics dashboard with disk-based caching and vectorized NumPy operations.',
       ],
-      nums: [{ b: '−40.2%', s: 'agent context consumption', m: 'An agent can only hold so much text at once (its context). Compacted results take 40.2% less of it.' }],
-      tools: ['MCP', 'FastMCP', 'asyncio', 'yabadaba'],
+      nums: [{ b: '4 tools', s: 'from finding a record to querying it', m: 'Record discovery, documentation, schema inspection and querying.' }],
+      tools: ['Python', 'MCP', 'FastMCP', 'yabadaba', 'Open WebUI', 'NumPy'],
       links: [{ t: 'yabadaba on GitHub', href: 'https://github.com/usnistgov/yabadaba' }],
     },
     huibin: {
-      title: 'Grading food with a CNN', when: 'Sep 2025 – Oct 2026', org: 'Huibin Lab · Notre Dame', role: 'Undergraduate Researcher', at: 'exp-huibin',
+      title: 'Grading food with a CNN', when: 'Sep 2025 – Oct 2026', org: 'HB Lab · Notre Dame', role: 'Undergraduate Researcher', at: 'exp-huibin',
       lede: 'Automating food-sample quality control: one network looks at a photo of a sample and says both how good it is and how long it has been stored.',
       flowTitle: 'From photo to two answers',
       steps: [
@@ -129,7 +131,7 @@
     },
   };
   const ORDER = ['xlerobot', 'rover', 'nist', 'huibin', 'nycu', 'theater'];   // grouped by kind, like the room bar
-  const NAME = { xlerobot: 'XLeRobot', rover: 'Domer Rover', theater: 'Planetarium', nist: 'NIST', huibin: 'Huibin Lab', nycu: 'NYCU' };
+  const NAME = { xlerobot: 'XLeRobot', rover: 'Domer Rover', theater: 'Planetarium', nist: 'NIST', huibin: 'HB Lab', nycu: 'NYCU' };
 
   // ---------- the sheet ----------
   const dlg = document.createElement('dialog');

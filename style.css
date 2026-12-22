@@ -133,15 +133,6 @@ h1{font-size:clamp(56px,8.6vw,128px);line-height:.9;letter-spacing:-.035em;font-
 .yaba .nd rect{fill:var(--bg);stroke:var(--line)}.yaba .nd.hl rect{stroke:var(--accent)}.yaba .nd.hl text{fill:var(--accent)}
 .yaba .bar rect{fill:#1f2124;stroke:var(--accent);stroke-opacity:.6}.yaba .bar text{fill:var(--accent);font-size:10.5px}.yaba .bar .sub{fill:#8f8a82;font-size:7.5px}
 .yaba .db path{fill:#17191c;stroke:#5a5e64}.yaba .db text{font-size:8px;fill:#d8d3cb}
-.meter{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:10px}
-.meter div{height:10px;border-radius:5px;background:#1f2124;overflow:hidden}
-.meter div i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left;animation:meter 7s var(--ease) infinite}
-@keyframes meter{0%,15%{transform:scaleX(.05)}45%,58%{transform:scaleX(1)}72%,100%{transform:scaleX(.598)}}
-.meter b{position:relative;font-weight:500;color:var(--fg);text-align:right;height:11px}
-.meter b span{position:absolute;right:0;top:0}
-.meter .m0{animation:m0 7s infinite}.meter .m1{opacity:0;animation:m1 7s infinite;color:var(--accent)}
-@keyframes m0{0%,64.9%{opacity:1}65%,100%{opacity:0}}
-@keyframes m1{0%,64.9%{opacity:0}65%,100%{opacity:1}}
 
 /* huibin: samples over time -> network -> two heads */
 .cnn{display:flex;flex-direction:column;gap:12px;padding:22px 24px;font:500 11px/1 var(--mono);color:var(--muted)}
@@ -242,10 +233,9 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
   *,*::before,*::after{animation:none!important;transition:none!important}
   .rise,.js .reveal{opacity:1!important;transform:none!important}
   .yaba .dots{display:none}
-  .hud .det,.domevis .obj,.schema em,.compact,.meter .m1{opacity:1!important}
+  .hud .det,.domevis .obj,.schema em,.compact{opacity:1!important}
   .domevis .wire{stroke-dashoffset:0}
-  .rows,.meter .m0{opacity:0!important}
-  .meter div i{transform:scaleX(.598)}
+  .rows{opacity:0!important}
 }
 
 /* 404 */
@@ -1051,3 +1041,8 @@ html.list .hub .cta{flex-wrap:wrap}
 }
 @media (min-width:821px) and (max-width:1100px){.m3-help{display:none}}
 @media (max-height:500px){.js.m3-open .m3-intro{display:none}}
+
+/* NIST: the server's four tools, in the order an agent uses them */
+.tools4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tools4 i{padding:8px 4px;border:1px solid var(--hud-line);color:var(--fg);font:500 11px/1 var(--mono);text-align:center}
+.tools4 i:nth-child(3){border-color:var(--accent);color:var(--accent)}
