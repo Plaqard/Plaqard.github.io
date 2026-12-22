@@ -19,6 +19,21 @@
     });
   });
 
+  /* the 3D map also supplies two stills, each drawn once: the landscape at eye level behind Contact,
+     and the papers model in the Papers room's empty corner */
+  addEventListener('map:3d', (e) => (window.requestIdleCallback || setTimeout)(() => {
+    const m = e.detail;
+    if (m.isOpen) return;
+    const put = (c, cls, into) => { c.className = cls; c.setAttribute('aria-hidden', 'true'); into.prepend(c); };
+    const st = document.querySelector('.station.contact'), narrow = innerWidth < 820;
+    if (st) {
+      const w = Math.min(1600, st.offsetWidth * 1.5) | 0;
+      put(m.still(w, (w * st.offsetHeight / st.offsetWidth) | 0, narrow ? { x: 0, y: 15, z: 0, yaw: 0.2, el: 0.2, d: 56 } : { x: 0, y: 8.6, z: 0, yaw: 0.22, el: 0.13, d: 40 }), 'st-art', st);
+    }
+    const pp = document.querySelector('.station.papers .st-in');
+    if (pp && innerWidth >= 1100) put(m.still(900, 600, (P) => ({ x: P.papers.at.x, y: 1.25, z: P.papers.at.z, yaw: 0.25, el: 0.3, d: 9.6 }), 'papers'), 'pp-art', pp);
+  }));
+
   /* count-up for headline numbers, the first time you arrive in a room */
   const counted = new Set();
   function countUp(ch) {

@@ -390,6 +390,7 @@
   }
   let landing = false;   // flying back onto the hallway: scrolling waits until it lands
   function toFree() {
+    if (m3) { open3d(); return; }
     landing = false;
     if (mode === 'free') return;
     stopPath(); mode = 'free'; chrome(); startSpin();
@@ -451,14 +452,62 @@
     if (location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search);
   }
 
+  /* ---------- the whole map, in 3D (map3d.js) ----------
+     Loaded once the page is idle. It covers the page while it is open; the page's own camera waits at
+     the room you're heading for, and the room's visuals pause (the 'far' class). Without WebGL the
+     flat map in this file is used instead. */
+  let m3 = null, m3load = null;
+  function load3d() {
+    return (m3load ||= import('./map3d.js?v=7').then((m) => {
+      m3 = m.create({
+        rooms: STEPS.map((pl) => {
+          const st = byPlace[pl], face = st.querySelector('.st-face span'), b = st.querySelector('.st-key b'), sp = st.querySelector('.st-key span');
+          return { place: pl, name: LABEL[pl] || pl, when: WHEN[pl], group: GROUP[pl] || 'Home', title: face.textContent, stat: b ? `${b.textContent} ${sp.textContent}` : '' };
+        }),
+        onPick: (pl) => go(pl),
+        onHover: (pl) => { for (const k in chips) chips[k].classList.toggle('hot', k === pl); },
+      });
+      dispatchEvent(new CustomEvent('map:3d', { detail: m3 }));
+      return m3;
+    }).catch(() => null));
+  }
+  const root = document.documentElement;
+  function open3d() {
+    if (mode === 'three') return;
+    const from = inRoom() || lastPlace;
+    stopFly(); stopPath(); held = false; pts.clear(); drag = pinch = null; map.classList.remove('dragging');
+    lastPlace = from; mode = 'three'; heading = null; chrome();
+    world.inert = true;
+    m3.open(from, () => {
+      if (mode !== 'three') return;
+      root.classList.add('m3-open'); world.classList.add('far');
+      history.replaceState(null, '', location.pathname + location.search);
+    });
+  }
+  let diving = false;
+  function enter3d(pl, then) {
+    if (diving) return;
+    diving = true; heading = pl; chrome();
+    m3.enter(pl, () => {
+      mode = 'path'; p = target = ROOMS[STEPS.indexOf(pl)].a; snapped = true;
+      root.classList.remove('m3-open'); world.inert = false;
+      place(); zoomVar(true); here?.classList.remove('here'); here = null; heading = null; settle(); chrome();
+    }, () => { diving = false; then?.(); });
+  }
+  addEventListener('load', () => (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(() => load3d(), { timeout: 4000 }));
+
   /* ---------- go somewhere ---------- */
   let heading = null;
   function go(pl, focusEl) {
     heading = null;
     if (pl !== 'now') hideHint();
-    if (pl === 'all') { toFree(); flyTo(overview()); return; }
+    if (pl === 'all') {
+      load3d().then((ok) => { if (ok) open3d(); else { toFree(); flyTo(overview()); } });
+      return;
+    }
     const i = STEPS.indexOf(pl);
     if (i < 0) return;
+    if (mode === 'three') { enter3d(pl, () => focusEl && focusEl !== byPlace[pl] && reveal(focusEl, true)); return; }
     if (focusEl && focusEl !== byPlace[pl]) { reveal(focusEl, true); return; }
     // fly straight there (no walking past the rooms in between)
     const q = p - wrap(p) + ROOMS[i].a;
@@ -518,7 +567,7 @@
     if (pts.size === 2) startPinch();
   });
   function startPinch() {
-    toFree();
+    if (!m3) toFree();
     const [a, b] = [...pts.values()];
     const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     pinch = { d0: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, s0: s, w: toWorld(...mid) };
@@ -530,6 +579,7 @@
     pts.set(e.pointerId, [e.clientX, e.clientY]);
     if (pinch && pts.size >= 2) {
       const [a, b] = [...pts.values()];
+      if (m3) { if (Math.hypot(a[0] - b[0], a[1] - b[1]) < pinch.d0 * 0.82) open3d(); return; }   // pinching in opens the map
       const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
       s = clampS(pinch.s0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d0);
       x = mid[0] - pinch.w[0] * s; y = mid[1] - pinch.w[1] * s;
@@ -609,6 +659,7 @@
     if (e.deltaMode === 1) { dx *= 33; dy *= 33; }
     if (e.deltaMode === 2) { dx *= innerWidth; dy *= innerHeight; }
     if (e.ctrlKey || e.metaKey) {   // pinch on a trackpad, or ctrl + wheel: zoom (out to the map; back in, onto the hallway)
+      if (m3) { if (dy > 0) open3d(); return; }
       toFree(); stopFly();
       zoomAt(e.clientX, e.clientY, Math.max(0.8, Math.min(1.25, Math.exp(-dy * 0.01))));
       clearTimeout(zoomEnd);
@@ -634,6 +685,15 @@
     if (document.querySelector('dialog[open], .kbar.open, .kbar[open]')) return;
     if (e.target.closest?.('input, textarea, select, [contenteditable], [role=tablist]')) return;
     const k = e.key, big = e.shiftKey ? 3 : 1, H = screenH();
+    if (mode === 'three') {   // arrows walk the highlight from room to room; Enter goes in
+      const i = STEPS.indexOf(m3.hot || lastPlace), L = STEPS.length;
+      if (k === 'ArrowRight' || k === 'ArrowDown') m3.hover(STEPS[(i + 1) % L]);
+      else if (k === 'ArrowLeft' || k === 'ArrowUp') m3.hover(STEPS[(i - 1 + L) % L]);
+      else if (k === 'Enter' && !e.target.closest?.('button, a')) go(m3.hot || lastPlace);
+      else if (k === 'Escape' || k === '0' || k === '+' || k === '=') go(lastPlace);
+      else return;
+      e.preventDefault(); return;
+    }
     const free = mode === 'free', pan = (dx, dy) => flyTo({ x: x + dx, y: y + dy, s }, settle, 320);
     if (k === 'ArrowDown') free ? pan(0, -140 * big) : nudge(H * 0.35 * big, 110);
     else if (k === 'ArrowUp') free ? pan(0, 140 * big) : nudge(-H * 0.35 * big, 110);
@@ -675,6 +735,8 @@
     const b = mk('tour-room', ''); b.dataset.room = pl;
     const t = document.createElement('b'); t.textContent = LABEL[pl] || pl; b.append(t);
     b.addEventListener('click', () => go(pl));
+    b.addEventListener('pointerenter', () => { if (mode === 'three' && !diving) m3.hover(pl); });
+    b.addEventListener('pointerleave', () => { if (mode === 'three' && !diving) m3.hover(null); });
     const prev = STEPS[STEPS.indexOf(pl) - 1];
     if (prev && GROUP[prev] !== GROUP[pl]) b.classList.add('grp');   // a thin divider between groups
     strip.append(b);
@@ -706,7 +768,7 @@
   function togglePlaces() {}
 
   function chrome() {   // light up where you are in the room bar
-    const going = anim ? heading : null;   // mid-flight: already show where you're headed
+    const going = anim || mode === 'three' ? heading : null;   // mid-flight: already show where you're headed
     const pl = going || inRoom() || (mode === 'path' ? lastPlace : null);
     if (pl) lastPlace = pl;
     const on = going || mode === 'path' ? chips[pl] : null;
@@ -797,6 +859,7 @@
     lastSize = size;
     const k = ROOMS.length && mode === 'path' ? anchorOf(tween ? tween.to : target) : null;
     measure();
+    if (mode === 'three') { p = target = ROOMS[STEPS.indexOf(lastPlace)].a; const far = world.classList.contains('far'); place(); world.classList.toggle('far', far); return; }
     if (mode === 'path') { stopFly(); stopPath(); p = target = k ? fromAnchor(k) : 0; place(); }
     else if (s < ROOMY) { stopFly(); const o = overview(); x = o.x; y = o.y; s = o.s; apply(); }
     else backToPath();

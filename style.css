@@ -964,3 +964,71 @@ html.list .cta{flex-wrap:wrap}
   .js .hub .cta .btn{padding-inline:15px;font-size:14px}
   .js .hub .sheet:not([data-task=map]) .part{display:none}
 }
+
+/* =====================================================================
+   The whole map, in 3D (map3d.js)
+   ===================================================================== */
+.m3{position:fixed;inset:0;z-index:16;overflow:hidden;opacity:0;transition:opacity .36s ease;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;
+  background:radial-gradient(90% 70% at 50% 46%,#15222a 0,#0c1216 48%,#07090b 100%)}
+.m3[hidden]{display:none}
+.m3.show{opacity:1}
+.m3.leave{opacity:0;transition-duration:.42s;pointer-events:none}
+.m3.pick{cursor:pointer}.m3.drag{cursor:grabbing}
+.m3>canvas{display:block;width:100%;height:100%;touch-action:none}
+.m3-tags{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}
+.m3.ready .m3-tags{opacity:1}
+.m3-tag{position:absolute;left:0;top:0;display:grid;justify-items:center;gap:5px;margin:0;padding:6px 11px 7px;border:0;border-top:2px solid var(--c);background:rgba(8,11,13,.86);color:var(--fg);font-family:var(--mono);text-align:center;cursor:pointer;white-space:nowrap;will-change:transform;transition:background .25s,color .25s}
+.m3.ready .m3-tag{pointer-events:auto}
+.m3-tag b{font:700 15px/1.1 var(--display);letter-spacing:-.01em}
+.m3-tag small{display:block;margin-bottom:7px;font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+.m3-tag span{position:absolute;left:50%;top:calc(100% + 5px);width:max-content;max-width:250px;padding:10px 13px;background:rgba(8,11,13,.94);border:1px solid var(--c);white-space:normal;opacity:0;transform:translate(-50%,-6px);transition:opacity .25s,transform .35s var(--ease);pointer-events:none}
+.m3-tag.low-r span{left:calc(100% + 5px);top:auto;bottom:0;transform:translate(-6px,0);text-align:left}.m3-tag.low-l span{left:auto;right:calc(100% + 5px);top:auto;bottom:0;transform:translate(6px,0);text-align:right}
+.m3-tag:is(.low-r,.low-l).on span{transform:none}
+.m3-tag em{display:block;color:var(--fg);font:600 14px/1.3 var(--text);font-style:normal;text-wrap:balance}
+.m3-tag i{display:block;margin-top:5px;font:500 11px/1.4 var(--mono);color:var(--c)}
+.m3-tag i:empty{display:none}
+.m3-tag.on{z-index:3;background:var(--c);color:#0c0e10}
+.m3-tag.on span{opacity:1;transform:translate(-50%,0);color:var(--fg)}
+.m3-tag:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.m3-help{position:absolute;left:var(--gx);top:68px;margin:0;font:500 11px/1.4 var(--mono);color:var(--muted);padding:4px 8px;margin-left:-8px;background:rgba(9,12,14,.75);opacity:0;transition:opacity .4s;pointer-events:none}
+.m3.ready .m3-help{opacity:1}
+.m3-open .map{visibility:hidden}
+.m3.show~.hud-read,.m3-open .hud-read{visibility:hidden}
+.tour .tour-room.hot{color:var(--fg);background:rgba(236,232,225,.09)}
+@media (max-width:820px){
+  .m3-tag{padding:5px 7px;gap:3px}.m3-tag b{font-size:12px}
+  .m3-tag span{display:none}
+  .m3-help{top:60px;left:50%;margin:0;transform:translateX(-50%);white-space:nowrap;font-size:10px}
+}
+/* Contact: the same landscape at eye level, behind the words */
+.st-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:.8;-webkit-mask-image:linear-gradient(transparent 28%,#000 72%);mask-image:linear-gradient(transparent 28%,#000 72%)}
+.js .world.far .st-art{display:none}
+html.list .st-art{display:none}
+.js .contact .btn:not(.solid){background:rgba(12,15,17,.88)}
+.js .contact .foot{width:fit-content;margin:18px auto 0;padding:6px 12px;gap:2px 24px;text-wrap:balance;border-radius:4px;background:rgba(12,15,17,.8)}
+.pp-art{position:absolute;right:0;bottom:0;width:36%;height:auto;aspect-ratio:3/2;pointer-events:none}
+@media (max-width:1099px),(max-height:760px){.pp-art{display:none}}
+
+/* ---------- small-screen fixes ---------- */
+/* demo titles and status lines keep a dark strip behind them, so they never tangle with the drawing */
+@media (max-width:1240px){
+  .js .hub .sheet figcaption{background:linear-gradient(rgba(14,17,20,.94),rgba(14,17,20,.72) 34px,transparent 58px),linear-gradient(0deg,rgba(14,17,20,.94),rgba(14,17,20,.72) 26px,transparent 46px)}
+}
+@media (max-width:820px){.js .hub .sheet:not([data-task=map]) figcaption{padding:9px 9px;column-gap:7px}.js .hub .sheet:not([data-task=map]) figcaption b{font-size:12px}.js .hub .sheet .status{font-size:10px}}
+/* the room bar fades where it scrolls on, instead of cutting a name in half */
+@media (max-width:1000px){.tour-rooms{padding-right:22px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}}
+html.list .hub .cta{flex-wrap:wrap}
+.js .contact .foot{background:rgba(12,15,17,.94)}
+/* a phone on its side: words and drawing next to each other */
+@media (max-width:820px) and (min-width:600px) and (max-height:500px){
+  .js:not(.list) .world .station:not(.hub,.papers,.contact) .st-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}
+}
+@media (max-height:500px){.m3-help{display:none}.m3-tag{padding:3px 7px 4px}.m3-tag b{font-size:11px}}
+/* Contact: the words sit above the landscape, not on it */
+.js:not(.list) .contact .st-in::after{content:"";flex:0 1 22%}
+.js .contact .cta{margin-top:30px}
+.js .contact .foot{margin-top:14px}
+.st-art{-webkit-mask-image:linear-gradient(transparent 42%,#000 74%);mask-image:linear-gradient(transparent 42%,#000 74%)}
+.m3-tag i{color:#cfc9c0}
+@media (min-width:821px) and (max-width:1240px){.js .contact .mega{font-size:6.6vw}}
+@media (max-width:820px){.js:not(.list) .contact .st-in::after{flex-basis:12%}}
