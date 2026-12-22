@@ -317,7 +317,7 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
   function size(force) {
     const cs = getComputedStyle(document.documentElement), w = innerWidth, h = innerHeight;
     if (!force && w === W && h === H) return;
-    W = w; H = h; tall = W / H < 0.95; inset = { t: H < 500 ? 56 : 62, b: (parseFloat(cs.getPropertyValue('--bot')) || 96) - (tall ? 10 : 8) };
+    W = w; H = h; tall = W / H < 0.95; inset = { t: H < 500 ? 56 : tall ? 104 : 92, b: (parseFloat(cs.getPropertyValue('--bot')) || 96) - (tall ? 10 : 8) };
     camera.aspect = W / H; camera.updateProjectionMatrix();
     arrange(); fit(); offset(); px();
     if (!tween) Object.assign(cam, home);
@@ -428,13 +428,13 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
 
   api = {
     poke, hover, get hot() { return hot; }, get isOpen() { return open_; },
-    // pull back out of a room; covered() runs once the scene hides the page
-    open(from, covered) {
+    // pull back out of a room; covered() runs once the scene hides the page. still: just fade in on the whole map
+    open(from, covered, still) {
       size(); root.hidden = false; root.classList.remove('leave'); busy = true; open_ = true; hover(null);
       Object.assign(look, { yaw: 0, el: 0, zoom: 1, x: 0, z: 0 }); Object.assign(ptr, { x: 0, y: 0, px: 0, py: 0 });
       void root.offsetWidth; root.classList.add('show');
       const end = () => { busy = false; root.classList.add('ready'); };
-      if (reduce) { Object.assign(cam, home); covered(); end(); poke(); return; }
+      if (reduce || still) { tween = null; Object.assign(cam, home); slow = frames = 0; covered(); end(); poke(); return; }
       Object.assign(cam, close(from, 5, 0.34)); slow = frames = 0; last = performance.now(); since = 0;
       setTimeout(covered, 380);
       tween = { from: { ...cam }, to: wantCam, t0: last + 160, ms: 1900, midAt: 0.72, mid: () => root.classList.add('ready'), done: end };

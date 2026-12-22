@@ -458,7 +458,7 @@
      flat map in this file is used instead. */
   let m3 = null, m3load = null;
   function load3d() {
-    return (m3load ||= import('./map3d.js?v=7').then((m) => {
+    return (m3load ||= import('./map3d.js?v=8').then((m) => {
       m3 = m.create({
         rooms: STEPS.map((pl) => {
           const st = byPlace[pl], face = st.querySelector('.st-face span'), b = st.querySelector('.st-key b'), sp = st.querySelector('.st-key span');
@@ -486,14 +486,33 @@
   }
   let diving = false;
   function enter3d(pl, then) {
+    if (booting) { endBoot(pl); then?.(); return; }
     if (diving) return;
     diving = true; heading = pl; chrome();
     m3.enter(pl, () => {
-      mode = 'path'; p = target = ROOMS[STEPS.indexOf(pl)].a; snapped = true;
-      root.classList.remove('m3-open'); world.inert = false;
-      place(); zoomVar(true); here?.classList.remove('here'); here = null; heading = null; settle(); chrome();
-    }, () => { diving = false; then?.(); });
+      land(pl);
+    }, () => { diving = false; dispatchEvent(new Event('map:closed')); then?.(); });
   }
+  function land(pl) {   // show the page again, at a room
+    mode = 'path'; p = target = ROOMS[STEPS.indexOf(pl)].a; snapped = true;
+    root.classList.remove('m3-open'); world.inert = false;
+    place(); zoomVar(true); here?.classList.remove('here'); here = null; heading = null; settle(); chrome();
+  }
+  // Opening the site without a room in the link: straight onto the map. The rooms stay hidden while it
+  // loads; without WebGL, on a very slow connection, or if a room is picked first, the page shows instead.
+  let booting = false;
+  function boot3d() {
+    booting = true; mode = 'three'; world.inert = true; world.classList.add('far'); chrome();
+    const late = setTimeout(() => endBoot('now'), 8000);
+    load3d().then((ok) => {
+      clearTimeout(late);
+      if (!booting) return;
+      if (!ok) { endBoot('now'); return; }
+      booting = false; root.classList.remove('m3-boot');
+      m3.open('now', () => {}, true);
+    });
+  }
+  function endBoot(pl) { if (booting) { booting = false; root.classList.remove('m3-boot'); land(pl); } }
   addEventListener('load', () => (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(() => load3d(), { timeout: 4000 }));
 
   /* ---------- go somewhere ---------- */
@@ -685,7 +704,7 @@
     if (document.querySelector('dialog[open], .kbar.open, .kbar[open]')) return;
     if (e.target.closest?.('input, textarea, select, [contenteditable], [role=tablist]')) return;
     const k = e.key, big = e.shiftKey ? 3 : 1, H = screenH();
-    if (mode === 'three') {   // arrows walk the highlight from room to room; Enter goes in
+    if (mode === 'three' && m3?.isOpen) {   // arrows walk the highlight from room to room; Enter goes in
       const i = STEPS.indexOf(m3.hot || lastPlace), L = STEPS.length;
       if (k === 'ArrowRight' || k === 'ArrowDown') m3.hover(STEPS[(i + 1) % L]);
       else if (k === 'ArrowLeft' || k === 'ArrowUp') m3.hover(STEPS[(i - 1 + L) % L]);
@@ -735,8 +754,8 @@
     const b = mk('tour-room', ''); b.dataset.room = pl;
     const t = document.createElement('b'); t.textContent = LABEL[pl] || pl; b.append(t);
     b.addEventListener('click', () => go(pl));
-    b.addEventListener('pointerenter', () => { if (mode === 'three' && !diving) m3.hover(pl); });
-    b.addEventListener('pointerleave', () => { if (mode === 'three' && !diving) m3.hover(null); });
+    b.addEventListener('pointerenter', () => { if (mode === 'three' && !diving) m3?.hover(pl); });
+    b.addEventListener('pointerleave', () => { if (mode === 'three' && !diving) m3?.hover(null); });
     const prev = STEPS[STEPS.indexOf(pl) - 1];
     if (prev && GROUP[prev] !== GROUP[pl]) b.classList.add('grp');   // a thin divider between groups
     strip.append(b);
@@ -883,4 +902,5 @@
     place();
   }
   sense(); chrome(); progress();
+  if (root.classList.contains('m3-boot')) { if (location.hash.length < 2) boot3d(); else root.classList.remove('m3-boot', 'm3-open'); }
 })();

@@ -28,8 +28,12 @@
   try { if (v) localStorage.setItem('view', v); else v = localStorage.getItem('view'); } catch (e) {}
   const weak = (navigator.connection && navigator.connection.saveData) || (navigator.deviceMemory && navigator.deviceMemory <= 2) || !('IntersectionObserver' in window);
   if (v === 'list' || (!v && weak)) d.classList.add('list');
+  else if (location.hash.length < 2) {   // no room in the link: open on the 3D map, with the rooms hidden until it's up (map.js)
+    d.classList.add('m3-boot', 'm3-open');
+    setTimeout(() => { if (d.classList.contains('m3-boot')) d.classList.remove('m3-boot', 'm3-open'); }, 12000);   // in case map.js never runs
+  }
 })()</script>
-<link rel="stylesheet" href="style.css?v=83">
+<link rel="stylesheet" href="style.css?v=84">
 <!-- import map must come before any module preload, or Firefox ignores it -->
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 <link rel="modulepreload" href="vendor/three/build/three.module.min.js">
@@ -45,6 +49,10 @@
     <button type="button" class="kbar-btn" data-kbar aria-label="Open the command menu"><span>Search</span><kbd>⌘K</kbd></button>
   </nav>
 </header>
+
+<div class="m3-intro">
+  <p>Notre Dame CS student teaching robots to <em>map a room</em>, then drive it.</p>
+</div>
 
 <main id="top" class="map">
   <div class="world" id="world">
@@ -354,10 +362,10 @@
   </ol>
 </nav>
 
-<script src="main.js?v=39" defer></script>
+<script src="main.js?v=40" defer></script>
 <script src="palette.js?v=4" defer></script>
 <script src="details.js?v=3" defer></script>
-<script src="map.js?v=41" defer></script>
+<script src="map.js?v=42" defer></script>
 <script type="module" src="hero3d.js?v=45"></script>
 </body>
 </html>
