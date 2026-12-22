@@ -19,6 +19,19 @@
   const svg = document.getElementById('route');
   const LABEL = { ...NAME, now: 'Home' };
   const setView = (v) => { try { localStorage.setItem('view', v); } catch {} location.replace(location.pathname + location.hash); };
+  const ICON = {
+    map: '<svg class="ic ic-map" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4"/><path d="M10 2h4v4"/><path d="M14 10v4h-4"/><path d="M6 14H2v-4"/></svg>',
+    list: '<svg class="ic ic-list" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12"/><path d="M2 8h12"/><path d="M2 12h12"/></svg>',
+  };
+  // the highlight in the room bar: one element that glides to the room you're in (or heading to)
+  function glider(strip) {
+    const g = document.createElement('i');
+    g.className = 'tour-glide'; g.setAttribute('aria-hidden', 'true'); strip.prepend(g);
+    let on = null;
+    const put = () => { g.style.opacity = on ? 1 : 0; if (on) { g.style.width = on.offsetWidth + 'px'; g.style.transform = `translateX(${on.offsetLeft}px)`; } };
+    new ResizeObserver(put).observe(strip); document.fonts?.ready.then(put);
+    return (chip) => { on = chip || null; put(); };
+  }
   const viewBtn = (cls, html, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = html; b.setAttribute('aria-label', label); b.addEventListener('click', fn); return b; };
 
   // each room's headline number, shown beside its name on the whole map; and a plain face
@@ -55,8 +68,9 @@
       b.addEventListener('click', () => byPlace[pl].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }));
       strip.append(b); chips[pl] = b;
     }
-    bar.append(strip, viewBtn('tour-map', '<i aria-hidden="true">⌖</i><span>Map view</span>', 'Switch to the map view', () => setView('map')));
+    bar.append(strip, viewBtn('tour-map', ICON.map + '<span>Map view</span>', 'Switch to the map view', () => setView('map')));
     document.body.append(bar);
+    const glideBar = glider(strip);
     document.getElementById('maphint')?.remove();
     const vis = new Set();
     let cur = null;
@@ -68,7 +82,7 @@
       for (const e of es) if (e.isIntersecting) {
         const pl = e.target.dataset.place;
         if (pl === cur) continue;
-        chips[cur]?.removeAttribute('aria-current'); cur = pl; chips[pl].setAttribute('aria-current', 'location');
+        chips[cur]?.removeAttribute('aria-current'); cur = pl; chips[pl].setAttribute('aria-current', 'location'); glideBar(chips[pl]);
         stations.forEach((st) => st.classList.toggle('here', st === e.target));
         dispatchEvent(new CustomEvent('map:here', { detail: { place: pl } }));
         if (strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: chips[pl].offsetLeft - (strip.clientWidth - chips[pl].offsetWidth) / 2, behavior: 'smooth' });
@@ -438,7 +452,9 @@
   }
 
   /* ---------- go somewhere ---------- */
+  let heading = null;
   function go(pl, focusEl) {
+    heading = null;
     if (pl !== 'now') hideHint();
     if (pl === 'all') { toFree(); flyTo(overview()); return; }
     const i = STEPS.indexOf(pl);
@@ -446,7 +462,7 @@
     if (focusEl && focusEl !== byPlace[pl]) { reveal(focusEl, true); return; }
     // fly straight there (no walking past the rooms in between)
     const q = p - wrap(p) + ROOMS[i].a;
-    if (mode !== 'path' || Math.abs(wrap(p) - ROOMS[i].a) > 1) toPath(q);
+    if (mode !== 'path' || Math.abs(wrap(p) - ROOMS[i].a) > 1) { heading = pl; toPath(q); chrome(); }
   }
   function reveal(el, flash) {   // bring something inside a room on screen
     const st = el.closest('.station');
@@ -652,7 +668,7 @@
   const mk = (cls, html, label) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = html; if (label) b.setAttribute('aria-label', label); return b; };
   const tPrev = mk('tour-prev', '<i aria-hidden="true">←</i>', 'Previous room');
   const tNext = mk('tour-next', '<i aria-hidden="true">→</i>', 'Next room');
-  const tMap = mk('tour-map', '<i aria-hidden="true">⤢</i><span>Map</span>', 'See the whole map');
+  const tMap = mk('tour-map', ICON.map + '<span>Map</span>', 'See the whole map');
   const strip = document.createElement('div');
   strip.className = 'tour-rooms';
   const chips = Object.fromEntries(STEPS.map((pl) => {
@@ -666,9 +682,10 @@
   }));
   const tProg = document.createElement('i');
   tProg.className = 'tour-prog'; tProg.setAttribute('aria-hidden', 'true');
-  const tList = viewBtn('tour-list', '<i aria-hidden="true">☰</i><span>List</span>', 'Switch to a plain list view', () => setView('list'));
+  const tList = viewBtn('tour-list', ICON.list + '<span>List</span>', 'Switch to a plain list view', () => setView('list'));
   tour.append(strip, tMap, tList);   // no previous / next or progress: the rooms aren't a sequence
   document.body.append(tour);
+  const glideBar = glider(strip);
   let lastPlace = 'now', lastProg = -1, lastChip = null;
   function progress() {
     const f = LEN ? wrap(p) / LEN : 0;
@@ -689,13 +706,14 @@
   function togglePlaces() {}
 
   function chrome() {   // light up where you are in the room bar
-    const pl = inRoom() || (mode === 'path' ? lastPlace : null);
+    const going = anim ? heading : null;   // mid-flight: already show where you're headed
+    const pl = going || inRoom() || (mode === 'path' ? lastPlace : null);
     if (pl) lastPlace = pl;
-    const on = mode === 'path' ? chips[pl] : null;
+    const on = going || mode === 'path' ? chips[pl] : null;
     if (on !== lastChip) {
       lastChip?.removeAttribute('aria-current');
       on?.setAttribute('aria-current', 'location');
-      lastChip = on;
+      lastChip = on; glideBar(on);
       if (on && strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
     }
     tMap.querySelector('span').textContent = mode === 'path' ? 'Map' : 'Back';

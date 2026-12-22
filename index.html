@@ -29,7 +29,7 @@
   const weak = (navigator.connection && navigator.connection.saveData) || (navigator.deviceMemory && navigator.deviceMemory <= 2) || !('IntersectionObserver' in window);
   if (v === 'list' || (!v && weak)) d.classList.add('list');
 })()</script>
-<link rel="stylesheet" href="style.css?v=71">
+<link rel="stylesheet" href="style.css?v=75">
 <!-- import map must come before any module preload, or Firefox ignores it -->
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 <link rel="modulepreload" href="vendor/three/build/three.module.min.js">
@@ -42,7 +42,7 @@
   <nav>
     <a href="assets/Charlie_Hsu_Resume.pdf">Resume</a>
     <a href="mailto:chsu2@nd.edu">Email</a>
-    <button type="button" class="kbar-btn" data-kbar aria-label="Open the command menu"><kbd>⌘K</kbd></button>
+    <button type="button" class="kbar-btn" data-kbar aria-label="Open the command menu"><span>Search</span><kbd>⌘K</kbd></button>
   </nav>
 </header>
 
@@ -60,9 +60,9 @@
         <p class="hero-line rise">Right now I'm teaching a robot to <em>map a room</em>, then drive it.</p>
         <p class="seeking"><b>Status</b> Looking for robotics and ML internships for summer 2027.</p>
         <div class="cta rise">
-          <a class="btn solid" href="#w-xlerobot" data-go="xlerobot">See the XLeRobot →</a>
-          <a class="btn" href="https://github.com/Plaqard">GitHub</a>
-          <a class="btn" href="https://www.linkedin.com/in/charlie-hsu/">LinkedIn</a>
+          <a class="btn solid" href="#w-xlerobot" data-go="xlerobot">See the XLeRobot<i class="ar" aria-hidden="true" data-a="→"></i></a>
+          <a class="btn" href="https://github.com/Plaqard">GitHub<i class="ar" aria-hidden="true" data-a="↗"></i></a>
+          <a class="btn" href="https://www.linkedin.com/in/charlie-hsu/">LinkedIn<i class="ar" aria-hidden="true" data-a="↗"></i></a>
         </div>
       </div>
       <dl class="titleblock" aria-hidden="true">
@@ -108,8 +108,8 @@
         <p class="note">The drawn route illustrates a planned path through free space; it isn't a logged run.</p>
       </div>
       <figure class="st-vis">
-        <canvas id="map" width="1090" height="582" aria-hidden="true" data-more="xlerobot" data-step="1"></canvas><button type="button" class="vis-more" data-more="xlerobot" data-step="1">How it was mapped</button>
-        <figcaption>First RTAB-Map room map, 0.05 m per cell. Route is illustrative.</figcaption>
+        <button type="button" class="vis-more" data-more="xlerobot" data-step="1">How it was mapped</button>
+        <canvas id="map" width="1090" height="582" aria-hidden="true" data-more="xlerobot" data-step="1"></canvas>        <figcaption>First RTAB-Map room map, 0.05 m per cell. Route is illustrative.</figcaption>
       </figure>
       </div>
     </section>
@@ -123,6 +123,7 @@
         <ol class="pipeline"><li>Python</li><li>C++</li><li>YOLOv8</li><li>Jetson</li></ol>
       </div>
       <figure class="st-vis">
+        <button type="button" class="vis-more" data-more="rover">Explore the vision pipeline</button>
         <div class="vis hud" aria-hidden="true" data-more="rover">
             <svg viewBox="0 0 320 220" aria-hidden="true">
               <defs>
@@ -158,7 +159,6 @@
                 <path d="M154 110 h12 M160 104 v12" stroke="#ece8e1" stroke-opacity=".5"/></g>
             </svg>
           </div>
-          <button type="button" class="vis-more" data-more="rover">Explore the vision pipeline</button>
         <figcaption>Hammer detection on the rover camera feed (illustrative)</figcaption>
       </figure>
       </div>
@@ -173,6 +173,7 @@
         <ol class="pipeline"><li>Python</li><li>JavaScript</li><li>Digistar</li></ol>
       </div>
       <figure class="st-vis">
+        <button type="button" class="vis-more" data-more="theater">Explore the wrapper</button>
         <div class="vis domevis" aria-hidden="true" data-more="theater">
             <svg viewBox="0 0 320 220" aria-hidden="true">
               <defs><clipPath id="domeclip"><circle cx="102" cy="110" r="88"/></clipPath>
@@ -192,7 +193,6 @@
               <text x="254" y="160" class="cap" text-anchor="middle">live scene → Python object</text>
             </svg>
           </div>
-          <button type="button" class="vis-more" data-more="theater">Explore the wrapper</button>
         <figcaption>Live Digistar scene entities as Python objects (illustrative)</figcaption>
       </figure>
       </div>
@@ -207,6 +207,7 @@
         <div class="stat"><b class="accent">−40.2%</b><span>agent context consumption</span></div>
       </div>
       <figure class="st-vis">
+        <button type="button" class="vis-more" data-more="nist">Explore the agent flow</button>
         <div class="vis nistvis" aria-hidden="true" data-more="nist">
             <svg class="yaba" viewBox="0 0 320 196" role="img" aria-label="A user asks an AI agent; the agent calls the MCP server, which goes through yabadaba, one database API, to MongoDB, CDCS and local-directory databases, and results flow back.">
               <g class="ln" fill="none" stroke="#5a5e64" stroke-width="1.2">
@@ -228,7 +229,6 @@
             </svg>
             <div class="meter hot" data-more="nist" data-step="4"><label>context</label><div><i></i></div><b><span class="m0">100%</span><span class="m1">59.8%</span></b></div>
           </div>
-          <button type="button" class="vis-more" data-more="nist">Explore the agent flow</button>
         <figcaption>User → agent → MCP → yabadaba → many databases, and back</figcaption>
       </figure>
       </div>
@@ -247,6 +247,7 @@
         <p class="xlinks"><a class="xlink" href="#pub-microneedles">Paper →</a><a class="xlink" href="#pub-fiberpro">Preprint →</a></p>
       </div>
       <figure class="st-vis">
+        <button type="button" class="vis-more" data-more="huibin">Explore the network</button>
         <div class="vis cnn" aria-hidden="true" data-more="huibin">
             <div class="tiles hot" data-more="huibin" data-step="0"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><u class="hlbox"></u></div>
             <div class="axis-lab"><span>0 h</span><span>storage time</span><span>72 h</span></div>
@@ -256,7 +257,6 @@
               <div class="hot" data-more="huibin" data-step="3"><label>storage time</label><b>±1.4 h</b><em>MAE over 72 h</em></div>
             </div>
           </div>
-          <button type="button" class="vis-more" data-more="huibin">Explore the network</button>
         <figcaption>Samples across the 72 h window, scored by one network with two heads</figcaption>
       </figure>
       </div>
@@ -272,11 +272,11 @@
         <p class="xlinks"><a class="xlink" href="#pub-mipr">Paper →</a></p>
       </div>
       <figure class="st-vis">
+        <button type="button" class="vis-more" data-more="nycu">Explore the study</button>
         <div class="vis fpsvis" aria-hidden="true" data-more="nycu" data-step="1">
             <div class="cell"><div class="view"><canvas class="fpscan" data-fps="72" data-mode="splat" width="240" height="240"></canvas></div><b class="accent">72 FPS</b><label>3D Gaussian Splatting</label></div>
             <div class="cell"><div class="view"><canvas class="fpscan" data-fps="9" data-mode="mesh" width="240" height="240"></canvas></div><b>9 FPS</b><label>Mesh</label></div>
           </div>
-          <button type="button" class="vis-more" data-more="nycu">Explore the study</button>
         <figcaption>The same object rendered at each measured frame rate</figcaption>
       </figure>
       </div>
@@ -285,7 +285,7 @@
     <section class="station papers" id="publications" data-place="papers" aria-labelledby="h-papers">
       <p class="st-tag" aria-hidden="true"><b>Papers</b><span>3 publications</span></p>
       <div class="st-in">
-      <p class="kicker">Publications</p>
+      <p class="num">Publications</p>
       <h2 class="big" id="h-papers">Papers.</h2>
       <ol class="pubs">
       <li id="pub-microneedles">
@@ -308,10 +308,14 @@
       </li>
     </ol>
       <div class="edu">
-      <p class="kicker">Education</p>
+      <p class="num">Education</p>
       <h4>University of Notre Dame</h4>
       <p>B.S. Computer Science · expected December 2028</p>
-      <p class="skills"><b>Languages</b> Python, C, C++, C#, Swift, R · <b>ML</b> PyTorch, TensorFlow, OpenCV, YOLOv8 · <b>Robotics</b> ROS 2, NVIDIA Jetson, Unity</p>
+      <dl class="skills">
+        <div><dt>Languages</dt><dd><span>Python</span><span>C</span><span>C++</span><span>C#</span><span>Swift</span><span>R</span></dd></div>
+        <div><dt>ML</dt><dd><span>PyTorch</span><span>TensorFlow</span><span>OpenCV</span><span>YOLOv8</span></dd></div>
+        <div><dt>Robotics</dt><dd><span>ROS 2</span><span>NVIDIA Jetson</span><span>Unity</span></dd></div>
+      </dl>
     </div>
       </div>
     </section>
@@ -321,10 +325,11 @@
       <div class="st-in">
       <h2 class="mega" id="h-contact">Let's build<br>something that <span class="accent">moves.</span></h2>
       <div class="cta">
-      <a class="btn solid" href="mailto:chsu2@nd.edu">Email</a>
-      <a class="btn" href="https://github.com/Plaqard">GitHub</a>
-      <a class="btn" href="https://www.linkedin.com/in/charlie-hsu/">LinkedIn</a>
-      <a class="btn" href="assets/Charlie_Hsu_Resume.pdf">Resume</a>
+      <a class="btn solid" href="mailto:chsu2@nd.edu">Email<i class="ar" aria-hidden="true" data-a="→"></i></a>
+      <button type="button" class="btn copy" data-copy="chsu2@nd.edu"><span class="cp"><span>Copy address</span><span aria-hidden="true">Copied ✓</span></span></button>
+      <a class="btn" href="https://github.com/Plaqard">GitHub<i class="ar" aria-hidden="true" data-a="↗"></i></a>
+      <a class="btn" href="https://www.linkedin.com/in/charlie-hsu/">LinkedIn<i class="ar" aria-hidden="true" data-a="↗"></i></a>
+      <a class="btn" href="assets/Charlie_Hsu_Resume.pdf">Resume<i class="ar" aria-hidden="true" data-a="↓"></i></a>
     </div>
       <p class="foot"><span>© 2026 Charlie Hsu · Updated December 2026</span> 
   <span>Built by hand. Map by RTAB-Map.</span> </p>
@@ -349,10 +354,10 @@
   </ol>
 </nav>
 
-<script src="main.js?v=34" defer></script>
-<script src="palette.js?v=3" defer></script>
-<script src="details.js?v=2" defer></script>
-<script src="map.js?v=33" defer></script>
+<script src="main.js?v=35" defer></script>
+<script src="palette.js?v=4" defer></script>
+<script src="details.js?v=3" defer></script>
+<script src="map.js?v=34" defer></script>
 <script type="module" src="hero3d.js?v=45"></script>
 </body>
 </html>

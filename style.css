@@ -32,9 +32,6 @@ h1,h2,h3,h4{font-family:var(--display);margin:0;font-weight:700}
 
 /* buttons */
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px}
-.btn{display:inline-block;padding:12px 24px;border-radius:4px;border:1px solid rgba(255,255,255,.18);text-decoration:none;font-weight:500;font-size:15px;transition:transform .3s var(--ease),border-color .2s,background .2s}
-.btn:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.45)}
-.btn.solid{background:var(--accent);border-color:var(--accent);color:#111214}
 
 /* blueprint title block */
 .titleblock{position:relative;flex:none;z-index:2;display:grid;grid-template-columns:repeat(3,auto);margin:0;border:1.5px solid rgba(236,232,225,.75);background:rgba(17,18,20,.7);font:500 10px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em}
@@ -180,7 +177,6 @@ h1{font-size:clamp(56px,8.6vw,128px);line-height:.9;letter-spacing:-.035em;font-
 .cell b{margin-top:12px;font:800 22px/1 var(--display)}
 .cell label{margin-top:6px;font:500 10px/1.3 var(--mono);color:var(--muted);text-align:center}
 .xlinks{margin-top:28px!important}
-.skills{color:var(--muted);font-size:15px;margin-top:20px!important}.skills b{color:var(--fg);font-weight:600}
 .num{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 28px}
 .chapter h3{font-size:clamp(44px,5.6vw,84px);line-height:.95;letter-spacing:-.045em;font-weight:800;margin-bottom:28px}
 .chapter p{font-size:clamp(17px,1.4vw,20px);color:var(--muted);max-width:26em;margin:0}
@@ -193,7 +189,6 @@ h1{font-size:clamp(56px,8.6vw,128px);line-height:.9;letter-spacing:-.035em;font-
 .note{font-size:13px!important;margin-top:32px!important}
 .pipeline{list-style:none;padding:0;margin:40px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
 .pipeline li{white-space:nowrap;padding:8px 14px;border:1px solid var(--line);border-radius:4px;background:var(--bg2)}
-.pipeline li:not(:last-child)::after{content:"→";margin-left:16px;margin-right:-6px;color:var(--accent)}
 
 .edu{margin-top:40px}
 .edu h4{font-size:clamp(22px,2.2vw,30px);letter-spacing:-.025em;font-weight:700}
@@ -280,9 +275,6 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
 @media (max-width:820px),(pointer:coarse){.kbar-btn{display:none}}
 
 /* ---------- click to learn more: triggers ---------- */
-.more{display:inline-flex;width:fit-content;align-self:flex-start;align-items:center;gap:8px;margin-top:28px;padding:10px 16px;border:1px solid var(--accent);border-radius:4px;background:transparent;color:var(--accent);font:600 14px/1 var(--text);cursor:pointer;transition:background .2s,color .2s,transform .3s var(--ease)}
-.more:hover{background:var(--accent);color:#111214;transform:translateY(-2px)}
-.more span{transition:transform .3s var(--ease)}.more:hover span{transform:translateX(3px)}
 .chapter .more+.pipeline,.chapter .more+.stats,.chapter .more+.stat{margin-top:28px}
 .pipeline li:has(button){padding:0;border:0;background:none}
 .pipeline button{padding:8px 14px;border:1px solid var(--line);border-radius:4px;background:var(--bg2);color:var(--fg);font:inherit;cursor:pointer;transition:border-color .2s,color .2s}
@@ -298,10 +290,6 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
 .st-vis .vis:hover .hot{opacity:.75}
 .st-vis .vis .hot:hover{opacity:1;filter:drop-shadow(0 0 6px rgba(255,106,61,.85))}
 div.hot:hover{outline:1px dashed var(--accent);outline-offset:3px}
-.vis-more{position:absolute;right:10px;top:10px;z-index:2;padding:6px 10px;border:1px solid rgba(255,106,61,.7);border-radius:3px;background:rgba(17,18,20,.85);color:var(--accent);font:500 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s}
-.vis-more::before{content:"";display:inline-block;width:6px;height:6px;margin-right:7px;border-radius:50%;background:var(--accent);vertical-align:1px;animation:blink 3.6s ease-in-out infinite}
-.vis-more:hover{background:var(--accent);color:#111214}
-.vis-more:hover::before{background:#111214}
 
 /* ---------- click to learn more: the detail sheet ---------- */
 .detail{position:fixed;inset:0 0 0 auto;width:min(580px,100vw);max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-left:1px solid rgba(236,232,225,.16);background:var(--panel);background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:24px 24px;color:var(--fg);box-shadow:-12px 0 40px rgba(0,0,0,.35)}
@@ -637,8 +625,6 @@ body{background-image:radial-gradient(rgba(236,232,225,.11) 1px,transparent 1.3p
 .route .leg{stroke:rgba(255,106,61,.8)}
 .route .branch{stroke:rgba(236,232,225,.28)}
 .route .door{fill:var(--bg)}
-.btn{border-color:rgba(236,232,225,.22)}
-.btn.solid{background:var(--accent);border-color:var(--accent);color:#111214}
 .detail{background-image:radial-gradient(rgba(236,232,225,.07) 1px,transparent 1.3px);background-size:24px 24px}
 
 /* ---- the opening room: big name on the left, the robots filling the right ---- */
@@ -763,8 +749,6 @@ html,body{background-color:var(--bg)}
 /* the floor: dots plus a faint cyan survey grid */
 .floor{background-image:radial-gradient(rgba(236,232,225,.13) 1px,transparent 1.3px),radial-gradient(rgba(236,232,225,.045) 1px,transparent 1.3px),linear-gradient(rgba(95,212,224,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(95,212,224,.075) 1px,transparent 1px);background-size:120px 120px,24px 24px,120px 120px,120px 120px}
 /* fine scan lines over everything, drawn once */
-.js body::after{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
-html.js:has(.world.far) body::after{display:none}   /* no scan lines over the whole map */
 
 /* rooms: hairline instrument frames with corner brackets */
 .js .world .station{border:1px solid var(--hud-line);box-shadow:0 30px 60px -24px rgba(0,0,0,.7);
@@ -849,4 +833,134 @@ html.list .cta{flex-wrap:wrap}
   .js .world.far .st-face{font-size:min(110px,calc(7px / var(--s,1)));padding:0 6%}
   .st-face b{display:none}
   .js .world.far .st-tag{scale:max(1,calc(.45 / var(--s,1)))}
+}
+
+/* =====================================================================
+   Buttons: one family. Colour sweeps in from the left and out to the
+   right, the arrow rolls through, and a press dips. Nothing loops; every
+   move answers a pointer, a key or a tap.
+   ===================================================================== */
+.btn,.more,.vis-more,.dt-nav,.pipeline button,.dt-flow button{position:relative;isolation:isolate;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn,.more,.vis-more,.dt-nav{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:fit-content;text-decoration:none;white-space:nowrap;
+  --edge:rgba(236,232,225,.26);--ink:var(--fg);--fill:var(--fg);--ink2:#111214;
+  border:1px solid var(--edge);border-radius:4px;background:transparent;color:var(--ink);
+  transition:color .25s,border-color .25s,transform .25s var(--ease)}
+.btn{padding:12px 22px;font:500 15px/1.2 var(--text)}
+.btn.solid{--edge:var(--accent);--ink:#111214;--fill:var(--fg);background:var(--accent);font-weight:600}
+.more{align-self:flex-start;margin-top:28px;padding:11px 16px;font:600 14px/1 var(--text);--edge:var(--accent);--ink:var(--accent);--fill:var(--accent)}
+.dt-nav{padding:10px 13px;font:500 13px/1 var(--text);--fill:var(--accent)}
+.btn::before,.more::before,.vis-more::before,.dt-nav::before,.pipeline button::before{content:"";position:absolute;inset:-1px;z-index:-1;background:var(--fill,var(--accent));transform:scaleX(0);transform-origin:100% 50%;transition:transform .45s var(--ease)}
+/* the arrow: one leaves as its twin arrives */
+.ar{position:relative;display:inline-block;width:1em;height:1em;overflow:hidden;font-style:normal;line-height:1;flex:none}
+.ar::before,.ar::after{content:attr(data-a);position:absolute;inset:0;display:grid;place-items:center;transition:transform .45s var(--ease)}
+.ar::after{transform:translate(-110%,0)}
+.ar[data-a="↗"]::after{transform:translate(-110%,110%)}
+.ar[data-a="↓"]::after{transform:translate(0,-110%)}
+@media (hover:hover){
+  :is(.btn,.more,.vis-more,.dt-nav):hover{color:var(--ink2);border-color:var(--fill)}
+  :is(.btn,.more,.vis-more,.dt-nav,.pipeline button):hover::before{transform:none;transform-origin:0 50%}
+  :hover>.ar::before{transform:translate(110%,0)}
+  :hover>.ar[data-a="↗"]::before{transform:translate(110%,-110%)}
+  :hover>.ar[data-a="↓"]::before{transform:translate(0,110%)}
+  :hover>.ar::after{transform:none!important}
+}
+:is(.btn,.more,.vis-more,.dt-nav):focus-visible{color:var(--ink2);border-color:var(--fill)}
+:is(.btn,.more,.vis-more,.dt-nav,.pipeline button):focus-visible::before{transform:none;transform-origin:0 50%}
+:is(.btn,.more,.vis-more,.dt-nav,.pipeline button,.dt-flow button,.dt-close,.tour button,.kbar-btn):active{transform:scale(.96);transition-duration:.08s}
+/* copy: the label rolls over to "Copied" */
+.cp{display:grid;overflow:hidden}
+.cp>span{grid-area:1/1;transition:transform .45s var(--ease)}
+.cp>span+span{transform:translateY(110%);visibility:hidden;transition:transform .45s var(--ease),visibility 0s .45s}
+.copy.done .cp>span:first-child{transform:translateY(-110%)}
+.copy.done .cp>span+span{transform:none;visibility:visible;transition:transform .45s var(--ease)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* tool chips, with their arrows sitting evenly between them */
+.pipeline li{display:flex;align-items:center;gap:8px}
+.pipeline li:not(:last-child)::after{content:"→";color:var(--accent)}
+.pipeline button{border-color:var(--hud-line);background:rgba(95,212,224,.05);transition:color .25s,border-color .25s,transform .25s var(--ease)}
+@media (hover:hover){.pipeline button:hover{color:#111214;border-color:var(--accent)}}
+.dt-flow button{overflow:visible}
+.dt-close{display:grid;place-items:center;transition:transform .4s var(--ease),color .2s,border-color .2s}
+@media (hover:hover){.dt-close:hover{transform:rotate(90deg)}}
+
+/* "Explore ..." is a tab on the artwork's top edge, not a label over the drawing */
+.vis-more{position:absolute;right:0;top:0;z-index:2;translate:0 -100%;padding:7px 11px;font:500 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;border-radius:3px 3px 0 0;border-bottom:0;--edge:var(--hud-line);--ink:var(--hud);--fill:var(--accent)}
+
+/* header: lined up with the rooms, links underline from the left */
+.nav{padding-inline:var(--gx)}
+.nav nav{display:flex;align-items:center;gap:28px}
+.nav nav a,.kbar-btn{margin:0!important}
+.nav nav a{position:relative;padding:6px 0}
+.nav nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--accent);transform:scaleX(0);transform-origin:100% 50%;transition:transform .4s var(--ease)}
+.nav nav a:focus-visible::after{transform:none}
+.kbar-btn{display:flex;align-items:center;gap:10px;padding:5px 6px 5px 11px;border:1px solid var(--hud-line);border-radius:4px;color:var(--muted);font:500 12px/1 var(--mono);letter-spacing:.06em;transition:color .2s,border-color .2s,transform .25s var(--ease)}
+.kbar-btn kbd{font:500 10px/1 var(--mono);padding:4px 6px;border:0;border-radius:2px;background:var(--hud-dim);color:var(--hud)}
+@media (hover:hover){.nav nav a:hover::after{transform:none;transform-origin:0 50%}.kbar-btn:hover{border-color:var(--hud)}}
+@media (max-width:820px),(pointer:coarse){.kbar-btn{display:none}}
+.js:not(.list) .hud-read{right:var(--gx)}
+
+/* room bar: a highlight that glides to where you're going */
+.tour-rooms{position:relative}
+.tour .tour-room{transition:color .25s}
+.tour .tour-room b{position:relative;z-index:1}
+.tour .tour-room[aria-current]::after{content:none}
+.tour .tour-glide{position:absolute;left:0;top:5px;bottom:5px;width:0;opacity:0;pointer-events:none;border-radius:5px;background:linear-gradient(rgba(255,106,61,.2),rgba(255,106,61,.1));box-shadow:inset 0 -2px var(--accent);transition:transform .7s var(--ease),width .7s var(--ease),opacity .3s}
+.tour button:hover i{color:inherit}
+.tour .tour-room:hover{background:none}
+.ic{width:14px;height:14px;fill:none;stroke:var(--accent);stroke-width:1.6;overflow:visible}
+.ic path{transition:transform .4s var(--ease)}
+.ic-list path{transform-origin:2px 50%}
+.ic-list path:nth-child(2){transform:scaleX(.6)}.ic-list path:nth-child(3){transform:scaleX(.8)}
+@media (hover:hover){
+  button:hover>.ic-map path:nth-child(1){transform:translate(-2px,-2px)}button:hover>.ic-map path:nth-child(2){transform:translate(2px,-2px)}
+  button:hover>.ic-map path:nth-child(3){transform:translate(2px,2px)}button:hover>.ic-map path:nth-child(4){transform:translate(-2px,2px)}
+  button:hover>.ic-list path{transform:none}
+}
+
+/* rooms: a lit panel above a darker floor, so the frame reads as a surface */
+.js .world .station{background:
+    linear-gradient(var(--bk),var(--bk)) 0 0/var(--bl) 2px,linear-gradient(var(--bk),var(--bk)) 0 0/2px var(--bl),
+    linear-gradient(var(--bk),var(--bk)) 100% 0/var(--bl) 2px,linear-gradient(var(--bk),var(--bk)) 100% 0/2px var(--bl),
+    linear-gradient(var(--bk),var(--bk)) 0 100%/var(--bl) 2px,linear-gradient(var(--bk),var(--bk)) 0 100%/2px var(--bl),
+    linear-gradient(var(--bk),var(--bk)) 100% 100%/var(--bl) 2px,linear-gradient(var(--bk),var(--bk)) 100% 100%/2px var(--bl),
+    linear-gradient(165deg,#1b1f23,#121518 55%,#101214);background-repeat:no-repeat}
+/* the tag fills with orange as you arrive */
+.st-tag,.station:not(.here) .st-tag,.station.here .st-tag{background:linear-gradient(var(--accent),var(--accent)) 0 0/0 100% no-repeat,rgba(14,16,18,.92);transition:background-size .6s var(--ease),color .3s}
+.station.here .st-tag{background-size:100% 100%,auto}
+.js .world.far .station:hover .st-tag{background-size:100% 100%,auto}
+.js .hub .sheet{border-color:var(--hud-line);background:linear-gradient(rgba(95,212,224,.035),transparent 45%)}
+@media (hover:hover){.js .hub .sheet:hover{border-color:var(--accent)}}
+
+/* type: one size for the small labels, no stray last words */
+.js .world .station :is(.num,.kicker){font:500 12px/1.5 var(--mono);letter-spacing:.12em;color:var(--hud);margin:0 0 14px}
+.st-text p,.stat span,.seeking,.hero-line,.pubs h4{text-wrap:pretty}
+.seeking{text-wrap:balance}
+.js .hub .seeking{margin-top:clamp(14px,2.4vh,22px)}
+.js .st-text>p:not(.num,.note,.xlinks){color:#b5b0a8}
+
+/* papers: bigger, and each row lights up */
+.js .papers .st-in{row-gap:0}
+.js .papers .big{margin-bottom:clamp(10px,2vh,22px)}
+.js .papers .pubs li{position:relative;transition:background .3s}
+.js .papers .pubs li::before{content:"";position:absolute;left:-18px;top:-1px;bottom:0;width:2px;background:var(--accent);transform:scaleY(0);transition:transform .4s var(--ease)}
+@media (hover:hover){.js .papers .pubs li:hover::before{transform:none}.js .papers .pubs li:hover{background:linear-gradient(90deg,rgba(255,106,61,.05),transparent 70%)}}
+.skills{margin:26px 0 0;display:grid;gap:16px}
+.skills dt{font:500 12px/1 var(--mono);color:var(--muted);margin-bottom:8px}
+.skills dd{margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.skills dd span{padding:6px 10px;border:1px solid var(--hud-line);border-radius:3px;font:500 13px/1 var(--text);background:rgba(95,212,224,.05)}
+.nav{padding-block:10px;min-height:52px}
+.tour .tour-room.grp{margin-left:15px}
+.tour .tour-room.grp::before{left:-8px}
+/* the "what this means" hint sits under the number's label instead of reserving room in its last line */
+.stat span{position:relative}
+.stat[data-more] span::after{content:"what this means →";position:absolute;left:0;top:100%;margin-top:3px}
+/* phone: Home's three buttons fit one row without shrinking the room */
+@media (max-width:820px){.hub .btn:not(.solid) .ar{display:none}.js .hub .cta .btn{padding-inline:13px;gap:7px}.contact .cta{gap:10px}}
+/* small laptops: Home's buttons keep their padding, and demo titles get the whole line */
+.btn{flex:none}
+@media (min-width:821px) and (max-width:1240px){
+  .js .hub .btn:not(.solid) .ar{display:none}
+  .js .hub .cta .btn{padding-inline:15px;font-size:14px}
+  .js .hub .sheet:not([data-task=map]) .part{display:none}
 }

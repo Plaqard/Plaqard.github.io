@@ -128,7 +128,7 @@
       links: [{ t: 'Paper: IEEE MIPR 2024', href: '#pub-mipr' }],
     },
   };
-  const ORDER = Object.keys(P);
+  const ORDER = ['xlerobot', 'rover', 'nist', 'huibin', 'nycu', 'theater'];   // grouped by kind, like the room bar
   const NAME = { xlerobot: 'XLeRobot', rover: 'Domer Rover', theater: 'Planetarium', nist: 'NIST', huibin: 'Huibin Lab', nycu: 'NYCU' };
 
   // ---------- the sheet ----------
@@ -277,7 +277,7 @@
     });
     const more = document.createElement('button');
     more.type = 'button'; more.className = 'more'; more.dataset.more = key;
-    more.innerHTML = 'How it works <span aria-hidden="true">→</span>';
+    more.innerHTML = 'How it works<i class="ar" aria-hidden="true" data-a="→"></i>';
     const anchor = ch.querySelector('.pipeline, .stats, .stat, .xlinks') || ch.lastElementChild;
     anchor.before(more);
   });

@@ -4,6 +4,21 @@
   const canvas = document.getElementById('map');
   const near = (k) => document.querySelector(`.station[data-place="${k}"]`)?.classList.contains('near');
 
+  /* copy buttons: the label rolls over to "Copied" and back */
+  document.querySelectorAll('[data-copy]').forEach((b) => {
+    let t = 0;
+    const said = document.createElement('span');
+    said.className = 'sr'; said.setAttribute('role', 'status'); b.after(said);
+    b.addEventListener('click', async () => {
+      const [idle, done] = b.querySelectorAll('.cp > span');
+      try { await navigator.clipboard.writeText(b.dataset.copy); done.textContent = 'Copied ✓'; }
+      catch { done.textContent = b.dataset.copy; }   // no clipboard access: show the address instead
+      said.textContent = done.textContent;
+      b.classList.add('done'); clearTimeout(t);
+      t = setTimeout(() => { b.classList.remove('done'); said.textContent = ''; }, 2400);
+    });
+  });
+
   /* count-up for headline numbers, the first time you arrive in a room */
   const counted = new Set();
   function countUp(ch) {
