@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- made by tools/pages.mjs from details.js; edit the words there -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teaching a robot to find its way · Charlie Hsu</title>
+<meta name="description" content="I built the lab’s XLeRobot Pro and its software, then gave it SLAM and autonomous navigation from a single depth camera, so researchers can deploy vision-language-action (VLA) policies on a robot that knows where it is.">
+<meta name="theme-color" content="#111214">
+<link rel="canonical" href="https://plaqard.github.io/work/xlerobot/">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://plaqard.github.io/work/xlerobot/">
+<meta property="og:title" content="Teaching a robot to find its way">
+<meta property="og:description" content="I built the lab’s XLeRobot Pro and its software, then gave it SLAM and autonomous navigation from a single depth camera, so researchers can deploy vision-language-action (VLA) policies on a robot that knows where it is.">
+<meta property="og:image" content="https://plaqard.github.io/assets/card-xlerobot.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/work/work.css?v=1">
+</head>
+<body style="--c:#ff6a3d">
+<header><a class="me" href="/"><i></i>Charlie Hsu</a><nav><a href="/assets/Charlie_Hsu_Resume.pdf">Resume</a><a href="mailto:chsu2@nd.edu">Email</a></nav></header>
+<main>
+  <p class="meta">Oct 2026 – now · Correll Lab · Notre Dame · Undergraduate Researcher</p>
+  <h1>Teaching a robot to find its way</h1>
+  <p class="lede">I built the lab’s XLeRobot Pro and its software, then gave it SLAM and autonomous navigation from a single depth camera, so researchers can deploy vision-language-action (VLA) policies on a robot that knows where it is.</p>
+  <img src="/assets/card-xlerobot-art.jpg" width="1200" height="500" alt="">
+  <p class="go"><a class="btn" href="/#w-xlerobot">See it on the map</a></p>
+  <dl class="nums"><div><dt>3 weeks</dt><dd><b>to build and bring up the robot</b>An earlier build at the lab’s Boulder site took 6 months.</dd></div><div><dt>5 × 2.5 m</dt><dd><b>first room mapped, 9 Nov 2026</b>Mapped by RTAB-Map, from the robot’s depth camera.</dd></div></dl>
+  <h2>From camera to wheels</h2>
+  <ol class="steps"><li><h3>See: a depth camera</h3><p>A RealSense camera on the robot’s head. Every frame gives a color image and a depth image, how far away each pixel is.</p></li><li><h3>Map and locate: SLAM</h3><p>RTAB-Map matches what the camera sees against what it has seen before, so it builds the room’s map and works out where the robot is on it at the same time.</p></li><li><h3>Plan: Nav2</h3><p>ROS 2’s navigation stack. Given a goal on the map, it plans a path through free space and sends speed commands to the base.</p></li><li><h3>Move: the omniwheel base</h3><p>Omniwheels have rollers around their rims, so the base can drive sideways as well as forward and turn on the spot.</p></li></ol>
+  <h2>What I did</h2>
+  <ul><li>Assembled and deployed the XLeRobot Pro research platform: built the hardware and configured its onboard software (ROS, LeRobot, motor drivers) in 3 weeks, versus 6 months for an earlier build at the lab’s Boulder site.</li><li>Deployed a ROS 2 SLAM and Nav2 navigation stack to map the lab, giving researchers the localization and navigation foundation for VLA policy deployment.</li></ul>
+  <h2>Tools</h2>
+  <p class="tools"><span>ROS 2</span><span>LeRobot</span><span>RTAB-Map</span><span>Nav2</span><span>RealSense</span><span>Motor drivers</span></p>
+  <ul class="links"><li><a href="/#now">Watch the simulated robot at Home, the middle of the map</a></li></ul>
+</main>
+<footer><h2>More work</h2><ul><li style="--c:#ff6a3d"><a href="/work/rover/">Eyes for a rover</a></li><li style="--c:#5fd4e0"><a href="/work/nist/">Agents that read the schema</a></li><li style="--c:#5fd4e0"><a href="/work/food/">How fresh is this food?</a></li><li style="--c:#5fd4e0"><a href="/work/vr/">Is Gaussian Splatting VR’s silver bullet?</a></li><li style="--c:#a99bff"><a href="/work/planetarium/">Python for the planetarium</a></li></ul></footer>
+</body>
+</html>

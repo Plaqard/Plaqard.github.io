@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- made by tools/pages.mjs from details.js; edit the words there -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eyes for a rover · Charlie Hsu</title>
+<meta name="description" content="Eyes for an autonomous rover: a low-latency vision pipeline that runs on the rover itself and finds its target, a hammer.">
+<meta name="theme-color" content="#111214">
+<link rel="canonical" href="https://plaqard.github.io/work/rover/">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://plaqard.github.io/work/rover/">
+<meta property="og:title" content="Eyes for a rover">
+<meta property="og:description" content="Eyes for an autonomous rover: a low-latency vision pipeline that runs on the rover itself and finds its target, a hammer.">
+<meta property="og:image" content="https://plaqard.github.io/assets/card-rover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/work/work.css?v=1">
+</head>
+<body style="--c:#ff6a3d">
+<header><a class="me" href="/"><i></i>Charlie Hsu</a><nav><a href="/assets/Charlie_Hsu_Resume.pdf">Resume</a><a href="mailto:chsu2@nd.edu">Email</a></nav></header>
+<main>
+  <p class="meta">Sep 2026 – now · Domer Rover</p>
+  <h1>Eyes for a rover</h1>
+  <p class="lede">Eyes for an autonomous rover: a low-latency vision pipeline that runs on the rover itself and finds its target, a hammer.</p>
+  <img src="/assets/card-rover-art.jpg" width="1200" height="500" alt="">
+  <p class="go"><a class="btn" href="/#w-rover">See it on the map</a></p>
+  <dl class="nums"><div><dt>8,000+</dt><dd><b>training images</b>Merged from several sources, with their labels reconciled into one set.</dd></div><div><dt>15 FPS</dt><dd><b>best operating point</b>Measured under full system load, alongside the rover’s other onboard programs.</dd></div></dl>
+  <h2>From camera to detection</h2>
+  <ol class="steps"><li><h3>See: a stereo camera</h3><p>The ZED has two lenses a known distance apart, like a pair of eyes; the difference between the two images gives depth.</p></li><li><h3>Tune: a camera settings tester</h3><p>A tool I wrote that benchmarks the ZED’s settings with the rover’s other programs running. 15 FPS came out as the best operating point.</p></li><li><h3>Compute: NVIDIA Jetson</h3><p>A small onboard computer with a GPU, so the ROS vision pipeline runs on the rover rather than on a laptop.</p></li><li><h3>Detect: YOLOv8</h3><p>An object detector. I merged 8,000+ training images from several sources, reconciled their class labels, and fine-tuned it to recognize the rover’s target.</p></li></ol>
+  <h2>What I did</h2>
+  <ul><li>Developed a low-latency ROS vision pipeline on NVIDIA Jetson, including a ZED stereo camera configuration tester, and benchmarked under full system load to select 15 FPS as the best operating point.</li><li>Fine-tuned YOLOv8 on 8,000+ images merged from several sources, first reconciling mismatched class annotations into one consistent label set.</li></ul>
+  <h2>Tools</h2>
+  <p class="tools"><span>Python</span><span>C++</span><span>ROS</span><span>YOLOv8</span><span>NVIDIA Jetson</span><span>ZED</span></p>
+</main>
+<footer><h2>More work</h2><ul><li style="--c:#ff6a3d"><a href="/work/xlerobot/">Teaching a robot to find its way</a></li><li style="--c:#5fd4e0"><a href="/work/nist/">Agents that read the schema</a></li><li style="--c:#5fd4e0"><a href="/work/food/">How fresh is this food?</a></li><li style="--c:#5fd4e0"><a href="/work/vr/">Is Gaussian Splatting VR’s silver bullet?</a></li><li style="--c:#a99bff"><a href="/work/planetarium/">Python for the planetarium</a></li></ul></footer>
+</body>
+</html>

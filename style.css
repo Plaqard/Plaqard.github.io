@@ -1097,3 +1097,4 @@ html.list .hub .cta{flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){.rm-art{animation:none}}
 .tools4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-top:2px}
 .tools4 i{font-style:normal;text-align:center;padding:8px 4px;border:1px solid var(--hud-line);border-radius:3px;color:var(--hud);background:rgba(95,212,224,.05)}
+[tabindex="-1"]:is(h1,h2,h3):focus{outline:0}

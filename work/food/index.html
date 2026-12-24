@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- made by tools/pages.mjs from details.js; edit the words there -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How fresh is this food? · Charlie Hsu</title>
+<meta name="description" content="One network looks at a photo of a food sample and says both how fresh it is and how long it has been stored.">
+<meta name="theme-color" content="#111214">
+<link rel="canonical" href="https://plaqard.github.io/work/food/">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://plaqard.github.io/work/food/">
+<meta property="og:title" content="How fresh is this food?">
+<meta property="og:description" content="One network looks at a photo of a food sample and says both how fresh it is and how long it has been stored.">
+<meta property="og:image" content="https://plaqard.github.io/assets/card-food.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/work/work.css?v=1">
+</head>
+<body style="--c:#5fd4e0">
+<header><a class="me" href="/"><i></i>Charlie Hsu</a><nav><a href="/assets/Charlie_Hsu_Resume.pdf">Resume</a><a href="mailto:chsu2@nd.edu">Email</a></nav></header>
+<main>
+  <p class="meta">Sep 2025 – Oct 2026 · HB Lab · Notre Dame · Undergraduate Researcher</p>
+  <h1>How fresh is this food?</h1>
+  <p class="lede">One network looks at a photo of a food sample and says both how fresh it is and how long it has been stored.</p>
+  <img src="/assets/card-food-art.jpg" width="1200" height="500" alt="">
+  <p class="go"><a class="btn" href="/#exp-huibin">See it on the map</a></p>
+  <dl class="nums"><div><dt>99.5%</dt><dd><b>classification accuracy</b>Share of the 7,226 held-out images given the right freshness class.</dd></div><div><dt>1.4 h</dt><dd><b>storage-time error (MAE)</b>Mean absolute error: on average, the predicted storage time is off by 1.4 hours.</dd></div><div><dt>42,936</dt><dd><b>images in the dataset</b>Collected and cropped by the pipeline.</dd></div></dl>
+  <h2>From photo to two answers</h2>
+  <ol class="steps"><li><h3>Collect: an image pipeline</h3><p>A pipeline that standardized a 42,936-image dataset, automatically cropping each photo to the sample (region-of-interest extraction).</p></li><li><h3>Learn: ResNet-18</h3><p>A convolutional neural network with 18 layers whose skip connections let it train deep without losing the signal. One shared network feeds two heads.</p></li><li><h3>Answer 1: freshness grade</h3><p>The first head sorts the sample into one of 3 freshness classes: 99.5% correct on 7,226 held-out images.</p></li><li><h3>Answer 2: storage time</h3><p>The second head predicts how long the sample has been stored, within 1.4 hours on average.</p></li></ol>
+  <h2>What I did</h2>
+  <ul><li>Trained a multi-task ResNet-18 in PyTorch to grade food freshness into 3 classes: 99.5% accuracy on 7,226 held-out images, and storage time predicted to within 1.4 hours (mean absolute error) from a single photo.</li><li>Designed an image pipeline with automated region-of-interest extraction to standardize a 42,936-image dataset.</li><li>Built an iOS app in Swift with TensorFlow Lite and interactive segmentation. It extracts CIELAB color values from the part of the photo you select, to quantify food degradation with an ordinary phone camera.</li><li>Co-authored a bioRxiv preprint and a manuscript under review, with a related U.S. provisional patent application.</li></ul>
+  <h2>Tools</h2>
+  <p class="tools"><span>PyTorch</span><span>ResNet-18</span><span>Swift</span><span>TensorFlow Lite</span><span>Multi-task learning</span><span>Region-of-interest extraction</span></p>
+  <ul class="links"><li><a href="/#pub-microneedles">Paper: edible microneedles (under review)</a></li><li><a href="/#pub-fiberpro">Preprint: FiberPro 1.0</a></li></ul>
+</main>
+<footer><h2>More work</h2><ul><li style="--c:#ff6a3d"><a href="/work/xlerobot/">Teaching a robot to find its way</a></li><li style="--c:#ff6a3d"><a href="/work/rover/">Eyes for a rover</a></li><li style="--c:#5fd4e0"><a href="/work/nist/">Agents that read the schema</a></li><li style="--c:#5fd4e0"><a href="/work/vr/">Is Gaussian Splatting VR’s silver bullet?</a></li><li style="--c:#a99bff"><a href="/work/planetarium/">Python for the planetarium</a></li></ul></footer>
+</body>
+</html>

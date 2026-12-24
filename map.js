@@ -510,6 +510,7 @@
       if (!ok) { endBoot('now'); return; }
       booting = false; root.classList.remove('m3-boot');
       m3.open('now', () => {}, true);
+      if (said) said.textContent = 'Map of the site. Tab to a room and press Enter, or drive there.';
     });
   }
   function endBoot(pl) { if (booting) { dispatchEvent(new Event('map:up')); booting = false; root.classList.remove('m3-boot'); land(pl); } }
@@ -517,8 +518,23 @@
 
   /* ---------- go somewhere ---------- */
   let heading = null;
+  // From the keyboard, arriving in a room puts the focus on its title, so Tab goes on from there; the
+  // room bar keeps the focus instead, to hop on. Every arrival is announced to screen readers.
+  let byKey = false, focusOn = null;
+  addEventListener('keydown', () => { byKey = true; }, true);
+  addEventListener('pointerdown', () => { byKey = false; }, true);
+  const said = document.getElementById('said'), titleOf = (pl) => byPlace[pl].querySelector('h1, h2, h3');
+  function arrive(pl) {
+    const h = titleOf(pl), t = h.innerText.replace(/\s+/g, ' ').trim();
+    if (said) said.textContent = t === LABEL[pl] || pl === 'now' ? `Home: ${t}` : `${LABEL[pl] || pl}: ${t}`;
+    if (focusOn === pl && !world.inert) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    focusOn = null;
+  }
+  addEventListener('map:here', (e) => { if (e.detail.place !== heading && heading) return; setTimeout(arrive, 0, e.detail.place); });
   function go(pl, focusEl) {
     heading = null;
+    focusOn = byKey && (!focusEl || focusEl === byPlace[pl]) && !document.activeElement?.closest?.('.tour') ? pl : null;
+    if (focusOn && here === byPlace[pl] && mode === 'path') arrive(pl);
     if (pl !== 'now') hideHint();
     if (pl === 'all') {
       load3d().then((ok) => { if (ok) open3d(); else { toFree(); flyTo(overview()); } });
@@ -567,7 +583,6 @@
     if (href.length > 1 && !href.startsWith('#more-') && document.querySelector(href)?.closest('.station')) {
       e.preventDefault();
       mapGo(href);
-      if (a.classList.contains('skip')) document.querySelector(href).querySelector('a,button')?.focus({ preventScroll: true });
     }
   });
 

@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- made by tools/pages.mjs from details.js; edit the words there -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is Gaussian Splatting VR’s silver bullet? · Charlie Hsu</title>
+<meta name="description" content="Which way of storing a 3D object makes VR feel best on a headset? I built the testbed and ran the user study to find out.">
+<meta name="theme-color" content="#111214">
+<link rel="canonical" href="https://plaqard.github.io/work/vr/">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://plaqard.github.io/work/vr/">
+<meta property="og:title" content="Is Gaussian Splatting VR’s silver bullet?">
+<meta property="og:description" content="Which way of storing a 3D object makes VR feel best on a headset? I built the testbed and ran the user study to find out.">
+<meta property="og:image" content="https://plaqard.github.io/assets/card-vr.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/work/work.css?v=1">
+</head>
+<body style="--c:#5fd4e0">
+<header><a class="me" href="/"><i></i>Charlie Hsu</a><nav><a href="/assets/Charlie_Hsu_Resume.pdf">Resume</a><a href="mailto:chsu2@nd.edu">Email</a></nav></header>
+<main>
+  <p class="meta">Dec 2023 – Aug 2024 · NYCU · Hsinchu, Taiwan · Research Assistant</p>
+  <h1>Is Gaussian Splatting VR’s silver bullet?</h1>
+  <p class="lede">Which way of storing a 3D object makes VR feel best on a headset? I built the testbed and ran the user study to find out.</p>
+  <img src="/assets/card-vr-art.jpg" width="1200" height="500" alt="">
+  <p class="go"><a class="btn" href="/#exp-nycu">See it on the map</a></p>
+  <dl class="nums"><div><dt>8×</dt><dd><b>the frame rate of complex meshes, or better</b>72 FPS against 1–9 FPS. Low frame rates in a headset feel jerky and can cause motion sickness.</dd></div><div><dt>99%</dt><dd><b>less storage, at most</b>Which matters on a standalone headset.</dd></div><div><dt>252</dt><dd><b>study sessions</b>12 participants, across four representations and three interaction modes.</dd></div></dl>
+  <h2>How the study worked</h2>
+  <ol class="steps"><li><h3>Four 3D representations</h3><p>The same objects in four 3D representations, including meshes and 3D Gaussian Splatting (3DGS), which draws a scene as millions of small colored blobs.</p></li><li><h3>A VR testbed in Unity</h3><p>I built it. 3DGS held 72 FPS on every object, against 1–9 FPS for complex meshes, and cut storage by up to 99%.</p></li><li><h3>Three ways to move</h3><p>Degrees of freedom: 0 DoF is a fixed view, 3 DoF lets you turn your head, and 6 DoF also lets you move around the object.</p></li><li><h3>The user study</h3><p>252 sessions with 12 participants, comparing the four representations across three ways of moving.</p></li><li><h3>The answer</h3><p>3D Gaussian Splatting earned the best average presence and cybersickness scores in the study.</p></li></ol>
+  <h2>What I did</h2>
+  <ul><li>Ran a 252-session VR user study with 12 participants, comparing four 3D representations across 0, 3 and 6 DoF interaction modes. It led to a first-author paper on presence and cybersickness at IEEE MIPR 2024.</li><li>Created a Unity VR testbed where 3D Gaussian Splatting held 72 FPS on every object (against 1–9 FPS for complex meshes) and cut storage by up to 99%.</li></ul>
+  <h2>Tools</h2>
+  <p class="tools"><span>Unity</span><span>3D Gaussian Splatting</span><span>VR</span></p>
+  <ul class="links"><li><a href="/#pub-mipr">Paper: IEEE MIPR 2024</a></li></ul>
+</main>
+<footer><h2>More work</h2><ul><li style="--c:#ff6a3d"><a href="/work/xlerobot/">Teaching a robot to find its way</a></li><li style="--c:#ff6a3d"><a href="/work/rover/">Eyes for a rover</a></li><li style="--c:#5fd4e0"><a href="/work/nist/">Agents that read the schema</a></li><li style="--c:#5fd4e0"><a href="/work/food/">How fresh is this food?</a></li><li style="--c:#a99bff"><a href="/work/planetarium/">Python for the planetarium</a></li></ul></footer>
+</body>
+</html>

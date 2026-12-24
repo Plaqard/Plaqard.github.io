@@ -24,7 +24,7 @@
         { b: '5 × 2.5 m', s: 'first room mapped, 9 Nov 2026', m: 'Mapped by RTAB-Map, from the robot’s depth camera.' },
       ],
       tools: ['ROS 2', 'LeRobot', 'RTAB-Map', 'Nav2', 'RealSense', 'Motor drivers'],
-      links: [{ t: 'Watch the simulated robot in Now, the middle of the map', href: '#now' }],
+      links: [{ t: 'Watch the simulated robot at Home, the middle of the map', href: '#now' }],
     },
     rover: {
       title: 'Domer Rover', when: 'Sep 2026 – now', org: 'Domer Rover', role: 'Developer', at: 'w-rover',
@@ -33,7 +33,7 @@
       steps: [
         { chip: 'ZED camera', t: 'See: a stereo camera', d: 'The ZED has two lenses a known distance apart, like a pair of eyes; the difference between the two images gives depth.', chips: ['ZED'] },
         { chip: 'Settings tester', t: 'Tune: a camera settings tester', d: 'A tool I wrote that benchmarks the ZED’s settings with the rover’s other programs running. 15 FPS came out as the best operating point.', chips: [] },
-        { chip: 'Jetson', t: 'Compute: NVIDIA Jetson', d: 'A small onboard computer with a GPU, so the ROS vision pipeline runs on the rover rather than on a laptop.', chips: ['Jetson'] },
+        { chip: 'Jetson', t: 'Compute: NVIDIA Jetson', d: 'A small onboard computer with a GPU, so the ROS vision pipeline runs on the rover rather than on a laptop.', chips: ['Jetson', 'ROS'] },
         { chip: 'YOLOv8', t: 'Detect: YOLOv8', d: 'An object detector. I merged 8,000+ training images from several sources, reconciled their class labels, and fine-tuned it to recognize the rover’s target.', chips: ['YOLOv8'] },
       ],
       did: [
@@ -136,6 +136,7 @@
     },
   };
   const ORDER = ['xlerobot', 'rover', 'nist', 'huibin', 'nycu', 'theater'];   // grouped by kind, like the room bar
+  const PAGE = { xlerobot: 'xlerobot', rover: 'rover', theater: 'planetarium', nist: 'nist', huibin: 'food', nycu: 'vr' };   // work/<name>/, made by tools/pages.mjs
   const NAME = { xlerobot: 'XLeRobot', rover: 'Domer Rover', theater: 'Planetarium', nist: 'NIST', huibin: 'HB Lab', nycu: 'NYCU' };
 
   // ---------- the sheet ----------
@@ -208,7 +209,7 @@
     $('.dt-nums').innerHTML = p.nums.map((n) => `<div><b>${n.b}</b><span>${n.s}</span><p>${n.m}</p></div>`).join('');
     $('.dt-did').innerHTML = p.did.map((d) => `<li>${d}</li>`).join('');
     $('.dt-tags').innerHTML = p.tools.map((t) => `<span>${t}</span>`).join('');
-    const links = [{ t: 'Show it on the map', href: '#' + p.at }, ...p.links];
+    const links = [{ t: 'Show it on the map', href: '#' + p.at }, { t: 'Open as a page to share', href: '/work/' + PAGE[key] + '/' }, ...p.links];
     $('.dt-links').innerHTML = links.map((l) => `<a class="xlink" href="${l.href}"${l.href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${l.t}${l.href.startsWith('http') ? ' ↗' : ' →'}</a>`).join('');
     const prev = ORDER[(i + ORDER.length - 1) % ORDER.length], next = ORDER[(i + 1) % ORDER.length];
     const [bp, bn] = dlg.querySelectorAll('.dt-nav');

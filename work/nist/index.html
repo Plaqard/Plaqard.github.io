@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- made by tools/pages.mjs from details.js; edit the words there -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents that read the schema · Charlie Hsu</title>
+<meta name="description" content="A Model Context Protocol (MCP) server that lets AI agents answer plain-language questions from NIST databases, by reading each database’s schema before querying it.">
+<meta name="theme-color" content="#111214">
+<link rel="canonical" href="https://plaqard.github.io/work/nist/">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://plaqard.github.io/work/nist/">
+<meta property="og:title" content="Agents that read the schema">
+<meta property="og:description" content="A Model Context Protocol (MCP) server that lets AI agents answer plain-language questions from NIST databases, by reading each database’s schema before querying it.">
+<meta property="og:image" content="https://plaqard.github.io/assets/card-nist.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/work/work.css?v=1">
+</head>
+<body style="--c:#5fd4e0">
+<header><a class="me" href="/"><i></i>Charlie Hsu</a><nav><a href="/assets/Charlie_Hsu_Resume.pdf">Resume</a><a href="mailto:chsu2@nd.edu">Email</a></nav></header>
+<main>
+  <p class="meta">May – Aug 2026 · NIST · Gaithersburg, Maryland · Software Developer Intern</p>
+  <h1>Agents that read the schema</h1>
+  <p class="lede">A Model Context Protocol (MCP) server that lets AI agents answer plain-language questions from NIST databases, by reading each database’s schema before querying it.</p>
+  <img src="/assets/card-nist-art.jpg" width="1200" height="500" alt="">
+  <p class="go"><a class="btn" href="/#w-nist">See it on the map</a></p>
+  <dl class="nums"><div><dt>4 tools</dt><dd><b>from finding a record to querying it</b>Record discovery, documentation, schema inspection and querying.</dd></div></dl>
+  <h2>One question, start to finish</h2>
+  <ol class="steps"><li><h3>A question</h3><p>Someone asks an AI agent something that needs data from one of NIST’s databases.</p></li><li><h3>The agent picks a tool</h3><p>The agent decides which tools to call, and with what, to answer the question.</p></li><li><h3>My MCP server</h3><p>MCP is a standard way for agents to call tools. My server, written in Python with FastMCP, gives the agent four: find records, read the documentation, inspect the schema, and query.</p></li><li><h3>Read the schema first</h3><p>Before querying, the agent reads what the database holds, so it uses the real field names instead of guessing them.</p></li><li><h3>Keep the answer small</h3><p>An agent can only hold so much text at once (its context). Large query results are capped before they reach it, to limit how much they use.</p></li><li><h3>One API, many databases</h3><p>yabadaba is NIST’s database abstraction layer, so one interface reaches MongoDB, CDCS and local stores.</p></li></ol>
+  <h2>What I did</h2>
+  <ul><li>Built an MCP server in Python (FastMCP) that lets AI agents answer natural-language questions from databases managed with yabadaba, NIST’s Python framework for MongoDB, CDCS and local file databases.</li><li>Designed a 4-tool workflow covering record discovery, documentation, schema inspection and querying, guiding agents to real field names and capping large query results.</li><li>Automated startup, health monitoring and clean shutdown of the server and its Open WebUI chat interface.</li><li>Finished early and prototyped an analytics dashboard with disk-based caching and vectorized NumPy operations.</li></ul>
+  <h2>Tools</h2>
+  <p class="tools"><span>Python</span><span>MCP</span><span>FastMCP</span><span>yabadaba</span><span>Open WebUI</span><span>NumPy</span></p>
+  <ul class="links"><li><a href="https://github.com/usnistgov/yabadaba">yabadaba on GitHub</a></li></ul>
+</main>
+<footer><h2>More work</h2><ul><li style="--c:#ff6a3d"><a href="/work/xlerobot/">Teaching a robot to find its way</a></li><li style="--c:#ff6a3d"><a href="/work/rover/">Eyes for a rover</a></li><li style="--c:#5fd4e0"><a href="/work/food/">How fresh is this food?</a></li><li style="--c:#5fd4e0"><a href="/work/vr/">Is Gaussian Splatting VR’s silver bullet?</a></li><li style="--c:#a99bff"><a href="/work/planetarium/">Python for the planetarium</a></li></ul></footer>
+</body>
+</html>
