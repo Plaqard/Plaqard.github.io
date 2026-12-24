@@ -9,12 +9,8 @@ export { THREE };
 export const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const ACCENT = 0xff6a3d;
 
-// drafting reveal: every drawing builds up from the floor in the first two seconds
-export const draft = new THREE.Plane(new THREE.Vector3(0, -1, 0), reduce ? 9 : 0);
-const t0 = performance.now();
-export function draftTick() {
-  if (draft.constant < 9) { const s = (performance.now() - t0) / 1000; draft.constant = s > 2 ? 9 : s * 0.8; }
-}
+// a clipping plane above everything: the drawings are simply there from the first frame
+export const draft = new THREE.Plane(new THREE.Vector3(0, -1, 0), 9);
 
 const [gltf, demo] = await Promise.all([
   new GLTFLoader().loadAsync('assets/xlerobot-rig.glb?v=8'),

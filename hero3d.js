@@ -4,9 +4,9 @@
 // sheets, the robot's geometry and the materials. Tasks are plain data from tools/plan_tasks.py,
 // checked frame by frame by tools/check_tasks.py.
 import {
-  THREE, reduce, ACCENT, draft, draftTick, demo, gridMat, Z, clamp, ease, POSES, REST, VARS, PATHS, BASE, qOf, along,
+  THREE, reduce, ACCENT, draft, demo, gridMat, Z, clamp, ease, POSES, REST, VARS, PATHS, BASE, qOf, along,
   mx0, mx1, my0, my1, ROOM, makeRobot, makeTable, buildRoom, makeBlock, makeMap, scan as scanMap, makeCone,
-} from './sim.js?v=3';
+} from './sim.js?v=4';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const el = document.getElementById('hero-3d');
@@ -286,12 +286,11 @@ function frame() {
   const dt = Math.min(since, 0.05);
   since = 0;
   if (!anyVisible()) { queueMicrotask(() => loop(anyVisible())); return; }   // after this frame: three.js books the next one once we return
-  draftTick();
   if (!reduce && !freeze) for (const d of demos) if (d.visible) d.tick(dt);
   render();
 }
 // on screen = the map says Home is in view (map.js 'map:near') and the sheet itself intersects
-let homeNear = true;
+let homeNear = document.getElementById('now')?.classList.contains('near') ?? true;   // (loaded late, it has missed the first event)
 const anyVisible = () => homeNear && !worldEl?.classList.contains('far') && demos.some((d) => d.visible);
 loop(true);
 for (const d of demos) new IntersectionObserver(() => loop(anyVisible())).observe(d.sheet);

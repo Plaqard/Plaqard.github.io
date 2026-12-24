@@ -458,11 +458,11 @@
      flat map in this file is used instead. */
   let m3 = null, m3load = null;
   function load3d() {
-    return (m3load ||= import('./map3d.js?v=8').then((m) => {
+    return (m3load ||= import('./map3d.js?v=9').then((m) => {
       m3 = m.create({
         rooms: STEPS.map((pl) => {
           const st = byPlace[pl], face = st.querySelector('.st-face span'), b = st.querySelector('.st-key b'), sp = st.querySelector('.st-key span');
-          return { place: pl, name: LABEL[pl] || pl, when: WHEN[pl], group: GROUP[pl] || 'Home', title: face.textContent, stat: b ? `${b.textContent} ${sp.textContent}` : '' };
+          return { place: pl, short: st.dataset.short, name: LABEL[pl] || pl, when: WHEN[pl], group: GROUP[pl] || 'Home', title: face.textContent, stat: b ? `${b.textContent} ${sp.textContent}` : '' };
         }),
         onPick: (pl) => go(pl),
         onHover: (pl) => { for (const k in chips) chips[k].classList.toggle('hot', k === pl); },
@@ -488,7 +488,7 @@
   function enter3d(pl, then) {
     if (booting) { endBoot(pl); then?.(); return; }
     if (diving) return;
-    diving = true; heading = pl; chrome();
+    diving = true; heading = pl; chrome(); dispatchEvent(new Event('map:up'));
     m3.enter(pl, () => {
       land(pl);
     }, () => { diving = false; dispatchEvent(new Event('map:closed')); then?.(); });
@@ -512,7 +512,7 @@
       m3.open('now', () => {}, true);
     });
   }
-  function endBoot(pl) { if (booting) { booting = false; root.classList.remove('m3-boot'); land(pl); } }
+  function endBoot(pl) { if (booting) { dispatchEvent(new Event('map:up')); booting = false; root.classList.remove('m3-boot'); land(pl); } }
   addEventListener('load', () => (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(() => load3d(), { timeout: 4000 }));
 
   /* ---------- go somewhere ---------- */

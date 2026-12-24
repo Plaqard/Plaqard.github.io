@@ -4,7 +4,9 @@
 // It renders only while it is showing: about 30 frames a second at rest, and it lowers its own
 // resolution if the device can't keep up. The robot is the hero's model; the walls on the XLeRobot
 // platform are the real RTAB-Map scan (assets/rtabmap.png).
-import { THREE, reduce, makeRobot, makeCone, qOf } from './sim.js?v=3';
+import * as THREE from 'three';
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const { sin, cos, PI, min, max, hypot, abs, exp } = Math;
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -57,22 +59,32 @@ const dotMat = (color, size, soft) => new THREE.ShaderMaterial({
 });
 const cloud = (pts, mat, parent) => { const p = new THREE.Points(new THREE.BufferGeometry().setFromPoints(pts), mat); parent.add(p); return p; };
 
+let robotIn = null, bot = null;   // bot: the robot's holder, once it has loaded
+function robotOn(g, { makeRobot, makeCone, qOf }) {
+  const R = makeRobot(), skin = glass(CREAM, 0.75), ink = line(CREAM, 0.55);
+  R.robot.traverse((o) => { if (o.isMesh && !o.geometry.attributes.normal) o.geometry.computeVertexNormals(); });   // the hero only draws outlines, so the file has none
+  makeCone(R.headCam, 0.75);
+  R.robot.traverse((o) => { let p = o, cone = false; while (p && p !== R.robot) { if (p === R.headCam) cone = true; p = p.parent; } if (cone && o.material?.color?.getHex?.() === ORANGE) return; if (o.isLineSegments) o.material = ink; else if (o.isMesh) o.material = skin; });
+  R.setBase(0, 0, 0);
+  const a = qOf('rest'), b = qOf('move.ab.over_src');
+  const pose = (u) => R.setPose(a.map((v, i) => lerp(v, b[i], u)), u);
+  const holder = new THREE.Group(); holder.add(R.robot); holder.scale.setScalar(2.7); g.add(holder);
+  pose(0.6); R.robot.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(R.chassis || R.robot), c = bb.getCenter(V(0, 0, 0));
+  R.robot.position.x -= c.x / 2.7; R.robot.position.z -= c.z / 2.7;
+  holder.rotation.y = 1.15; bot = { holder, R, home: g, stow: 0, pan: 0 };
+  const cone = R.headCam.children[R.headCam.children.length - 1]; let born = 0;
+  return (t) => {
+    if (born !== null) { born ||= t; const u = reduce ? 1 : min(1, (t - born) / 1.2); skin.uniforms.k.value = 0.75 * u; ink.opacity = 0.55 * u; cone.visible = u === 1; if (u === 1) born = null; }
+    pose((0.5 - 0.5 * cos(t * 0.35)) * (1 - bot.stow)); bot.pan = lerp(0.8 * sin(t * 0.5), 0.3 * sin(t * 1.1), bot.stow); R.setJoint('head_pan_joint', bot.pan); R.setJoint('head_tilt_joint', 0.3); };
+}
+
 /* ---------- one model per room: build(g, color) returns what moves, tick(t) ---------- */
 const MODELS = {
-  now(g) {   // the robot itself, looking round with its depth camera
-    const R = makeRobot(), skin = glass(CREAM, 0.75), ink = line(CREAM, 0.55);
-    R.robot.traverse((o) => { if (o.isMesh && !o.geometry.attributes.normal) o.geometry.computeVertexNormals(); });   // the hero only draws outlines, so the file has none
-    makeCone(R.headCam, 0.75);
-    R.robot.traverse((o) => { let p = o, cone = false; while (p && p !== R.robot) { if (p === R.headCam) cone = true; p = p.parent; } if (cone && o.material?.color?.getHex?.() === ORANGE) return; if (o.isLineSegments) o.material = ink; else if (o.isMesh) o.material = skin; });
-    R.setBase(0, 0, 0);
-    const a = qOf('rest'), b = qOf('move.ab.over_src');
-    const pose = (u) => R.setPose(a.map((v, i) => lerp(v, b[i], u)), u);
-    const holder = new THREE.Group(); holder.add(R.robot); holder.scale.setScalar(2.7); g.add(holder);
-    pose(0.6); R.robot.updateMatrixWorld(true);
-    const bb = new THREE.Box3().setFromObject(R.chassis || R.robot), c = bb.getCenter(V(0, 0, 0));
-    R.robot.position.x -= c.x / 2.7; R.robot.position.z -= c.z / 2.7;
-    holder.rotation.y = 1.15;
-    return (t) => { pose(0.5 - 0.5 * cos(t * 0.35)); R.setJoint('head_pan_joint', 0.8 * sin(t * 0.5)); R.setJoint('head_tilt_joint', 0.3); };
+  now(g) {   // the robot itself, looking round with its depth camera. Its file is the biggest on the site, so the map opens without it and it fades in
+    let tick = null;
+    import('./sim.js?v=4').then((sim) => { tick = robotOn(g, sim); robotIn?.(); }).catch(() => {});
+    return (t) => tick?.(t);
   },
   xlerobot(g, c) {   // the first real room map, its walls stood up
     const img = new Image(), mat = glass(0xffb08c, 2.2);
@@ -216,15 +228,17 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
 
   /* ---------- the ground ---------- */
   const ground = new THREE.Points(new THREE.BufferGeometry(), new THREE.ShaderMaterial({
-    uniforms: { t: uTime, px: uPx, a: { value: new THREE.Color(0x3f8a99) }, b: { value: new THREE.Color(CREAM) }, o: { value: new THREE.Color(ORANGE) } },
+    uniforms: { t: uTime, px: uPx, drive: { value: 0 }, a: { value: new THREE.Color(0x3f8a99) }, b: { value: new THREE.Color(CREAM) }, o: { value: new THREE.Color(ORANGE) } },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    vertexShader: `uniform float t; uniform float px; uniform vec3 a; uniform vec3 b; uniform vec3 o; varying vec4 k;
+    vertexShader: `attribute float seen; uniform float drive; uniform float t; uniform float px; uniform vec3 a; uniform vec3 b; uniform vec3 o; varying vec4 k;
       void main(){ vec4 q = modelViewMatrix*vec4(position,1.); gl_Position = projectionMatrix*q;
       float d = length(position.xz), r = mod(t*3.4, 46.), s = r-d, w = s > 0. ? exp(-s*.55) : exp(-s*s*9.);
-      w *= smoothstep(2.6, 5., d)*(1.-smoothstep(34., 44., r));
+      w *= smoothstep(2.6, 5., d)*(1.-smoothstep(34., 44., r))*(1.-drive);
+      float sn = step(0., seen), fl = sn*exp(-max(0.,t-seen)*1.6)*drive;   // seen: when the robot's camera saw this point (-1: not yet)
       float h = clamp(position.y/5.,0.,1.);
       k = vec4(mix(mix(a,b,h*h), o, w*.9), (.42+.55*h+.75*w)*(1.-smoothstep(26.,47.,d)));
-      gl_PointSize = max(1., (.055+.035*w+.03*h)*px/-q.z); }`,
+      k.rgb = mix(k.rgb, mix(b, o, fl), drive*sn*(.35+.65*fl)); k.a *= mix(1., mix(.3, 1.5, sn), drive);
+      gl_PointSize = max(1., (.055+.035*w+.03*h+.02*drive*sn+.05*fl)*px/-q.z); }`,
     fragmentShader: `varying vec4 k; void main(){ if (length(gl_PointCoord-.5) > .5) discard; gl_FragColor = k; ${OUT} }`,
   }));
   scene.add(ground);
@@ -252,9 +266,9 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
     const tick = MODELS[r.place]?.(model, color);
     const target = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 2.7, 16)); target.position.y = 1.35; target.visible = false; target.userData.place = r.place; g.add(target); hit.push(target);
     const tag = document.createElement('button'); tag.type = 'button'; tag.className = 'm3-tag'; tag.dataset.place = r.place; tag.style.setProperty('--c', '#' + new THREE.Color(color).getHexString());
-    tag.innerHTML = '<b></b><span><small></small><em></em><i></i></span>';
-    tag.children[0].textContent = r.name; tag.querySelector('small').textContent = r.when; tag.querySelector('em').textContent = r.title; tag.querySelector('i').textContent = r.stat || '';
-    tag.setAttribute('aria-label', `${r.name}: ${r.title}`);
+    tag.innerHTML = '<b></b><u></u><span><small></small><em></em><i></i></span>';
+    tag.children[0].textContent = r.name; tag.children[1].textContent = r.short || ''; tag.querySelector('small').textContent = r.when; tag.querySelector('em').textContent = r.title; tag.querySelector('i').textContent = r.stat || '';
+    tag.setAttribute('aria-label', `${r.name}, ${r.short}: ${r.title}`);
     tag.addEventListener('click', () => onPick(r.place));
     tag.addEventListener('pointerenter', () => hover(r.place)); tag.addEventListener('pointerleave', () => hover(null));
     tag.addEventListener('focus', () => hover(r.place)); tag.addEventListener('blur', () => hover(null));
@@ -272,6 +286,7 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
   });
 
   /* ---------- layout: a wide ellipse, or three across on a phone; then the camera backs off until it all fits ---------- */
+  let bound = [10, 8];
   let W = 0, H = 0, inset = { t: 60, b: 100 }, quality = 1, tall = false, home = { x: 0, y: 0.5, z: 0, yaw: 0, el: 0.66, d: 30 }, shift = 0;
   function arrange() {
     const ring = rooms.slice(1);
@@ -295,6 +310,8 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
       pts.push(V(X, up * front * max(0, 3 + 2.6 * noise(X, Z)) + 0.03 * noise(X * 3, Z * 3), Z));
     }
     ground.geometry.dispose(); ground.geometry = new THREE.BufferGeometry().setFromPoints(pts); ground.frustumCulled = false;
+    ground.geometry.setAttribute('seen', new THREE.BufferAttribute(new Float32Array(pts.length).fill(-1), 1));
+    bound = [sx, sz];
   }
   const q3 = V(0, 0, 0);
   function aim(c) {
@@ -317,9 +334,12 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
   function size(force) {
     const cs = getComputedStyle(document.documentElement), w = innerWidth, h = innerHeight;
     if (!force && w === W && h === H) return;
-    W = w; H = h; tall = W / H < 0.95; inset = { t: H < 500 ? 56 : tall ? 104 : 92, b: (parseFloat(cs.getPropertyValue('--bot')) || 96) - (tall ? 10 : 8) };
+    const was = tall;
+    W = w; H = h; tall = W / H < 0.95; if (drv && was !== tall) park(true);   // turned the phone: the platforms move, so start over
+    inset = { t: H < 500 ? 56 : tall ? 150 : 116, b: (parseFloat(cs.getPropertyValue('--bot')) || 96) + (H < 500 ? -8 : tall ? 74 : 12) };
     camera.aspect = W / H; camera.updateProjectionMatrix();
-    arrange(); fit(); offset(); px();
+    if (!drv) arrange();
+    fit(); offset(); px();
     if (!tween) Object.assign(cam, home);
   }
   function px() {
@@ -357,7 +377,7 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
       grab.moved = true; root.classList.add('drag');
       look.yaw = max(-1.1, min(1.1, grab.yaw - dx * 0.0032)); look.el = max(-0.38, min(0.3, grab.el + dy * 0.0026)); poke(); return;
     }
-    if (e.pointerType === 'mouse') { ptr.x = (e.clientX / W) * 2 - 1; ptr.y = (e.clientY / H) * 2 - 1; hover(under(e.clientX, e.clientY)); poke(); }
+    if (e.pointerType === 'mouse') { ptr.x = (e.clientX / W) * 2 - 1; ptr.y = (e.clientY / H) * 2 - 1; if (!drv) hover(under(e.clientX, e.clientY)); poke(); }
   });
   const lift = (e) => {
     if (!fingers.delete(e.pointerId)) return;
@@ -366,7 +386,7 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
     if (!busy && g && !g.moved && e.type === 'pointerup') { const pl = under(e.clientX, e.clientY); if (pl) onPick(pl); }
   };
   cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
-  cv.addEventListener('pointerleave', () => { if (!busy) hover(null); });
+  cv.addEventListener('pointerleave', () => { if (!busy && !drv) hover(null); });
   root.addEventListener('wheel', (e) => {
     e.preventDefault(); if (busy) return;
     const z = min(2.6, max(0.8, look.zoom * exp(-max(-60, min(60, e.deltaY)) * (e.ctrlKey ? 0.01 : 0.0022))));
@@ -382,12 +402,14 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
   function wantCam() {   // where the camera rests: the overview, your drag and zoom, and a little sway
     const s = reduce ? 0 : 1;
     ptr.px += (ptr.x - ptr.px) * 0.06; ptr.py += (ptr.y - ptr.py) * 0.06;
+    if (drv) return { x: drv.x, y: 0.9, z: drv.z, yaw: look.yaw, el: (tall ? 0.78 : 0.52) + look.el * 0.6, d: (tall ? 21 : 15.5) / look.zoom };
     return { x: look.x, y: home.y, z: look.z, yaw: look.yaw + s * (0.035 * sin(time * 0.16) - ptr.px * 0.045), el: home.el + look.el + s * ptr.py * 0.025, d: home.d / look.zoom };
   }
   const close = (pl, d = 5.4, el = 0.3) => { const p = P[pl]; return { x: p.at.x, y: 1.15, z: p.at.z, yaw: 0, el, d }; };
   function mix(a, b, k) { const o = {}; for (const i in a) o[i] = i === 'd' ? exp(lerp(Math.log(a.d), Math.log(b.d), k)) : lerp(a[i], b[i], k); return o; }
   function draw(dt) {
     time += reduce ? 0 : dt; uTime.value = time;
+    if (drv) drive(dt); else if (back) comeHome(dt);
     for (const k in P) {
       const p = P[k];
       p.on.value += (p.want - p.on.value) * (reduce ? 1 : 1 - exp(-dt * 7));
@@ -413,7 +435,7 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
       } else if (since > 30 || dirty) {
         const w = wantCam(), k = reduce ? 1 : 1 - exp(-since / 130);
         for (const i in w) cam[i] = lerp(cam[i], w[i], k);
-        dirty = false; draw(since / 1000); since = 0;
+        dirty = false; draw(since / 1000); since = 0;   // (driving sets it again: a moving robot gets every frame)
       }
       // struggling? draw fewer pixels
       slow += gap > 26 ? 1 : 0;
@@ -421,13 +443,113 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
     }
     if (open_ && !raf && (!reduce || tween || dirty)) raf = requestAnimationFrame(frame);
   }
+  /* ---------- drive: steer the robot round the map; the landscape lights up where its camera looks ----------
+     A toy version of the real thing. Nothing runs that wasn't running already while it is parked. */
+  let drv = null, back = null, drives = 0;
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); e.className = cls; if (tag === 'button') e.type = 'button'; if (txt) e.textContent = txt; root.append(e); return e; };
+  const go = mk('button', 'm3-go', 'Drive the robot'), hud = mk('div', 'm3-hud'), enterBtn = mk('button', 'm3-enter'), stick = mk('div', 'm3-stick');
+  go.hidden = true; hud.innerHTML = '<p role="status"></p><p class="m3-num" aria-hidden="true"></p><button type="button">Stop</button>'; stick.innerHTML = '<i></i>'; stick.setAttribute('aria-hidden', 'true');
+  const coarse = matchMedia('(pointer:coarse)').matches, hudSay = hud.children[0], hudNum = hud.children[1];
+  const keys = new Set(), joy = { x: 0, y: 0, id: null };
+  const KEY = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', w: 'u', s: 'd', a: 'l', d: 'r', W: 'u', S: 'd', A: 'l', D: 'r' };
+  const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: CYAN, transparent: true, opacity: 0.55 })); trail.frustumCulled = false; trail.visible = false; scene.add(trail);
+  function takeOff() {
+    if (drv || busy || !bot || !open_) return;
+    back = null; tween = null;
+    const pos = ground.geometry.attributes.position.array, seen = ground.geometry.attributes.seen, inside = [];
+    seen.array.fill(-1); seen.needsUpdate = true;
+    for (let i = 0; i < seen.count; i++) if (hypot(pos[i * 3] / bound[0], pos[i * 3 + 2] / bound[1]) < 1.45) inside.push(i);
+    trail.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(1500 * 3), 3)); trail.geometry.setDrawRange(0, 0); trail.visible = true;
+    scene.attach(bot.holder);
+    drv = { x: bot.holder.position.x, z: bot.holder.position.z, a: bot.holder.rotation.y, vx: 0, vz: 0, k: 0, scan: 0, inside, n: 0, pts: 0, lx: 1e9, lz: 0, found: new Set(), at: null, roll: 0 };
+    Object.assign(look, { yaw: 0, el: 0, zoom: 1, x: 0, z: 0 }); hover(null); drives++;
+    root.classList.add('driving'); document.documentElement.classList.add('m3-driving');
+    say(coarse ? 'Push the stick to drive' : 'Drive with W A S D or the arrow keys'); count(); go.blur(); poke();
+  }
+  function park(now) {   // give the robot back to Home; now: without the glide
+    if (!drv) return;
+    back = { k: 0, x: drv.x, y: bot.holder.position.y, z: drv.z, a: drv.a, s: bot.holder.scale.x, d: 1 }; drv = null; keys.clear(); joy.x = joy.y = 0; joy.id = null; stick.firstChild.style.transform = '';
+    root.classList.remove('driving'); document.documentElement.classList.remove('m3-driving'); enterBtn.classList.remove('on'); hover(null);
+    Object.assign(look, { yaw: 0, el: 0, zoom: 1, x: 0, z: 0 });
+    if (now) comeHome(9);
+    poke();
+  }
+  function comeHome(dt) {
+    const b = back; b.k = min(1, b.k + dt / 1.5); const k = ease(b.k), h = bot.holder;
+    let turn = 1.15 - b.a; turn = Math.atan2(sin(turn), cos(turn));
+    h.position.set(b.x * (1 - k), lerp(b.y, 0.25, k), b.z * (1 - k)); h.rotation.y = b.a + turn * k; h.scale.setScalar(lerp(b.s, 2.7, k));
+    bot.stow = 1 - k; ground.material.uniforms.drive.value = 1 - k; trail.material.opacity = 0.55 * (1 - k); dirty = true;
+    if (b.k === 1) { back = null; trail.visible = false; trail.material.opacity = 0.55; bot.home.add(h); h.position.set(0, 0, 0); h.rotation.y = 1.15; h.scale.setScalar(2.7); }
+  }
+  const say = (t) => { if (hudSay.textContent !== t) hudSay.textContent = t; };
+  function count() { const n = rooms.length - 1; hudNum.textContent = `Mapped ${Math.round((100 * drv.n) / drv.inside.length)}%   Rooms ${drv.found.size}/${n}`; }
+  function drive(dt) {
+    const d = drv, h = bot.holder, dt1 = min(dt, 0.1);
+    d.k = min(1, d.k + dt1 / 1.1); const k = ease(d.k);
+    let ix = joy.x + (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), iy = -joy.y + (keys.has('u') ? 1 : 0) - (keys.has('d') ? 1 : 0);
+    const m = hypot(ix, iy); if (m > 1) { ix /= m; iy /= m; }
+    // the way you push is the way it goes on screen
+    const c = cos(cam.yaw), s = sin(cam.yaw), V0 = 4.1 * k, e = 1 - exp(-dt1 * 4.5);
+    d.vx += ((ix * c - iy * s) * V0 - d.vx) * e; d.vz += ((-ix * s - iy * c) * V0 - d.vz) * e;
+    const v = hypot(d.vx, d.vz);
+    if (m > 0.05 && v > 0.1) { let t = Math.atan2(-d.vz, d.vx) - d.a; t = Math.atan2(sin(t), cos(t)); d.a += t * (1 - exp(-dt1 * 6)); }
+    d.x += d.vx * dt1; d.z += d.vz * dt1;
+    const q = hypot(d.x / bound[0], d.z / bound[1]); if (q > 1.4) { d.x *= 1.4 / q; d.z *= 1.4 / q; }   // the hills begin here
+    let y = 0.03, at = null, bd = 1e9;
+    for (const n in P) {
+      const p = P[n], dx = d.x - p.at.x, dz = d.z - p.at.z, r = hypot(dx, dz);
+      if (n !== 'now' && r < 1.72) { const f = 1.72 / (r || 1); d.x = p.at.x + dx * f; d.z = p.at.z + dz * f; }   // the model stands there
+      y = max(y, (0.245 + p.lift.position.y) * smooth(p.R + 0.3, p.R - 0.1, r));
+      if (n !== 'now' && r < p.R + 1.1 && r < bd) { bd = r; at = n; }
+    }
+    d.roll += v * dt1 * 6; bot.R.setJoint('left_wheel_joint', d.roll); bot.R.setJoint('right_wheel_joint', d.roll);
+    h.position.set(d.x, d.k < 1 ? lerp(h.position.y, y, k) : y, d.z); h.rotation.y = d.a; h.scale.setScalar(lerp(2.7, 1.45, k)); bot.stow = k; ground.material.uniforms.drive.value = k;
+    if (hypot(d.x - d.lx, d.z - d.lz) > 0.16 && d.pts < 1500) { const t = trail.geometry.attributes.position; t.setXYZ(d.pts++, d.x, 0.06 + (y > 0.05 ? y : 0), d.z); t.needsUpdate = true; trail.geometry.setDrawRange(0, d.pts); d.lx = d.x; d.lz = d.z; }
+    // one depth-camera frame: 87 degrees wide, a dozen times a second
+    d.scan += dt1;
+    if (d.scan > 0.08) {
+      d.scan = 0; const g = ground.geometry.attributes, pos = g.position.array, sn = g.seen.array, yaw = d.a + bot.pan, fx = cos(yaw), fz = -sin(yaw), t = reduce ? time - 9 : time; let hit1 = false;
+      for (let i = 0; i < sn.length; i++) {
+        if (sn[i] >= 0) continue;
+        const dx = pos[i * 3] - d.x, dz = pos[i * 3 + 2] - d.z; if (dx > 6.2 || dx < -6.2 || dz > 6.2 || dz < -6.2) continue;
+        const r = hypot(dx, dz); if (r < 6.2 && (r < 1 || (dx * fx + dz * fz) / r > 0.725)) { sn[i] = max(0, t); hit1 = true; }
+      }
+      if (hit1) { g.seen.needsUpdate = true; d.n = 0; for (const i of d.inside) if (sn[i] >= 0) d.n++; count(); }
+    }
+    if (at !== d.at) {
+      d.at = at; hover(at); enterBtn.classList.toggle('on', !!at);
+      if (at) { const n = P[at].r.name; enterBtn.textContent = coarse ? `Enter ${n}` : `Enter ${n} ↵`; const fresh = !d.found.has(at); d.found.add(at); P[at].tag.classList.add('found'); count(); say(d.found.size === rooms.length - 1 && fresh ? 'You found every room' : `${fresh ? 'Found' : 'At'} ${n}`); }
+      else say(d.found.size === rooms.length - 1 ? 'Every room found. Keep mapping, or go into one' : 'A toy version of my real robot’s job: map the place, then find your way');
+    }
+    if (v > 0.02 || m > 0.05 || d.k < 1) dirty = true;
+  }
+  go.addEventListener('click', takeOff); hud.lastChild.addEventListener('click', () => { park(); go.focus({ preventScroll: true }); }); enterBtn.addEventListener('click', () => drv?.at && onPick(drv.at));
+  addEventListener('keydown', (e) => {
+    if (!drv || busy || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
+    if (KEY[e.key]) { keys.add(KEY[e.key]); poke(); }
+    else if (e.key === 'Escape') { park(); go.focus({ preventScroll: true }); }
+    else if (e.key === 'Enter' && drv.at && !e.target.closest?.('button, a')) onPick(drv.at);
+    else return;
+    e.preventDefault(); e.stopPropagation();
+  }, true);
+  addEventListener('keyup', (e) => { if (KEY[e.key]) keys.delete(KEY[e.key]); }); addEventListener('blur', () => keys.clear());
+  stick.addEventListener('pointerdown', (e) => { joy.id = e.pointerId; try { stick.setPointerCapture(e.pointerId); } catch {} push(e); });
+  function push(e) {
+    if (e.pointerId !== joy.id) return;
+    const b = stick.getBoundingClientRect(), R = b.width / 2; let x = (e.clientX - b.left - R) / (R * 0.7), y = (e.clientY - b.top - R) / (R * 0.7); const m = hypot(x, y); if (m > 1) { x /= m; y /= m; }
+    joy.x = x; joy.y = y; stick.firstChild.style.transform = `translate(${(x * R * 0.6).toFixed(1)}px,${(y * R * 0.6).toFixed(1)}px)`; poke();
+  }
+  stick.addEventListener('pointermove', push);
+  for (const t of ['pointerup', 'pointercancel']) stick.addEventListener(t, (e) => { if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = 0; stick.firstChild.style.transform = ''; } });
+
   function poke() { dirty = true; if (open_ && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
 
+  robotIn = () => { go.hidden = false; poke(); dispatchEvent(new Event('map:up')); };
   size(true); aim(home);
   addEventListener('resize', () => { if (open_) { size(); poke(); } });
 
   api = {
-    poke, hover, get hot() { return hot; }, get isOpen() { return open_; },
+    poke, hover, get hot() { return hot; }, get isOpen() { return open_; }, get driving() { return !!drv; }, drive: takeOff, park,
     // pull back out of a room; covered() runs once the scene hides the page. still: just fade in on the whole map
     open(from, covered, still) {
       size(); root.hidden = false; root.classList.remove('leave'); busy = true; open_ = true; hover(null);
@@ -443,7 +565,7 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
     // dive into a room; reveal() runs as the scene starts to fade off the page
     enter(pl, reveal, done) {
       busy = true; hover(pl); root.classList.remove('ready');
-      const shut = () => { open_ = false; tween = null; cancelAnimationFrame(raf); raf = 0; root.hidden = true; root.classList.remove('show', 'leave'); hover(null); busy = false; done?.(); };
+      const shut = () => { park(true); open_ = false; tween = null; cancelAnimationFrame(raf); raf = 0; root.hidden = true; root.classList.remove('show', 'leave'); hover(null); busy = false; done?.(); };
       if (reduce) { reveal(); shut(); return; }
       P[pl].want = 0.25;   // ease the glow off as we get near
       const to = close(pl, 5, 0.2);
@@ -463,7 +585,7 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
       camera.aspect = was.W / was.H; camera.updateProjectionMatrix(); offset(); px(); poke();
       return c;
     },
-    dbg: { P, cam, look, scene, camera, renderer, draw, home: () => home },
+    dbg: { bot: () => bot, drv: () => drv, keys, P, cam, look, scene, camera, renderer, draw, home: () => home },
   };
   return api;
 }

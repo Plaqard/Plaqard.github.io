@@ -33,11 +33,11 @@
     setTimeout(() => { if (d.classList.contains('m3-boot')) d.classList.remove('m3-boot', 'm3-open'); }, 12000);   // in case map.js never runs
   }
 })()</script>
-<link rel="stylesheet" href="style.css?v=86">
+<link rel="stylesheet" href="style.css?v=87">
 <!-- import map must come before any module preload, or Firefox ignores it -->
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 <link rel="modulepreload" href="vendor/three/build/three.module.min.js">
-<link rel="preload" href="assets/xlerobot-rig.glb?v=8" as="fetch" crossorigin>
+<link rel="modulepreload" href="map3d.js?v=9">
 </head>
 <body>
 <a class="skip" href="#w-xlerobot">Skip to my work</a>
@@ -52,12 +52,14 @@
 
 <div class="m3-intro">
   <p>Notre Dame CS student teaching robots to <em>map a room</em>, then drive it.</p>
+  <p class="m3-facts"><span>Incoming at Deloitte, summer 2027</span> <i aria-hidden="true">/</i> <span>Graduating Dec 2028</span></p>
+  <p class="m3-links"><a href="https://github.com/Plaqard">GitHub</a><a href="https://www.linkedin.com/in/charlie-hsu/">LinkedIn</a><a href="?view=list">Read as one page</a></p>
 </div>
 
 <main id="top" class="map">
   <div class="world" id="world">
     <svg class="route" id="route" aria-hidden="true"></svg>
-    <section class="station hub" id="now" data-place="now" aria-label="Now">
+    <section class="station hub" id="now" data-place="now" data-short="who I am" aria-label="Now">
       <p class="st-tag" aria-hidden="true"><b>Now</b><span>you are here</span></p>
       <div class="st-in">
       <div class="fit">
@@ -99,7 +101,7 @@
       </div>
     </section>
 
-    <section class="station" id="w-xlerobot" data-place="xlerobot" aria-labelledby="h-xlerobot">
+    <section class="station" id="w-xlerobot" data-place="xlerobot" data-short="robot mapping" aria-labelledby="h-xlerobot">
       <p class="st-tag" aria-hidden="true"><b>XLeRobot</b><span>2026 – now</span></p>
       <div class="st-in">
       <div class="chapter st-text" data-ch="xlerobot">
@@ -122,7 +124,7 @@
       </figure>
       </div>
     </section>
-    <section class="station" id="w-rover" data-place="rover" aria-labelledby="h-rover">
+    <section class="station" id="w-rover" data-place="rover" data-short="rover vision" aria-labelledby="h-rover">
       <p class="st-tag" aria-hidden="true"><b>Domer Rover</b><span>2026 – now</span></p>
       <div class="st-in">
       <div class="chapter st-text" data-ch="rover">
@@ -172,7 +174,7 @@
       </figure>
       </div>
     </section>
-    <section class="station" id="w-theater" data-place="theater" aria-labelledby="h-theater">
+    <section class="station" id="w-theater" data-place="theater" data-short="Python for shows" aria-labelledby="h-theater">
       <p class="st-tag" aria-hidden="true"><b>Planetarium</b><span>2026 – now</span></p>
       <div class="st-in">
       <div class="chapter st-text" data-ch="theater">
@@ -206,7 +208,7 @@
       </figure>
       </div>
     </section>
-    <section class="station" id="w-nist" data-place="nist" aria-labelledby="h-nist">
+    <section class="station" id="w-nist" data-place="nist" data-short="AI agent tools" aria-labelledby="h-nist">
       <p class="st-tag" aria-hidden="true"><b>NIST</b><span>2026</span></p>
       <div class="st-in">
       <div class="chapter st-text" data-ch="nist">
@@ -242,7 +244,7 @@
       </figure>
       </div>
     </section>
-    <section class="station" id="exp-huibin" data-place="huibin" aria-labelledby="h-huibin">
+    <section class="station" id="exp-huibin" data-place="huibin" data-short="food-grading AI" aria-labelledby="h-huibin">
       <p class="st-tag" aria-hidden="true"><b>HB Lab</b><span>2025 – 26</span></p>
       <div class="st-in">
       <div class="chapter st-text" data-ch="huibin">
@@ -270,7 +272,7 @@
       </figure>
       </div>
     </section>
-    <section class="station" id="exp-nycu" data-place="nycu" aria-labelledby="h-nycu">
+    <section class="station" id="exp-nycu" data-place="nycu" data-short="VR user study" aria-labelledby="h-nycu">
       <p class="st-tag" aria-hidden="true"><b>NYCU</b><span>2023 – 24</span></p>
       <div class="st-in">
       <div class="chapter st-text" data-ch="nycu">
@@ -291,7 +293,7 @@
       </div>
     </section>
 
-    <section class="station papers" id="publications" data-place="papers" aria-labelledby="h-papers">
+    <section class="station papers" id="publications" data-place="papers" data-short="3 publications" aria-labelledby="h-papers">
       <p class="st-tag" aria-hidden="true"><b>Papers</b><span>3 publications</span></p>
       <div class="st-in">
       <p class="num">Publications</p>
@@ -329,7 +331,7 @@
       </div>
     </section>
 
-    <section class="station contact" id="contact" data-place="contact" aria-labelledby="h-contact">
+    <section class="station contact" id="contact" data-place="contact" data-short="say hi" aria-labelledby="h-contact">
       <p class="st-tag" aria-hidden="true"><b>Contact</b><span>say hi</span></p>
       <div class="st-in">
       <h2 class="mega" id="h-contact">Let's build<br>something that <span class="accent">moves.</span></h2>
@@ -367,7 +369,11 @@
 <script src="slam.js?v=1" defer></script>
 <script src="palette.js?v=5" defer></script>
 <script src="details.js?v=4" defer></script>
-<script src="map.js?v=42" defer></script>
-<script type="module" src="hero3d.js?v=45"></script>
+<script src="map.js?v=43" defer></script>
+<script type="module">
+  // Home's demos bring the robot's model (400 KB): load them now if Home is what's opening, else once the map is up
+  const demos = () => import('./hero3d.js?v=46');
+  if (document.documentElement.classList.contains('m3-boot')) { addEventListener('map:up', demos, { once: true }); setTimeout(demos, 9000); } else demos();
+</script>
 </body>
 </html>
