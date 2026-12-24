@@ -15,6 +15,8 @@ Charlie Hsu's site. Plain HTML, CSS and JS on GitHub Pages: no build step.
 | `hero3d.js` | The three robot demos in the hero (pick and place, mapping, fetch), running at once on three sheets that share one canvas; each plays a task from `assets/xlerobot-demo.json`. Renders at 24 fps at most, pixel ratio ≤ 1.25, and its frame loop stops completely when Home is off screen or the whole map is showing |
 | `vendor/three/` | three.js 0.160.0 (MIT, from the npm package), served from the site so the 3D demos don't depend on a CDN; the import map in `index.html` points `three` and `three/addons/` here. To upgrade, copy the same files from a newer npm release |
 | `details.js` | Click-to-learn-more: the project data (from the resume and page text only) and the detail sheet. Opened by the work index, each chapter's "How it works" button, tool chips, numbers, the journey drawings (parts marked `data-more` / `data-step`), and the pins on the hero robots. `#more-<key>` links straight to one |
+| `slam.js` | The XLeRobot room's playable map: the real RTAB-Map scan, A* planning in the browser, and the robot driving there. Stops completely when the robot is parked |
+| `work/`, `sitemap.xml`, `robots.txt` | One shareable page per project. Made by `node tools/pages.mjs` from `details.js`: **run it after editing `details.js`**. Add `--cards` (needs Chrome and the local server on 8765) to redraw the link-preview pictures and app icon in `assets/` |
 | `palette.js` | The ⌘K / Ctrl K / `/` command menu: jump to sections, open a project's details, or open links |
 | `tools/` | Offline IK planner and checker that generate those tasks (see `tools/README.md`) |
 | `404.html` | "Off the map" page |
@@ -51,3 +53,9 @@ bump the `?v=N` on its tag in `index.html` (and on `style.css` in `404.html`).
 
 Every figure on the site comes from the resume. Visuals marked "illustrative" in
 their captions are drawings of what the work does, not logged data.
+
+## Driving the robot on the map
+
+"Drive the robot" on the 3D map (`drive()` in `map3d.js`) is a toy version of the robot's real job: WASD, arrows or a thumb stick; the landscape lights up where the depth camera looks; driving up to a platform offers its room. `map3d.js` loads the robot model (`sim.js`) after the map is already on screen, so the map never waits for it.
+
+Rooms behind their words show a still of their own platform, drawn once by `drawStills()` in `main.js` (not on phones). Room colors are `--rg` in `style.css` and match the map's groups.

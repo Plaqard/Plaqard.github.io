@@ -140,9 +140,9 @@
     return { l: 0, t: G.top, r: innerWidth, b: innerHeight - G.bot };
   }
   // A room is one screen. If its contents would spill out, shrink them (--k) until they fit;
-  // on a phone, past a floor, let the room grow taller instead and scroll through it.
+  // past a floor, where the words would get too small, let the room grow taller instead and scroll through it.
   function fitContents() {
-    const lowest = phone() ? 0.72 : 0.5;
+    const lowest = innerHeight < 500 ? 0.9 : phone() ? 0.84 : 0.8;
     for (const st of stations) {
       const inn = st.querySelector('.st-in');
       if (!inn) continue;
@@ -524,17 +524,17 @@
   addEventListener('keydown', () => { byKey = true; }, true);
   addEventListener('pointerdown', () => { byKey = false; }, true);
   const said = document.getElementById('said'), titleOf = (pl) => byPlace[pl].querySelector('h1, h2, h3');
-  function arrive(pl) {
+  function greet(pl) {
     const h = titleOf(pl), t = h.innerText.replace(/\s+/g, ' ').trim();
     if (said) said.textContent = t === LABEL[pl] || pl === 'now' ? `Home: ${t}` : `${LABEL[pl] || pl}: ${t}`;
     if (focusOn === pl && !world.inert) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
     focusOn = null;
   }
-  addEventListener('map:here', (e) => { if (e.detail.place !== heading && heading) return; setTimeout(arrive, 0, e.detail.place); });
+  addEventListener('map:here', (e) => { if (e.detail.place !== heading && heading) return; setTimeout(greet, 0, e.detail.place); });
   function go(pl, focusEl) {
     heading = null;
     focusOn = byKey && (!focusEl || focusEl === byPlace[pl]) && !document.activeElement?.closest?.('.tour') ? pl : null;
-    if (focusOn && here === byPlace[pl] && mode === 'path') arrive(pl);
+    if (focusOn && here === byPlace[pl] && mode === 'path') greet(pl);
     if (pl !== 'now') hideHint();
     if (pl === 'all') {
       load3d().then((ok) => { if (ok) open3d(); else { toFree(); flyTo(overview()); } });
