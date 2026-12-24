@@ -1,7 +1,6 @@
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.documentElement.classList.add('js');
-  const canvas = document.getElementById('map');
   const near = (k) => document.querySelector(`.station[data-place="${k}"]`)?.classList.contains('near');
 
   /* copy buttons: the label rolls over to "Copied" and back */
@@ -124,161 +123,14 @@
     if (!fpsRunning) { fpsRunning = true; requestAnimationFrame(fpsLoop); }
   }
   fpsCans.forEach((c) => drawFps(c, 600));
-  const ctx = canvas.getContext('2d');
-  const S = 3; // canvas px per map cell
-  let W = 0, H = 0, walls = [], freeLayer = null, wallLayer = null, path = [], start = null;
-  const ACC = '#ff6a3d';
-
-  const img = new Image();
-  img.src = 'assets/rtabmap.png';
-  img.onload = () => {
-    W = img.width; H = img.height;
-    canvas.width = W * S; canvas.height = H * S;
-    const off = document.createElement('canvas'); off.width = W; off.height = H;
-    const o = off.getContext('2d'); o.drawImage(img, 0, 0);
-    const px = o.getImageData(0, 0, W, H).data;
-    const free = new Uint8Array(W * H), occ = new Uint8Array(W * H);
-    const fl = o.createImageData(W, H);
-    for (let i = 0; i < W * H; i++) {
-      const v = px[i * 4];
-      if (v > 220) { free[i] = 1; fl.data.set([236, 232, 225, 40], i * 4); }
-      else if (v < 90) occ[i] = 1;
-    }
-    o.putImageData(fl, 0, 0);
-    freeLayer = off;
-
-    // path: BFS on free cells kept 3 cells away from walls
-    const safe = new Uint8Array(W * H);
-    const R = 3;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      if (!free[y * W + x]) continue;
-      let ok = 1;
-      for (let dy = -R; dy <= R && ok; dy++) for (let dx = -R; dx <= R; dx++) {
-        const xx = x + dx, yy = y + dy;
-        if (xx < 0 || yy < 0 || xx >= W || yy >= H || occ[yy * W + xx]) { ok = 0; break; }
-      }
-      safe[y * W + x] = ok;
-    }
-    // start: safe cell nearest the free-space centroid's left side
-    let sx = 0, sy = 0, n = 0;
-    for (let i = 0; i < W * H; i++) if (safe[i]) { sx += i % W; sy += (i / W) | 0; n++; }
-    if (n) {
-      const cx = sx / n, cy = sy / n;
-      let best = -1, bd = 1e9;
-      for (let i = 0; i < W * H; i++) if (safe[i]) {
-        const d = Math.hypot(i % W - (cx - W * 0.25), ((i / W) | 0) - cy);
-        if (d < bd) { bd = d; best = i; }
-      }
-      const prev = new Int32Array(W * H).fill(-1), q = [best]; prev[best] = best;
-      let last = best;
-      for (let h = 0; h < q.length; h++) {
-        const c = q[h]; last = c;
-        const x = c % W, y = (c / W) | 0;
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-          const xx = x + dx, yy = y + dy, k = yy * W + xx;
-          if (xx >= 0 && yy >= 0 && xx < W && yy < H && safe[k] && prev[k] < 0) { prev[k] = c; q.push(k); }
-        }
-      }
-      const raw = [];
-      for (let c = last; ; c = prev[c]) { raw.push([c % W, (c / W) | 0]); if (c === best) break; }
-      raw.reverse();
-      // downsample and smooth (moving average) for a natural-looking route
-      const ds = raw.filter((_, i) => i % 3 === 0 || i === raw.length - 1);
-      path = ds.map((_, i) => {
-        let ax = 0, ay = 0, k = 0;
-        for (let j = Math.max(0, i - 4); j <= Math.min(ds.length - 1, i + 4); j++) { ax += ds[j][0]; ay += ds[j][1]; k++; }
-        return [ax / k, ay / k];
-      });
-      start = path[0];
-    }
-    // walls revealed outward from the start, like a sensor sweeping the room
-    const s0 = start || [W / 2, H / 2];
-    for (let i = 0; i < W * H; i++) if (occ[i]) walls.push([i % W, (i / W) | 0, Math.hypot(i % W - s0[0], ((i / W) | 0) - s0[1])]);
-    walls.sort((a, b) => a[2] - b[2]);
-    // draw every wall, glow and all, once; each frame then just reveals it out to the sweep radius
-    wallLayer = document.createElement('canvas'); wallLayer.width = W * S; wallLayer.height = H * S;
-    const wl = wallLayer.getContext('2d');
-    wl.fillStyle = '#ece8e1'; wl.shadowColor = '#ece8e1'; wl.shadowBlur = 4 * Math.max(1, (W * S) / 545);
-    for (const [wx, wy] of walls) wl.fillRect(wx * S, wy * S, S, S);
-    update();
-  };
-
-  function draw(m, l, nv, t) {
-    if (!W) return;
-    const u = Math.max(1, canvas.width / (canvas.clientWidth || canvas.width)); // canvas px per CSS px
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    // free space fades in with mapping
-    ctx.globalAlpha = Math.min(1, m * 1.4);
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(freeLayer, 0, 0, W * S, H * S);
-    ctx.globalAlpha = 1;
-    // walls sweep outward
-    const k = Math.floor(walls.length * Math.min(1, m));
-    if (k > 0) {
-      const rr = (walls[k - 1][2] + 0.75) * S;
-      ctx.save();
-      if (k < walls.length) { ctx.beginPath(); ctx.arc(start ? start[0] * S : W * S / 2, start ? start[1] * S : H * S / 2, rr, 0, Math.PI * 2); ctx.clip(); }
-      ctx.drawImage(wallLayer, 0, 0);
-      ctx.restore();
-    }
-    if (!path.length) return;
-    // sensing radius while mapping
-    if (m > 0 && m < 1) {
-      const r = walls[Math.max(0, k - 1)]?.[2] || 0;
-      ctx.strokeStyle = 'rgba(255,106,61,.4)'; ctx.lineWidth = 1.5 * u;
-      ctx.beginPath(); ctx.arc(start[0] * S, start[1] * S, r * S, 0, Math.PI * 2); ctx.stroke();
-    }
-    // route
-    const pn = Math.max(1, Math.floor(path.length * nv));
-    if (nv > 0) {
-      ctx.strokeStyle = ACC; ctx.lineWidth = 2.5 * u; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.setLineDash([2 * u, 7 * u]);
-      ctx.beginPath(); path.slice(0, pn).forEach(([x, y], i) => i ? ctx.lineTo(x * S, y * S) : ctx.moveTo(x * S, y * S)); ctx.stroke();
-      ctx.setLineDash([]);
-      const g = path[path.length - 1];
-      ctx.strokeStyle = ACC; ctx.lineWidth = 2 * u;
-      ctx.beginPath(); ctx.arc(g[0] * S, g[1] * S, 9 * u, 0, Math.PI * 2); ctx.stroke();
-    }
-    // robot
-    if (l > 0) {
-      const [x, y] = path[Math.min(path.length - 1, pn - 1)];
-      const nx = path[Math.min(path.length - 1, pn + 2)];
-      const ang = Math.atan2(nx[1] - y, nx[0] - x) || 0;
-      const unc = ((1 - Math.min(1, l)) * 40 + 12 + Math.sin(t / 300) * 2) * u;
-      ctx.fillStyle = 'rgba(255,106,61,.14)';
-      ctx.beginPath(); ctx.arc(x * S, y * S, unc, 0, Math.PI * 2); ctx.fill();
-      ctx.save(); ctx.translate(x * S, y * S); ctx.rotate(ang); ctx.scale(u, u);
-      ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-7, 7); ctx.lineTo(-4, 0); ctx.lineTo(-7, -7); ctx.closePath(); ctx.fill();
-      ctx.restore();
-    }
-  }
-
-  const clamp = (v) => Math.max(0, Math.min(1, v));
-  /* the SLAM map plays out over time once you reach the XLeRobot room, then the robot idles */
-  let t0 = 0, running = false;
-  function play(t) {
-    if (!near('xlerobot')) { running = false; return; }
-    if (!t0) t0 = t;
-    const p = clamp((t - t0) / 9000);
-    draw(clamp(p * 2), clamp((p - 0.4) * 4), clamp((p - 0.5) * 2.2), t);
-    if (p >= 1) { running = false; return; }   // finished: the last frame stays, and nothing redraws
-    requestAnimationFrame(play);
-  }
-  function wake() {
-    if (reduce) { draw(1, 1, 1, 0); return; }
-    if (!running && near('xlerobot')) { running = true; requestAnimationFrame(play); }
-  }
   addEventListener('map:near', (e) => {
     const set = e.detail.near;
-    if (set.includes('xlerobot')) wake();
     if (set.includes('nycu')) startFps();
   });
   // back in from the whole map: restart whatever is on screen
   const worldEl = document.getElementById('world');
-  if (worldEl) new MutationObserver(() => { if (!farOut()) { if (near('nycu')) startFps(); if (near('xlerobot')) wake(); } }).observe(worldEl, { attributes: true, attributeFilter: ['class'] });
+  if (worldEl) new MutationObserver(() => { if (!farOut()) { if (near('nycu')) startFps(); } }).observe(worldEl, { attributes: true, attributeFilter: ['class'] });
   addEventListener('map:here', (e) => countUp(document.querySelector(`.station[data-place="${e.detail.place}"] .chapter`)));
-  function update() { if (reduce || !t0) draw(reduce ? 1 : 0, reduce ? 1 : 0, reduce ? 1 : 0, 0); wake(); }
 })();
 
 // blueprint crosshair: follows the mouse and reads out page coordinates in "mm"

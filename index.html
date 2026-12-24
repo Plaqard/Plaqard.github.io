@@ -33,7 +33,7 @@
     setTimeout(() => { if (d.classList.contains('m3-boot')) d.classList.remove('m3-boot', 'm3-open'); }, 12000);   // in case map.js never runs
   }
 })()</script>
-<link rel="stylesheet" href="style.css?v=85">
+<link rel="stylesheet" href="style.css?v=86">
 <!-- import map must come before any module preload, or Firefox ignores it -->
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 <link rel="modulepreload" href="vendor/three/build/three.module.min.js">
@@ -113,11 +113,12 @@
           <div class="stat"><b>3&nbsp;weeks</b><span>to build and bring up the robot, versus 6 months for an earlier build</span></div>
           <div class="stat"><b>5&nbsp;×&nbsp;2.5&nbsp;m</b><span>first room mapped, 9 Nov 2026</span></div>
         </div>
-        <p class="note">The drawn route illustrates a planned path through free space; it isn't a logged run.</p>
       </div>
       <figure class="st-vis">
         <button type="button" class="vis-more" data-more="xlerobot" data-step="1">How it was mapped</button>
-        <canvas id="map" width="1090" height="582" aria-hidden="true" data-more="xlerobot" data-step="1"></canvas>        <figcaption>First RTAB-Map room map, 0.05 m per cell. Route is illustrative.</figcaption>
+        <canvas id="map" width="1089" height="582" role="img" aria-label="Floor map from the robot's SLAM scan, with the robot driving a planned route across it"></canvas>
+        <div class="map-bar"><p id="map-say" role="status">Tap the map to send the robot</p><button type="button" id="map-dice">Random goal</button></div>
+        <figcaption>Real RTAB-Map scan, 0.05 m per cell. Routes are planned in your browser with A*; the robot itself uses Nav2.</figcaption>
       </figure>
       </div>
     </section>
@@ -362,7 +363,8 @@
   </ol>
 </nav>
 
-<script src="main.js?v=40" defer></script>
+<script src="main.js?v=41" defer></script>
+<script src="slam.js?v=1" defer></script>
 <script src="palette.js?v=5" defer></script>
 <script src="details.js?v=4" defer></script>
 <script src="map.js?v=42" defer></script>
