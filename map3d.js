@@ -228,12 +228,12 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
 
   /* ---------- the ground ---------- */
   const ground = new THREE.Points(new THREE.BufferGeometry(), new THREE.ShaderMaterial({
-    uniforms: { t: uTime, px: uPx, drive: { value: 0 }, a: { value: new THREE.Color(0x3f8a99) }, b: { value: new THREE.Color(CREAM) }, o: { value: new THREE.Color(ORANGE) } },
+    uniforms: { t: uTime, px: uPx, drive: { value: 0 }, calm: { value: 0 }, a: { value: new THREE.Color(0x3f8a99) }, b: { value: new THREE.Color(CREAM) }, o: { value: new THREE.Color(ORANGE) } },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    vertexShader: `attribute float seen; uniform float drive; uniform float t; uniform float px; uniform vec3 a; uniform vec3 b; uniform vec3 o; varying vec4 k;
+    vertexShader: `attribute float seen; uniform float drive; uniform float calm; uniform float t; uniform float px; uniform vec3 a; uniform vec3 b; uniform vec3 o; varying vec4 k;
       void main(){ vec4 q = modelViewMatrix*vec4(position,1.); gl_Position = projectionMatrix*q;
       float d = length(position.xz), r = mod(t*3.4, 46.), s = r-d, w = s > 0. ? exp(-s*.55) : exp(-s*s*9.);
-      w *= smoothstep(2.6, 5., d)*(1.-smoothstep(34., 44., r))*(1.-drive);
+      w *= smoothstep(2.6, 5., d)*(1.-smoothstep(34., 44., r))*(1.-drive)*(1.-calm);
       float sn = step(0., seen), fl = sn*exp(-max(0.,t-seen)*1.6)*drive;   // seen: when the robot's camera saw this point (-1: not yet)
       float h = clamp(position.y/5.,0.,1.);
       k = vec4(mix(mix(a,b,h*h), o, w*.9), (.42+.55*h+.75*w)*(1.-smoothstep(26.,47.,d)));
@@ -578,8 +578,8 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
       if (only) for (const o of scene.children) { vis.push([o, o.visible]); o.visible = o === P[only].g; }
       camera.clearViewOffset(); camera.aspect = w / h; camera.updateProjectionMatrix();
       renderer.setPixelRatio(1); renderer.setSize(w, h, false); uPx.value = h / (2 * Math.tan((camera.fov * PI) / 360));
-      const v = typeof view === 'function' ? view(P) : view; aim(v); uTime.value = t; for (const k in P) P[k].tick?.(t);
-      renderer.render(scene, camera);
+      const v = typeof view === 'function' ? view(P) : view; aim(v); ground.material.uniforms.calm.value = v.calm || 0; uTime.value = t; for (const k in P) P[k].tick?.(t);
+      renderer.render(scene, camera); ground.material.uniforms.calm.value = 0;
       const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(cv, 0, 0);
       for (const [o, s] of vis) o.visible = s;
       camera.aspect = was.W / was.H; camera.updateProjectionMatrix(); offset(); px(); poke();

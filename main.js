@@ -33,6 +33,20 @@
     }
     const pp = document.querySelector('.station.papers .st-in');
     if (pp && innerWidth >= 1100) put(m.still(900, 600, (P) => ({ x: P.papers.at.x, y: 1.25, z: P.papers.at.z, yaw: 0.25, el: 0.3, d: 9.6 }), 'papers'), 'pp-art', pp);
+    // the project rooms: each one's own platform on the landscape, dim, along the floor behind the words.
+    // One per idle moment, so arriving in a room never waits for them. Phones keep a plain floor.
+    if (narrow) return;
+    const VIEW = { xlerobot: [0.5, 0.2, 10], rover: [0.35, 0.18, 10, 1], nist: [-0.4, 0.17, 10], huibin: [-0.6, 0.17, 10.5, 2.3], nycu: [0.3, 0.17, 10], theater: [-0.5, 0.2, 10.5] };
+    const list = Object.keys(VIEW), idle = window.requestIdleCallback || setTimeout;
+    const cur = document.querySelector('.station.here')?.dataset.place; if (VIEW[cur]) list.unshift(...list.splice(list.indexOf(cur), 1));   // the room you're in first
+    const next = () => {
+      const k = list[0], s = k && document.querySelector(`.station[data-place="${k}"]`); if (!s) return;
+      if (m.isOpen) return addEventListener('map:closed', () => idle(next), { once: true });
+      list.shift(); const [yaw, el, d, side = 0] = VIEW[k], w = Math.min(1200, s.offsetWidth) | 0;
+      put(m.still(w, (w * s.offsetHeight / s.offsetWidth) | 0, (P) => ({ x: P[k].at.x - side * Math.cos(yaw), y: 2.5, z: P[k].at.z + side * Math.sin(yaw), yaw, el, d, calm: 1 })), 'rm-art', s);
+      idle(next);
+    };
+    idle(next);
   });
   addEventListener('map:3d', (e) => { m3d = e.detail; drawStills(); });
   addEventListener('map:closed', drawStills);
