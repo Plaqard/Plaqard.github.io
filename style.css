@@ -760,7 +760,7 @@ html,body{background-color:var(--bg)}
 
 /* corner readout of the camera */
 .hud-read{display:none}
-@media (min-width:821px){.js:not(.list) .hud-read{display:block;position:fixed;right:24px;top:68px;z-index:21;font:500 10px/1 var(--mono);letter-spacing:.12em;color:var(--hud);opacity:.75;white-space:pre;pointer-events:none}}
+@media (min-width:821px){.js:not(.list) .hud-read{display:block;position:fixed;right:190px;top:72px;z-index:21;font:500 10px/1 var(--mono);letter-spacing:.12em;color:var(--hud);opacity:.75;white-space:pre;pointer-events:none}}
 
 /* the room bar: a control strip */
 .tour{border:1px solid var(--hud-line);background:rgba(14,16,18,.94);box-shadow:0 10px 30px -10px rgba(0,0,0,.7)}
@@ -1336,3 +1336,11 @@ html.list .world .station{scroll-margin-top:96px}
   .nst .tool .sb,.nst .mcp text,.nst .sch .hd{font-size:9.5px}}
 @media (max-width:389px){.js .hub .cta{gap:6px}.js .hub .cta .btn{padding-inline:8px;font-size:13px}.js .hub .st-in>*{min-width:0;max-width:100%}.m3-intro .m3-facts{font-size:9.8px;letter-spacing:0}}
 @media (max-width:389px){.js .hub .sheet:not([data-task=map]) figcaption b{font-size:10px;letter-spacing:-.02em}}
+
+/* the way back to the map, level with the room's tab */
+.to-map{position:fixed;right:var(--gx);top:calc(var(--top) - 33px);z-index:22;display:flex;align-items:center;gap:8px;height:28px;padding:0 13px;border:1px solid var(--accent);background:#111214;color:var(--accent);font:500 12px/1 var(--mono);letter-spacing:.04em;cursor:pointer;transition:background .2s,color .2s}
+.to-map[hidden]{display:none}
+.to-map::after{content:"";position:absolute;inset:-8px -6px}
+.to-map i{font-style:normal;transition:translate .2s}
+.to-map:hover{background:var(--accent);color:#111214}.to-map:hover i{translate:-3px 0}
+@media (min-width:821px){.js:not(.list) .hud-read{right:calc(var(--gx) + 160px)}}

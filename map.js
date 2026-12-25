@@ -445,12 +445,12 @@
     if (!here && s >= ROOMY && R.now) sense();
     return here && s >= ROOMY ? here.dataset.place : null;
   };
-  function settle() {   // remember the room in the address bar (without adding history entries)
+  function settle() {   // remember the room in the address bar (hopping between rooms adds no history entries)
     zoomVar(true);
     sense();
     if (document.querySelector('dialog[open]') || location.hash.startsWith('#more-')) return;
     const h = here ? '#' + here.id : '';
-    if (location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search);
+    if (location.hash !== h) history.replaceState(history.state, '', h || location.pathname + location.search);
   }
 
   /* ---------- the whole map, in 3D (map3d.js) ----------
@@ -482,15 +482,26 @@
     m3.open(from, () => {
       if (mode !== 'three') return;
       root.classList.add('m3-open'); world.classList.add('far');
-      history.replaceState(null, '', location.pathname + location.search);
+      if (history.state?.room) history.back();   // came in from the map: step back onto that entry
+      else history.replaceState(null, '', location.pathname + location.search);
     });
   }
+  // Going into a room from the map is one step in the browser's history, so its Back button (or a
+  // swipe) returns to the map instead of leaving the site.
+  addEventListener('popstate', () => {
+    if (booting || location.hash.startsWith('#more-')) return;
+    if (location.hash.length < 2) { if (mode === 'path') { document.querySelector('dialog[open]')?.close(); go('all'); } return; }
+    const st = document.querySelector(location.hash)?.closest('.station');
+    if (st) go(st.dataset.place);
+  });
   let diving = false;
   function enter3d(pl, then) {
     if (booting) { endBoot(pl); then?.(); return; }
     if (diving) return;
     diving = true; heading = pl; chrome(); dispatchEvent(new Event('map:up'));
     m3.enter(pl, () => {
+      const h = '#' + byPlace[pl].id;
+      if (location.hash !== h) history.pushState({ room: 1 }, '', h);
       land(pl);
     }, () => { diving = false; dispatchEvent(new Event('map:closed')); then?.(); });
   }
@@ -568,7 +579,7 @@
     const el = document.querySelector(href);
     const st = el?.closest('.station');
     if (!st) return;
-    history.replaceState(null, '', href);
+    if (mode !== 'three') history.replaceState(history.state, '', href);
     go(st.dataset.place, el);
     if (el !== st && el.matches('a,button,[tabindex]')) el.focus({ preventScroll: true });
   }
@@ -782,6 +793,9 @@
   const tList = viewBtn('tour-list', ICON.list + '<span>List</span>', 'Switch to a plain list view', () => setView('list'));
   tour.append(strip, tMap, tList);   // no previous / next or progress: the rooms aren't a sequence
   document.body.append(tour);
+  const tBack = mk('to-map', '<i aria-hidden="true">←</i>Back to map');   // the way out, at the top of every room
+  tBack.addEventListener('click', () => go('all'));
+  document.body.append(tBack);
   const glideBar = glider(strip);
   let lastPlace = 'now', lastProg = -1, lastChip = null;
   function progress() {
@@ -814,6 +828,7 @@
       if (on && strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
     }
     tMap.querySelector('span').textContent = mode === 'path' ? 'Map' : 'Back';
+    tBack.hidden = mode !== 'path';
     tMap.setAttribute('aria-label', mode === 'path' ? 'See the whole map' : 'Back to ' + NAME[lastPlace]);
   }
 

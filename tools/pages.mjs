@@ -50,11 +50,12 @@ for (const [k, [dir, color, head]] of Object.entries(PAGES)) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="${FONTS}" rel="stylesheet">
-<link rel="stylesheet" href="/work/work.css?v=2">
+<link rel="stylesheet" href="/work/work.css?v=3">
 </head>
 <body style="--c:${color}">
 <header><a class="me" href="/"><i></i>Charlie Hsu</a><nav><a href="/assets/Charlie_Hsu_Resume.pdf">Resume</a><a href="mailto:chsu2@nd.edu">Email</a></nav></header>
 <main>
+  <a class="back" href="/">← Back to map</a>
   <p class="meta">${esc(p.when)} · ${esc(p.org)}${p.role && p.role !== 'Developer' ? ' · ' + esc(p.role) : ''}</p>
   <h1>${esc(head)}</h1>
   <p class="lede">${esc(p.lede)}</p>

@@ -218,7 +218,7 @@
     $('.dt-count').textContent = `${String(i + 1).padStart(2, '0')} / ${String(ORDER.length).padStart(2, '0')}`;
     body.scrollTop = 0;
     if (focusNums && p.nums.length) requestAnimationFrame(() => $('.dt-numsec').scrollIntoView({ block: 'start' }));
-    history.replaceState(null, '', '#more-' + key);
+    history.replaceState(history.state, '', '#more-' + key);
   }
   function open(key, st = 0, focusNums = false) {
     if (!P[key]) return;
@@ -228,7 +228,7 @@
   }
   function close() { if (dlg.open) dlg.close(); }
   dlg.addEventListener('close', () => {
-    history.replaceState(null, '', location.pathname + location.search);
+    history.replaceState(history.state, '', location.pathname + location.search);
     opener?.focus?.({ preventScroll: true });
   });
   $('.dt-close').addEventListener('click', close);

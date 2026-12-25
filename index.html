@@ -33,7 +33,7 @@
     setTimeout(() => { if (d.classList.contains('m3-boot')) d.classList.remove('m3-boot', 'm3-open'); }, 12000);   // in case map.js never runs
   }
 })()</script>
-<link rel="stylesheet" href="style.css?v=96">
+<link rel="stylesheet" href="style.css?v=97">
 <!-- import map must come before any module preload, or Firefox ignores it -->
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 <link rel="modulepreload" href="vendor/three/build/three.module.min.js">
@@ -408,8 +408,8 @@
 <script src="slam.js?v=1" defer></script>
 <script src="rust.js?v=3" defer></script>
 <script src="palette.js?v=7" defer></script>
-<script src="details.js?v=5" defer></script>
-<script src="map.js?v=48" defer></script>
+<script src="details.js?v=6" defer></script>
+<script src="map.js?v=49" defer></script>
 <script type="module">
   // Home's demos bring the robot's model (400 KB): load them now if Home is what's opening, else once the map is up
   const demos = () => import('./hero3d.js?v=46');
