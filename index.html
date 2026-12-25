@@ -37,7 +37,7 @@
 <!-- import map must come before any module preload, or Firefox ignores it -->
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 <link rel="modulepreload" href="vendor/three/build/three.module.min.js">
-<link rel="modulepreload" href="map3d.js?v=10">
+<link rel="modulepreload" href="map3d.js?v=11">
 </head>
 <body>
 <a class="skip" href="#w-xlerobot">Skip to my work</a>
@@ -374,7 +374,7 @@
 <script src="slam.js?v=1" defer></script>
 <script src="palette.js?v=6" defer></script>
 <script src="details.js?v=5" defer></script>
-<script src="map.js?v=44" defer></script>
+<script src="map.js?v=45" defer></script>
 <script type="module">
   // Home's demos bring the robot's model (400 KB): load them now if Home is what's opening, else once the map is up
   const demos = () => import('./hero3d.js?v=46');

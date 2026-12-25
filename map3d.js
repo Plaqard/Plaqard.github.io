@@ -461,14 +461,14 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
     for (let i = 0; i < seen.count; i++) if (hypot(pos[i * 3] / bound[0], pos[i * 3 + 2] / bound[1]) < 1.45) inside.push(i);
     trail.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(1500 * 3), 3)); trail.geometry.setDrawRange(0, 0); trail.visible = true;
     scene.attach(bot.holder);
-    drv = { x: bot.holder.position.x, z: bot.holder.position.z, a: bot.holder.rotation.y, vx: 0, vz: 0, k: 0, scan: 0, inside, n: 0, pts: 0, lx: 1e9, lz: 0, found: new Set(), at: null, roll: 0 };
+    drv = { x: bot.holder.position.x, z: bot.holder.position.z, a: bot.holder.rotation.y - PI, vx: 0, vz: 0, k: 0, scan: 0, inside, n: 0, pts: 0, lx: 1e9, lz: 0, found: new Set(), at: null, roll: 0 };
     Object.assign(look, { yaw: 0, el: 0, zoom: 1, x: 0, z: 0 }); hover(null); drives++;
     root.classList.add('driving'); document.documentElement.classList.add('m3-driving');
     say(coarse ? 'Push the stick to drive' : 'Drive with W A S D or the arrow keys'); count(); go.blur(); poke();
   }
   function park(now) {   // give the robot back to Home; now: without the glide
     if (!drv) return;
-    back = { k: 0, x: drv.x, y: bot.holder.position.y, z: drv.z, a: drv.a, s: bot.holder.scale.x, d: 1 }; drv = null; keys.clear(); joy.x = joy.y = 0; joy.id = null; stick.firstChild.style.transform = '';
+    back = { k: 0, x: drv.x, y: bot.holder.position.y, z: drv.z, a: drv.a + PI, s: bot.holder.scale.x, d: 1 }; drv = null; keys.clear(); joy.x = joy.y = 0; joy.id = null; stick.firstChild.style.transform = '';
     root.classList.remove('driving'); document.documentElement.classList.remove('m3-driving'); enterBtn.classList.remove('on'); hover(null);
     Object.assign(look, { yaw: 0, el: 0, zoom: 1, x: 0, z: 0 });
     if (now) comeHome(9);
@@ -483,7 +483,7 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
   }
   const say = (t) => { if (hudSay.textContent !== t) hudSay.textContent = t; };
   function count() { const n = rooms.length - 1; hudNum.textContent = `Mapped ${Math.round((100 * drv.n) / drv.inside.length)}%   Rooms ${drv.found.size}/${n}`; }
-  function drive(dt) {
+  function drive(dt) {   // d.a is the way it's heading; the model's own front (arms, camera) is its -x side, hence the half turn
     const d = drv, h = bot.holder, dt1 = min(dt, 0.1);
     d.k = min(1, d.k + dt1 / 1.1); const k = ease(d.k);
     let ix = joy.x + (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), iy = -joy.y + (keys.has('u') ? 1 : 0) - (keys.has('d') ? 1 : 0);
@@ -502,8 +502,8 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
       y = max(y, (0.245 + p.lift.position.y) * smooth(p.R + 0.3, p.R - 0.1, r));
       if (n !== 'now' && r < p.R + 1.1 && r < bd) { bd = r; at = n; }
     }
-    d.roll += v * dt1 * 6; bot.R.setJoint('left_wheel_joint', d.roll); bot.R.setJoint('right_wheel_joint', d.roll);
-    h.position.set(d.x, d.k < 1 ? lerp(h.position.y, y, k) : y, d.z); h.rotation.y = d.a; h.scale.setScalar(lerp(2.7, 1.45, k)); bot.stow = k; ground.material.uniforms.drive.value = k;
+    d.roll -= v * dt1 * 6; bot.R.setJoint('left_wheel_joint', d.roll); bot.R.setJoint('right_wheel_joint', d.roll);
+    h.position.set(d.x, d.k < 1 ? lerp(h.position.y, y, k) : y, d.z); h.rotation.y = d.a + PI; h.scale.setScalar(lerp(2.7, 1.45, k)); bot.stow = k; ground.material.uniforms.drive.value = k;
     if (hypot(d.x - d.lx, d.z - d.lz) > 0.16 && d.pts < 1500) { const t = trail.geometry.attributes.position; t.setXYZ(d.pts++, d.x, 0.06 + (y > 0.05 ? y : 0), d.z); t.needsUpdate = true; trail.geometry.setDrawRange(0, d.pts); d.lx = d.x; d.lz = d.z; }
     // one depth-camera frame: 87 degrees wide, a dozen times a second
     d.scan += dt1;
