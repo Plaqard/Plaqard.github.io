@@ -18,6 +18,7 @@ const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
 const ORANGE = 0xff6a3d, CYAN = 0x5fd4e0, AMBER = 0xffc46b, VIOLET = 0xa99bff, CREAM = 0xece8e1;
 const TINT = { Home: ORANGE, Robots: ORANGE, 'AI & vision': CYAN, Papers: AMBER, Also: VIOLET };
+const INK = { [ORANGE]: '#c8410f', [CYAN]: '#0b7285', [AMBER]: '#8a5a00', [VIOLET]: '#5b48d0', [CREAM]: '#15181c' };   // the same colours for the labels, which sit on white (style.css turns the canvas over)
 const RAD = 1.9, HUB = 2.7, BOT = 3.2;   // platform radii
 
 /* ---------- materials ---------- */
@@ -275,7 +276,7 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
     if (r.place !== 'now') model.scale.setScalar(1.06);
     const tick = MODELS[r.place]?.(model, color);
     const target = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 2.7, 16)); target.position.y = 1.35; target.visible = false; target.userData.place = r.place; g.add(target); hit.push(target);
-    const tag = document.createElement('button'); tag.type = 'button'; tag.className = 'm3-tag'; tag.dataset.place = r.place; tag.style.setProperty('--c', '#' + new THREE.Color(color).getHexString());
+    const tag = document.createElement('button'); tag.type = 'button'; tag.className = 'm3-tag'; tag.dataset.place = r.place; tag.style.setProperty('--c', INK[color]);
     tag.innerHTML = '<b></b><u></u><span><small></small><em></em><i></i></span>';
     tag.children[0].textContent = r.name; tag.children[1].textContent = r.short || ''; tag.querySelector('small').textContent = r.when; tag.querySelector('em').textContent = r.title; tag.querySelector('i').textContent = r.stat || '';
     tag.setAttribute('aria-label', `${r.name}, ${r.short}: ${r.title}`);
