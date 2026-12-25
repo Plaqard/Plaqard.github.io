@@ -7,7 +7,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 export { THREE };
 export const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-export const ACCENT = 0xff6a3d;
+export const ACCENT = 0x9a6800;
 
 // a clipping plane above everything: the drawings are simply there from the first frame
 export const draft = new THREE.Plane(new THREE.Vector3(0, -1, 0), 9);
@@ -20,7 +20,7 @@ export { demo };
 
 // ---------- the look: translucent blue solids with white drafted edges ----------
 export const fillMat = new THREE.MeshBasicMaterial({ color: 0x4a4e55, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide, clippingPlanes: [draft] });
-export const edgeMat = new THREE.LineBasicMaterial({ color: 0xece8e1, transparent: true, opacity: 0.85, clippingPlanes: [draft] });
+export const edgeMat = new THREE.LineBasicMaterial({ color: 0xcbe2ff, transparent: true, opacity: 0.85, clippingPlanes: [draft] });
 export function blueprint(o) {
   o.material = fillMat;
   o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 28), edgeMat));
@@ -28,7 +28,7 @@ export function blueprint(o) {
 gltf.scene.traverse((o) => { if (o.isMesh) blueprint(o); });   // once; copies share these geometries
 export const blockMat = new THREE.MeshBasicMaterial({ color: ACCENT, clippingPlanes: [draft] });
 export const blockEdge = new THREE.LineBasicMaterial({ color: 0x111214, clippingPlanes: [draft] });
-export const gridMat = new THREE.LineBasicMaterial({ color: 0xece8e1, transparent: true, opacity: 0.18 });
+export const gridMat = new THREE.LineBasicMaterial({ color: 0xcbe2ff, transparent: true, opacity: 0.18 });
 
 // ---------- task data ----------
 export const Z = new THREE.Vector3(0, 0, 1);

@@ -16,9 +16,9 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 let seed = 11;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
-const ORANGE = 0xff6a3d, CYAN = 0x5fd4e0, AMBER = 0xffc46b, VIOLET = 0xa99bff, CREAM = 0xece8e1;
+const ORANGE = 0x9a6800, CYAN = 0x9bc4ff, AMBER = 0x7e9ebe, VIOLET = 0x39bd76, CREAM = 0xcbe2ff;
 const TINT = { Home: ORANGE, Robots: ORANGE, 'AI & vision': CYAN, Papers: AMBER, Also: VIOLET };
-const INK = { [ORANGE]: '#a5330a', [CYAN]: '#09606f', [AMBER]: '#744b00', [VIOLET]: '#4f3cbd', [CREAM]: '#241a0f' };   // the same colours for the labels, which sit on beige (style.css turns the canvas over)
+const INK = { [ORANGE]: '#7d6213', [CYAN]: '#1b4480', [AMBER]: '#456584', [VIOLET]: '#0a6b35', [CREAM]: '#0c2340' };   // the same colours for the labels, which sit on beige (style.css turns the canvas over)
 const RAD = 1.9, HUB = 2.7, BOT = 3.2;   // platform radii
 
 /* ---------- materials ---------- */
@@ -84,11 +84,11 @@ function robotOn(g, { makeRobot, makeCone, qOf }) {
 const MODELS = {
   now(g) {   // the robot itself, looking round with its depth camera. Its file is the biggest on the site, so the map opens without it and it fades in
     let tick = null;
-    import('./sim.js?v=4').then((sim) => { tick = robotOn(g, sim); robotIn?.(); }).catch(() => {});
+    import('./sim.js?v=5').then((sim) => { tick = robotOn(g, sim); robotIn?.(); }).catch(() => {});
     return (t) => tick?.(t);
   },
   xlerobot(g, c) {   // the first real room map, its walls stood up
-    const img = new Image(), mat = glass(0xffb08c, 2.2);
+    const img = new Image(), mat = glass(0xc79a3a, 2.2);
     img.onload = () => {
       const W = img.width, H = img.height, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
       const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
@@ -208,7 +208,7 @@ const MODELS = {
     s.closePath(); const hole = new THREE.Path(); hole.absarc(0, 0, 0.4, 0, 2 * PI, true); s.holes.push(hole);
     const geo = new THREE.ExtrudeGeometry(s, { depth: 0.26, bevelEnabled: false, curveSegments: 20 }); geo.translate(0, 0, -0.13);
     const cog = solid(geo, glass(c, 1.1), line(c), g, 0, 1.12, 0);
-    const bits = [ORANGE, CREAM, 0x5fd4e0].map((k) => solid(box(0.3, 0.3, 0.3), glass(k, 1.5), line(k), g));
+    const bits = [ORANGE, CREAM, 0x9bc4ff].map((k) => solid(box(0.3, 0.3, 0.3), glass(k, 1.5), line(k), g));
     g.rotation.y = 0.35;
     return (t) => { cog.rotation.z = t * 0.25; bits.forEach((b, i) => { const a = -t * 0.3 + (i * 2 * PI) / 3; b.position.set(1.5 * cos(a), 0.4 + 0.08 * sin(t + i * 2), 1.2 * sin(a)); b.rotation.y = t * 0.5 + i; }); };
   },
@@ -239,7 +239,7 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
 
   /* ---------- the ground ---------- */
   const ground = new THREE.Points(new THREE.BufferGeometry(), new THREE.ShaderMaterial({
-    uniforms: { t: uTime, px: uPx, drive: { value: 0 }, calm: { value: 0 }, a: { value: new THREE.Color(0x3f8a99) }, b: { value: new THREE.Color(CREAM) }, o: { value: new THREE.Color(ORANGE) } },
+    uniforms: { t: uTime, px: uPx, drive: { value: 0 }, calm: { value: 0 }, a: { value: new THREE.Color(0x5f7fa8) }, b: { value: new THREE.Color(CREAM) }, o: { value: new THREE.Color(ORANGE) } },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `attribute float seen; uniform float drive; uniform float calm; uniform float t; uniform float px; uniform vec3 a; uniform vec3 b; uniform vec3 o; varying vec4 k;
       void main(){ vec4 q = modelViewMatrix*vec4(position,1.); gl_Position = projectionMatrix*q;

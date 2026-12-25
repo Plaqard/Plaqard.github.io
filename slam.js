@@ -13,7 +13,7 @@
   const S = 3, RES = 0.05;                 // canvas px per map cell; metres per cell (from the map's own .yaml)
   const KEEP = 4, SOFT = 11;               // cells: no closer to a wall than this; and wary up to this far
   const SPEED = 46;                        // cells per second: brisk, so a trip takes seconds, not minutes
-  const ACC = '#ff6a3d', CREAM = '#ece8e1';
+  const ACC = '#9a6800', CREAM = '#cbe2ff';
   const { min, max, hypot, atan2, sin, cos, PI } = Math;
   let W = 0, H = 0, freeLayer, wallLayer, walls = [], clear, room;
   let bot = null, goal = null, route = null, trail = [], bad = null, seen = null, seenAt = 0;
@@ -119,7 +119,7 @@
   }
   function paintSeen(k) {
     const n = Math.floor(route.order.length * k), g = seen.getContext('2d');
-    g.fillStyle = 'rgba(95,212,224,.3)';
+    g.fillStyle = 'rgba(155,196,255,.3)';
     for (; seen.n < n; seen.n++) { const c = route.order[seen.n]; g.fillRect(c % W, (c / W) | 0, 1, 1); }
   }
   const metres = (d) => (d * RES).toFixed(1) + ' m';
@@ -139,19 +139,19 @@
     if (seen && seenAt > 0) { ctx.globalAlpha = seenAt; ctx.drawImage(seen, 0, 0, W * S, H * S); ctx.globalAlpha = 1; }
     if (m < 1) {   // walls sweep outward from the robot
       const k = Math.floor(walls.length * m), rr = k ? (walls[k - 1][2] + 0.75) * S : 0;
-      if (k) { ctx.save(); ctx.beginPath(); ctx.arc(bx, by, rr, 0, PI * 2); ctx.clip(); ctx.drawImage(wallLayer, 0, 0); ctx.restore(); ctx.strokeStyle = 'rgba(255,106,61,.4)'; ctx.lineWidth = 1.5 * u; ctx.beginPath(); ctx.arc(bx, by, rr, 0, PI * 2); ctx.stroke(); }
+      if (k) { ctx.save(); ctx.beginPath(); ctx.arc(bx, by, rr, 0, PI * 2); ctx.clip(); ctx.drawImage(wallLayer, 0, 0); ctx.restore(); ctx.strokeStyle = 'rgba(154,104,0,.4)'; ctx.lineWidth = 1.5 * u; ctx.beginPath(); ctx.arc(bx, by, rr, 0, PI * 2); ctx.stroke(); }
     } else { ctx.drawImage(wallLayer, 0, 0); ruler(u); }
     ctx.lineCap = ctx.lineJoin = 'round';
     const path = (P) => { ctx.beginPath(); P.forEach(([x, y], i) => (i ? ctx.lineTo(x * S, y * S) : ctx.moveTo(x * S, y * S))); ctx.stroke(); };
     if (route && phase !== 'think') {
-      ctx.strokeStyle = 'rgba(255,106,61,.38)'; ctx.lineWidth = 2 * u; path([...trail, [bot.x, bot.y]]);
+      ctx.strokeStyle = 'rgba(154,104,0,.38)'; ctx.lineWidth = 2 * u; path([...trail, [bot.x, bot.y]]);
       if (route.d < route.len) { ctx.strokeStyle = ACC; ctx.lineWidth = 2.5 * u; ctx.setLineDash([2 * u, 7 * u]); path([[bot.x, bot.y], ...route.pts.slice(along(route, route.d)[2] + 1)]); ctx.setLineDash([]); }
     }
     if (goal) { ctx.strokeStyle = ACC; ctx.lineWidth = 2 * u; const x = goal[0] * S, y = goal[1] * S, r = 8 * u; ctx.beginPath(); ctx.arc(x, y, r, 0, PI * 2); ctx.moveTo(x - r * 1.5, y); ctx.lineTo(x - r * 0.5, y); ctx.moveTo(x + r * 0.5, y); ctx.lineTo(x + r * 1.5, y); ctx.moveTo(x, y - r * 1.5); ctx.lineTo(x, y - r * 0.5); ctx.moveTo(x, y + r * 0.5); ctx.lineTo(x, y + r * 1.5); ctx.stroke(); }
     if (bad) { ctx.strokeStyle = CREAM; ctx.lineWidth = 2 * u; const [x, y] = bad.map((v) => v * S), r = 6 * u; ctx.beginPath(); ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r); ctx.moveTo(x + r, y - r); ctx.lineTo(x - r, y + r); ctx.stroke(); }
     if (m > 0) {   // the robot, with what its depth camera covers
       ctx.save(); ctx.translate(bx, by); ctx.rotate(bot.a); ctx.scale(u, u);
-      const f = ctx.createRadialGradient(0, 0, 4, 0, 0, 46); f.addColorStop(0, 'rgba(255,106,61,.34)'); f.addColorStop(1, 'rgba(255,106,61,0)');
+      const f = ctx.createRadialGradient(0, 0, 4, 0, 0, 46); f.addColorStop(0, 'rgba(154,104,0,.34)'); f.addColorStop(1, 'rgba(154,104,0,0)');
       ctx.fillStyle = f; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 46, -0.76, 0.76); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-7, 7); ctx.lineTo(-4, 0); ctx.lineTo(-7, -7); ctx.closePath(); ctx.fill();
       ctx.restore();
@@ -159,8 +159,8 @@
   }
   function ruler(u) {   // two metres, to scale
     const w = (2 / RES) * S, x = 10 * u, y = cv.height - 10 * u;
-    ctx.strokeStyle = 'rgba(236,232,225,.75)'; ctx.lineWidth = 1.2 * u; ctx.beginPath(); ctx.moveTo(x, y - 5 * u); ctx.lineTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y - 5 * u); ctx.stroke();
-    ctx.fillStyle = 'rgba(236,232,225,.85)'; ctx.font = `500 ${10 * u}px "JetBrains Mono", monospace`; ctx.textAlign = 'left'; ctx.fillText('2 m', x + 5 * u, y - 5 * u);
+    ctx.strokeStyle = 'rgba(203,226,255,.75)'; ctx.lineWidth = 1.2 * u; ctx.beginPath(); ctx.moveTo(x, y - 5 * u); ctx.lineTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y - 5 * u); ctx.stroke();
+    ctx.fillStyle = 'rgba(203,226,255,.85)'; ctx.font = `500 ${10 * u}px "JetBrains Mono", monospace`; ctx.textAlign = 'left'; ctx.fillText('2 m', x + 5 * u, y - 5 * u);
   }
 
   /* ---------- time ---------- */

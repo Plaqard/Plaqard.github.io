@@ -76,10 +76,10 @@
   let stars = '';
   for (let i = 0; i < 260; i++) {
     const r = Math.sqrt(rnd()) * 125, a = rnd() * Math.PI * 2, s = rnd();
-    stars += `<circle cx="${(102 + r * Math.cos(a)).toFixed(1)}" cy="${(110 + r * Math.sin(a)).toFixed(1)}" r="${(0.3 + s * s * 1.2).toFixed(2)}" fill="${s > 0.94 ? '#a5330a' : '#241a0f'}" opacity="${(0.3 + s * 0.7).toFixed(2)}"/>`;
+    stars += `<circle cx="${(102 + r * Math.cos(a)).toFixed(1)}" cy="${(110 + r * Math.sin(a)).toFixed(1)}" r="${(0.3 + s * s * 1.2).toFixed(2)}" fill="${s > 0.94 ? '#7d6213' : '#0c2340'}" opacity="${(0.3 + s * 0.7).toFixed(2)}"/>`;
   }
   // a faint constellation
-  stars += '<path d="M60 140 L78 122 L96 128 L112 150 L90 168" fill="none" stroke="#a5330a" stroke-opacity=".45" stroke-width=".7"/>';
+  stars += '<path d="M60 140 L78 122 L96 128 L112 150 L90 168" fill="none" stroke="#7d6213" stroke-opacity=".45" stroke-width=".7"/>';
   document.getElementById('domeStars').innerHTML = stars;
 
   /* NYCU: the same cube drawn at 72 FPS (as gaussian splats) and 9 FPS (as a mesh) */
@@ -101,7 +101,7 @@
   const sprite = document.createElement('canvas');
   sprite.width = sprite.height = 64;
   { const sg = sprite.getContext('2d'), grd = sg.createRadialGradient(32, 32, 0, 32, 32, 32);
-    grd.addColorStop(0, 'rgba(216,84,34,.85)'); grd.addColorStop(1, 'rgba(216,84,34,0)');
+    grd.addColorStop(0, 'rgba(174,145,66,.85)'); grd.addColorStop(1, 'rgba(174,145,66,0)');
     sg.fillStyle = grd; sg.fillRect(0, 0, 64, 64); }
   function drawFps(cv, t) {
     const g = cv.getContext('2d'), w = cv.width, fps = +cv.dataset.fps;
@@ -112,9 +112,9 @@
     g.clearRect(0, 0, w, w);
     if (cv.dataset.mode === 'mesh') {
       const P = CV.map((p) => project(p, ang, w));
-      g.strokeStyle = '#62553f'; g.lineWidth = 2;
+      g.strokeStyle = '#53627a'; g.lineWidth = 2;
       g.beginPath(); for (const [i, j] of EDGES) { g.moveTo(P[i][0], P[i][1]); g.lineTo(P[j][0], P[j][1]); } g.stroke();
-      g.fillStyle = '#2c261e'; for (const p of P) { g.beginPath(); g.arc(p[0], p[1], 3, 0, 7); g.fill(); }
+      g.fillStyle = '#14304f'; for (const p of P) { g.beginPath(); g.arc(p[0], p[1], 3, 0, 7); g.fill(); }
     } else {
       const P = SPLATS.map((p) => project(p, ang, w)).sort((a, b) => b[2] - a[2]);
       for (const [x, y, z] of P) {
