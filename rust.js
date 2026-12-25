@@ -2,6 +2,7 @@
 // All three export the same functions: init(seed), tick(), frame_ptr(), width(), height(), pointer(x,y,down),
 // action(id), stat(id). Each .wasm loads the first time it's picked; nothing runs off screen.
 (() => {
+  const TAP = matchMedia('(pointer:coarse)').matches ? 'Tap' : 'Click';
   const cv = document.getElementById('rs-cv');
   if (!cv) return;
   const room = cv.closest('.station'), world = document.getElementById('world'), ctx = cv.getContext('2d');
@@ -15,12 +16,12 @@
   const DEMOS = {
     gridrace: {
       cap: 'Four planners, one map. Cyan is what each one searched; orange is the path it found.',
-      hint: 'Click to move the goal', acts: [['New map', 0]], labels: ['Dijkstra', 'A*', 'Greedy', 'Theta*'],
-      say: (s) => { over.querySelectorAll('b').forEach((b, i) => { const l = s(4 + i); b.textContent = n0(s(i)) + ' searched' + (l > 0 ? ' · path ' + l.toFixed(1) : ''); }); return 'Click to move the goal'; },
+      hint: TAP + ' to move the goal', acts: [['New map', 0]], labels: ['Dijkstra', 'A*', 'Greedy', 'Theta*'],
+      say: (s) => { over.querySelectorAll('b').forEach((b, i) => { const l = s(4 + i); b.textContent = n0(s(i)) + ' searched' + (l > 0 ? ' · path ' + l.toFixed(1) : ''); }); return TAP + ' to move the goal'; },
     },
     lostbot: {
       cap: 'Each cyan dot is one guess at where the robot is. Its laser scans rule out the wrong ones.',
-      hint: 'Click to move the robot without telling it', acts: [['Kidnap', 0], ['Start lost', 1]],
+      hint: TAP + ' to move the robot without telling it', acts: [['Kidnap', 0], ['Start lost', 1]],
       say: (s) => (s(2) > 0.5 ? `Found itself: ${s(0).toFixed(2)} m off` : 'Lost. Looking around…') + ` · ${n0(s(1))} guesses`,
     },
     sandtable: {

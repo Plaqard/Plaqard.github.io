@@ -18,7 +18,7 @@ const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
 const ORANGE = 0xff6a3d, CYAN = 0x5fd4e0, AMBER = 0xffc46b, VIOLET = 0xa99bff, CREAM = 0xece8e1;
 const TINT = { Home: ORANGE, Robots: ORANGE, 'AI & vision': CYAN, Papers: AMBER, Also: VIOLET };
-const RAD = 1.9, HUB = 2.7;   // platform radii
+const RAD = 1.9, HUB = 2.7, BOT = 3.2;   // platform radii
 
 /* ---------- materials ---------- */
 const OUT = '\n#include <colorspace_fragment>\n';
@@ -61,21 +61,21 @@ const cloud = (pts, mat, parent) => { const p = new THREE.Points(new THREE.Buffe
 
 let robotIn = null, bot = null;   // bot: the robot's holder, once it has loaded
 function robotOn(g, { makeRobot, makeCone, qOf }) {
-  const R = makeRobot(), skin = glass(CREAM, 0.75), ink = line(CREAM, 0.55);
+  const R = makeRobot(), skin = glass(CREAM, 1.25), ink = line(CREAM, 0.7);
   R.robot.traverse((o) => { if (o.isMesh && !o.geometry.attributes.normal) o.geometry.computeVertexNormals(); });   // the hero only draws outlines, so the file has none
-  makeCone(R.headCam, 0.75);
+  makeCone(R.headCam, 0.36);
   R.robot.traverse((o) => { let p = o, cone = false; while (p && p !== R.robot) { if (p === R.headCam) cone = true; p = p.parent; } if (cone && o.material?.color?.getHex?.() === ORANGE) return; if (o.isLineSegments) o.material = ink; else if (o.isMesh) o.material = skin; });
   R.setBase(0, 0, 0);
   const a = qOf('rest'), b = qOf('move.ab.over_src');
   const pose = (u) => R.setPose(a.map((v, i) => lerp(v, b[i], u)), u);
-  const holder = new THREE.Group(); holder.add(R.robot); holder.scale.setScalar(2.7); g.add(holder);
+  const holder = new THREE.Group(); holder.add(R.robot); holder.scale.setScalar(BOT); g.add(holder);
   pose(0.6); R.robot.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(R.chassis || R.robot), c = bb.getCenter(V(0, 0, 0));
-  R.robot.position.x -= c.x / 2.7; R.robot.position.z -= c.z / 2.7;
+  R.robot.position.x -= c.x / BOT; R.robot.position.z -= c.z / BOT;
   holder.rotation.y = 1.15; bot = { holder, R, home: g, stow: 0, pan: 0 };
   const cone = R.headCam.children[R.headCam.children.length - 1]; let born = 0;
   return (t) => {
-    if (born !== null) { born ||= t; const u = reduce ? 1 : min(1, (t - born) / 1.2); skin.uniforms.k.value = 0.75 * u; ink.opacity = 0.55 * u; cone.visible = u === 1; if (u === 1) born = null; }
+    if (born !== null) { born ||= t; const u = reduce ? 1 : min(1, (t - born) / 1.2); skin.uniforms.k.value = 1.25 * u; ink.opacity = 0.7 * u; cone.visible = u === 1; if (u === 1) born = null; }
     pose((0.5 - 0.5 * cos(t * 0.35)) * (1 - bot.stow)); bot.pan = lerp(0.8 * sin(t * 0.5), 0.3 * sin(t * 1.1), bot.stow); R.setJoint('head_pan_joint', bot.pan); R.setJoint('head_tilt_joint', 0.3); };
 }
 
@@ -246,7 +246,7 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
       w *= smoothstep(2.6, 5., d)*(1.-smoothstep(34., 44., r))*(1.-drive)*(1.-calm);
       float sn = step(0., seen), fl = sn*exp(-max(0.,t-seen)*1.6)*drive;   // seen: when the robot's camera saw this point (-1: not yet)
       float h = clamp(position.y/5.,0.,1.);
-      k = vec4(mix(mix(a,b,h*h), o, w*.9), (.42+.55*h+.75*w)*(1.-smoothstep(26.,47.,d)));
+      k = vec4(mix(mix(a,b,h*h), o, w*.9), (mix(.24,.5,smoothstep(9.,17.,d))+.55*h+.75*w)*(1.-smoothstep(26.,47.,d)));
       k.rgb = mix(k.rgb, mix(b, o, fl), drive*sn*(.35+.65*fl)); k.a *= mix(1., mix(.3, 1.5, sn), drive);
       gl_PointSize = max(1., (.055+.035*w+.03*h+.02*drive*sn+.05*fl)*px/-q.z); }`,
     fragmentShader: `varying vec4 k; void main(){ if (length(gl_PointCoord-.5) > .5) discard; gl_FragColor = k; ${OUT} }`,
@@ -285,6 +285,9 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
     tags.append(tag);
     P[r.place] = { r, R, g, lift, on, tick, tag, want: 0, at: V(0, 0, 0), ph: rnd() * 6 };
   }
+  // one warm pool of light under Home, so the eye starts there
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(17, 17).rotateX(-PI / 2), glow('float r = length(u-.5)*2.; gl_FragColor = vec4(c, .17*pow(max(0.,1.-r),2.2));', { c: { value: new THREE.Color(ORANGE) } }));
+  pool.position.y = 0.005; scene.add(pool);
   // light runs out from Home along each path
   const paths = rooms.slice(1).map((r) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.5).rotateX(-PI / 2), glow(`float e = smoothstep(.06,.0,abs(abs(u.y-.5)-.42)), d = step(.45,fract(u.x*len*1.6))*step(abs(u.y-.5),.05);
@@ -304,7 +307,7 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
       // pairs either side of the front, so nothing stands in Home's way
       let x, z;
       if (tall) { const c = [[-1, 1], [-1, 1 / 3], [-1, -1 / 3], [-1, -1], [0, -1], [1, -1], [1, -1 / 3], [1, 1 / 3], [1, 1]][i % 9]; x = c[0] * 4.9; z = c[1] * min(10.8, max(9.6, 4.9 * H / W)); }
-      else { const f = [[-4.3, 7.4], [-9.7, 4.1], [-10.6, -3.9], [-6.2, -9.4], [0, -11.4], [6.2, -9.4], [10.6, -3.9], [9.7, 4.1], [4.3, 7.4]][i % 9]; [x, z] = f; }
+      else { const f = [[-4.3, 7.4], [-9.7, 4.1], [-10.6, -3.9], [-6.2, -9.4], [0, -11.4], [6.2, -9.4], [10.6, -3.9], [9.7, 4.1], [4.3, 7.4]][i % 9]; [x, z] = f; x *= min(1.16, max(1, W / H / 1.5)); }
       P[r.place].tag.classList.toggle('low-r', !tall && z > 5 && x < 0); P[r.place].tag.classList.toggle('low-l', !tall && z > 5 && x > 0);
       P[r.place].at.set(x, 0, z); P[r.place].g.position.set(x, 0, z);
     });
@@ -329,8 +332,8 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
     camera.lookAt(c.x, c.y, c.z); camera.updateMatrixWorld();
   }
   function fit() {
-    const pts = []; for (const k in P) { const { at, R } = P[k]; for (const s of [-1, 1]) pts.push([at.x + s * R, 0, at.z]); pts.push([at.x, 0, at.z + R + (tall ? 1 : 0.7)], [at.x, k === 'now' ? 3.3 : 2.5, at.z]); }
-    home = { x: 0, y: 0, z: 0, yaw: 0, el: tall ? 0.95 : 0.57, d: 30 };
+    const pts = []; for (const k in P) { const { at, R } = P[k]; for (const s of [-1, 1]) pts.push([at.x + s * R, 0, at.z]); pts.push([at.x, 0, at.z + R + (tall ? 1 : 0.7)], [at.x, k === 'now' ? 3.8 : 2.5, at.z]); }
+    home = { x: 0, y: 0, z: 0, yaw: 0, el: tall ? 0.95 : 0.66, d: 30 };
     camera.clearViewOffset();
     const room = (H - inset.t - inset.b) / H; let lo = 8, hi = 90, a = 0, b = 0;
     for (let i = 0; i < 22; i++) {
@@ -346,8 +349,8 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
     if (!force && w === W && h === H) return;
     const was = tall;
     W = w; H = h; tall = W / H < 0.95; if (drv && was !== tall) park(true);   // turned the phone: the platforms move, so start over
-    const intro = tall ? document.querySelector('.m3-intro')?.getBoundingClientRect().bottom || 0 : 0;   // on a phone the words and links stack up; start below them
-    inset = { t: H < 500 ? 56 : tall ? max(150, intro + 8) : 116, b: (parseFloat(cs.getPropertyValue('--bot')) || 96) + (H < 500 ? -8 : tall ? 74 : 12) };
+    const intro = document.querySelector('.m3-intro')?.getBoundingClientRect().bottom || 0;   // the words and links: start below them
+    inset = { t: H < 500 ? 56 : tall ? max(150, intro + 30) : max(116, intro + 6), b: (parseFloat(cs.getPropertyValue('--bot')) || 96) + (H < 500 ? -8 : tall ? 30 : 4) };
     camera.aspect = W / H; camera.updateProjectionMatrix();
     if (!drv) arrange();
     fit(); offset(); px();
@@ -488,9 +491,9 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
   function comeHome(dt) {
     const b = back; b.k = min(1, b.k + dt / 1.5); const k = ease(b.k), h = bot.holder;
     let turn = 1.15 - b.a; turn = Math.atan2(sin(turn), cos(turn));
-    h.position.set(b.x * (1 - k), lerp(b.y, 0.25, k), b.z * (1 - k)); h.rotation.y = b.a + turn * k; h.scale.setScalar(lerp(b.s, 2.7, k));
+    h.position.set(b.x * (1 - k), lerp(b.y, 0.25, k), b.z * (1 - k)); h.rotation.y = b.a + turn * k; h.scale.setScalar(lerp(b.s, BOT, k));
     bot.stow = 1 - k; ground.material.uniforms.drive.value = 1 - k; trail.material.opacity = 0.55 * (1 - k); dirty = true;
-    if (b.k === 1) { back = null; trail.visible = false; trail.material.opacity = 0.55; bot.home.add(h); h.position.set(0, 0, 0); h.rotation.y = 1.15; h.scale.setScalar(2.7); }
+    if (b.k === 1) { back = null; trail.visible = false; trail.material.opacity = 0.55; bot.home.add(h); h.position.set(0, 0, 0); h.rotation.y = 1.15; h.scale.setScalar(BOT); }
   }
   const say = (t) => { if (hudSay.textContent !== t) hudSay.textContent = t; };
   function count() { const n = rooms.length - 1; hudNum.textContent = `Mapped ${Math.round((100 * drv.n) / drv.inside.length)}%   Rooms ${drv.found.size}/${n}`; }
@@ -514,7 +517,7 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
       if (n !== 'now' && r < p.R + 1.1 && r < bd) { bd = r; at = n; }
     }
     d.roll -= v * dt1 * 6; bot.R.setJoint('left_wheel_joint', d.roll); bot.R.setJoint('right_wheel_joint', d.roll);
-    h.position.set(d.x, d.k < 1 ? lerp(h.position.y, y, k) : y, d.z); h.rotation.y = d.a + PI; h.scale.setScalar(lerp(2.7, 1.45, k)); bot.stow = k; ground.material.uniforms.drive.value = k;
+    h.position.set(d.x, d.k < 1 ? lerp(h.position.y, y, k) : y, d.z); h.rotation.y = d.a + PI; h.scale.setScalar(lerp(BOT, 1.45, k)); bot.stow = k; ground.material.uniforms.drive.value = k;
     if (hypot(d.x - d.lx, d.z - d.lz) > 0.16 && d.pts < 1500) { const t = trail.geometry.attributes.position; t.setXYZ(d.pts++, d.x, 0.06 + (y > 0.05 ? y : 0), d.z); t.needsUpdate = true; trail.geometry.setDrawRange(0, d.pts); d.lx = d.x; d.lz = d.z; }
     // one depth-camera frame: 87 degrees wide, a dozen times a second
     d.scan += dt1;

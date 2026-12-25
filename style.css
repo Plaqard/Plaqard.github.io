@@ -1155,3 +1155,184 @@ html.list .hub .cta{flex-wrap:wrap}
 @media (max-width:820px){.list #w-rust .map-bar p{padding:9px 12px}.list #w-rust .rs-acts{margin:0}}
 .rs:fullscreen>*{flex-shrink:0}
 @media (max-width:1000px) and (max-height:500px){.rs:fullscreen .map-bar{flex-wrap:nowrap}.rs:fullscreen .map-bar p{flex:1 1 0;padding:4px 12px}.rs:fullscreen .rs-acts{flex:0 0 auto}.rs:fullscreen .map-bar :is(button,a){flex:0 0 auto;min-height:44px;padding:0 13px}.rs:fullscreen .rs-tools button{min-height:44px}}
+
+/* the opening map: the headline first, labels without boxes, no second list of rooms below */
+.m3::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0a0d0f 0,#0a0d0f 52px,rgba(10,13,15,0) 200px),radial-gradient(120% 90% at 50% 52%,rgba(6,8,10,0) 55%,rgba(6,8,10,.7) 100%)}
+.m3>:not(canvas){z-index:1}
+.js.m3-open .m3-intro{top:76px;row-gap:10px}
+.m3-intro p{font-size:clamp(24px,2.3vw,34px);line-height:1.12;letter-spacing:-.025em;text-wrap:balance}
+.m3-intro em{white-space:nowrap}
+.m3-intro .m3-facts{font-size:12px;max-width:none}
+.m3-intro .m3-links{max-width:none}
+.m3-tag{border-top:0;background:none;gap:4px;padding:3px 8px;text-shadow:0 0 3px #07090b,0 0 6px #07090b,0 1px 12px #07090b}
+.m3-tag b{font-size:17px}
+.m3-tag u{color:var(--c);font-size:11px}
+.m3-tag.on{text-shadow:none;background:var(--c)}
+.m3-tag span{text-shadow:none}
+.m3-open .tour .tour-rooms{display:none}
+.m3-open .tour{left:auto;right:var(--gx);transform:none}
+.m3-open .tour .tour-map{border-left:0}
+.m3-open .tour .tour-map,.m3-open .tour .tour-list{padding:12px 16px}
+.m3-help{bottom:22px;left:var(--gx);transform:none;background:none}
+.m3-go{bottom:18px}
+@media (max-width:820px){
+  .js.m3-open .m3-intro{top:66px}
+  .m3-intro p{font-size:23px;max-width:none}
+  .m3-intro p.m3-links{font-size:11px}
+  .m3-intro .m3-facts{font-size:10.5px}
+  .m3-tag{padding:2px 4px}
+  .m3-tag b{font-size:13px}
+  .m3-tag u{font-size:9.5px}
+  .m3-open .tour{left:auto;right:0;bottom:0}
+  .m3-go{left:10px;translate:none;bottom:8px}
+  .m3-open .tour .tour-map,.m3-open .tour .tour-list{padding:14px 18px}
+  .m3-open .tour{right:10px;bottom:8px;border:1px solid var(--hud-line)}
+  .m3-help{display:none}
+}
+@media (max-width:820px) and (max-height:720px){.m3-tag u{display:none}.m3-intro p{font-size:20px}}
+@media (max-height:500px){.m3::after{background:radial-gradient(120% 90% at 50% 52%,rgba(6,8,10,0) 55%,rgba(6,8,10,.7) 100%)}}
+
+/* project rooms, wide windows */
+@media (min-width:1001px){
+/* 1. the picture is a bay: half the room, full height, no card inside a card */
+.js:not(.list) .world .station:not(.hub,.papers,.contact) .st-in{left:0;top:0;width:calc(100% / var(--k,1));height:calc(100% / var(--k,1));padding:var(--py) 12px var(--py) var(--px);grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:minmax(min-content,1fr);align-content:stretch;align-items:safe center;column-gap:clamp(32px,3.6vw,56px)}
+.js:not(.list) .world .station:not(.hub,.papers,.contact) .st-vis{align-self:stretch;margin:calc(12px - var(--py)) 0;display:flex;flex-direction:column;justify-content:safe center;padding:44px clamp(20px,2.6vw,40px) 28px;background:#0b0d0f;border-radius:2px}
+.js:not(.list) .world .st-vis .vis:not(.mapvis,:has(#map)){border:0;background-color:transparent;box-shadow:none}
+.js:not(.list) .world .st-vis .vis-more{right:0;top:0;translate:0 0;border:0;border-left:1px solid var(--hud-line);border-bottom:1px solid var(--hud-line);border-radius:0 0 0 3px;padding:9px 13px;font-size:11px}
+.js:not(.list) .world .st-vis figcaption{width:auto;margin:16px 0 0;padding:0;background:none;text-align:center}
+/* 2. one type ladder: label, headline, body, numbers */
+.js:not(.list) .world .station:not(.hub,.papers,.contact) .st-text h3{font-size:clamp(40px,4vw,76px);line-height:.98;margin-bottom:22px}
+.js:not(.list) .world .st-text :is(.stats,.stats~.stat,p+.stat,.more+.stat){margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
+.js:not(.list) .world .st-text .stats .stat{margin:0;padding-top:0;border:0}
+.js:not(.list) .world .st-text .stat b{font-size:42px;letter-spacing:-.03em}
+.js:not(.list) .world .st-text .stat span{margin-top:8px}
+/* 3. the pipeline is a line of type, not four boxes; the landscape stays low and clear of the words */
+.js:not(.list) .world .st-text .pipeline{margin-top:24px;gap:10px;font:500 13px/1.4 var(--mono);color:var(--hud)}
+.js:not(.list) .world .st-text .pipeline li{border:0!important;background:none;padding:0;color:var(--fg)}
+.js:not(.list) .world .st-text .pipeline button{padding:4px 0;border:0;border-radius:0;background:none;font:inherit}
+.js:not(.list) .world .station:not(.hub,.papers,.contact,#w-rust) .rm-art{translate:-24% 0;opacity:.34;-webkit-mask:linear-gradient(transparent 82%,#000 98%);mask:linear-gradient(transparent 82%,#000 98%)}
+.js:not(.list) .world .st-text .stat,.js:not(.list) .world .st-text .stat[data-more]{margin-left:0;padding-left:0;padding-right:0}
+.js:not(.list) .world #w-rust .st-vis{padding-inline:16px}
+}
+@media (min-width:1700px){.js:not(.list) .world .station:not(.hub,.papers,.contact,#w-rust) .st-text>p:not(.num){font-size:21px}}
+
+/* pictures */
+/* rover: stereo camera view */
+.rvr .hudtxt text{font-size:10px;letter-spacing:.08em;fill:#b4afa7;paint-order:stroke;stroke:#101214;stroke-width:3px}
+.rvr .plate{fill:#101214;fill-opacity:.9}
+.rvr .det path{fill:none;stroke:var(--accent);stroke-width:2.2}
+.rvr .det .fill{fill:var(--accent);fill-opacity:.07;stroke:var(--accent);stroke-opacity:.45;stroke-width:.7}
+.rvr .det .tag{fill:var(--accent)}
+.rvr .det text{font-size:11px;font-weight:700;fill:#111214}
+.rvr .det{transform-box:fill-box;transform-origin:center;animation:rvr-lock 8s var(--ease) infinite}
+@keyframes rvr-lock{0%{opacity:0;transform:scale(1.35)}10%,92%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+.rvr .scan{animation:rvr-scan 7s linear infinite}
+@keyframes rvr-scan{from{transform:translateY(60px)}to{transform:translateY(220px)}}
+/* nist: question -> four tools -> schema -> yabadaba */
+.nst text{font-size:10px;fill:#ece8e1}
+.nst .ln{fill:none;stroke:#5a5e64;stroke-width:1.2}
+.nst .ask path{fill:#1b1e22;stroke:#777c83}
+.nst .agent rect{fill:var(--accent)}.nst .agent text{fill:#111214;text-anchor:middle;font-size:11px;font-weight:700}
+.nst .mcp text,.nst .sch .hd{font-size:8.5px;letter-spacing:.12em;fill:#5fd4e0}
+.nst .tool circle{fill:#121518;stroke:#5fd4e0;stroke-width:1.4}
+.nst .tool .nm{font:700 14px var(--display)}
+.nst .tool .sb{font-size:8.5px;fill:#a7a29a}
+.nst .t2 .nm,.nst .t2 .sb{fill:var(--accent)}.nst .t2 circle{stroke:var(--accent)}
+.nst .sch rect{fill:rgba(95,212,224,.06);stroke:var(--hud-line)}
+.nst .sch .lead{fill:none;stroke:var(--accent);stroke-width:1.2;stroke-dasharray:3 3}
+.nst .guess text{fill:#8f8a82}.nst .guess path{fill:none;stroke:var(--accent);stroke-width:1.3}
+.nst .sch .fld rect{fill:#5fd4e0;stroke:none;fill-opacity:.75}
+.nst .fld path{fill:none;stroke:#5fd4e0;stroke-width:1.8}
+.nst .yb rect{fill:#1f2124;stroke:var(--accent);stroke-opacity:.6}.nst .yb>text{text-anchor:middle;fill:var(--accent)}
+.nst .db path{fill:#17191c;stroke:#777c83}.nst .db text{font-size:9px;fill:#d8d3cb}
+.nst .run{fill:#ece8e1;animation:nst-run 9s var(--ease) infinite}
+@keyframes nst-run{0%,8%{transform:none}18%,26%{transform:translateY(27px)}36%,62%{transform:translateY(54px)}72%,82%{transform:translateY(81px)}90%,100%{transform:translateY(108px)}}
+.nst .fld{animation:nst-fld 9s var(--ease) infinite}
+.nst .f1{animation-delay:.18s}.nst .f2{animation-delay:.36s}.nst .f3{animation-delay:.54s}
+@keyframes nst-fld{0%,32%{opacity:.12}42%,94%{opacity:1}100%{opacity:.12}}
+/* hb lab: a sample ages, one network gives a grade and the hours */
+.frsh text{font-size:9px;fill:#a7a29a}
+.frsh .hd{font-size:11px;font-weight:700;fill:#ece8e1}
+.frsh .cell{fill:#1b1e22}
+.frsh .hop{fill:none;stroke:var(--accent);stroke-width:2;transform:translateX(67.5px);animation:frsh-hop 18s step-end infinite}
+.frsh .corn{fill:none;stroke:var(--accent);stroke-width:1.6}
+.frsh .ln{fill:none;stroke:#777c83;stroke-width:1.2}
+.frsh .skip{fill:none;stroke:#ff6a3d;stroke-opacity:.7;stroke-width:1}
+.frsh .slab{animation:frsh-sweep 2s ease-in-out infinite}
+@keyframes frsh-sweep{0%,30%,100%{opacity:.6}12%{opacity:1}}
+.frsh .big{opacity:0;animation:frsh-show 18s step-end infinite}.frsh .b2{opacity:1}
+@keyframes frsh-show{0%{opacity:1}11.111%,100%{opacity:0}}
+.frsh .seg rect{fill:#1b1e22;stroke:#5a5e64}.frsh .seg text{text-anchor:middle;font-size:11px;fill:#8f8a82}
+.frsh .s0 rect{fill:var(--accent);stroke:var(--accent)}.frsh .s0 text{fill:#111214}
+.frsh .s0 rect{animation:frsh-s0 18s step-end infinite}.frsh .s0 text{animation:frsh-t0 18s step-end infinite}
+@keyframes frsh-s0{0%{fill:var(--accent);stroke:var(--accent)}33.333%,100%{fill:#1b1e22;stroke:#5a5e64}}
+@keyframes frsh-t0{0%{fill:#111214}33.333%,100%{fill:#8f8a82}}
+.frsh .s1 rect{animation:frsh-s1 18s step-end infinite}.frsh .s1 text{animation:frsh-t1 18s step-end infinite}
+@keyframes frsh-s1{0%{fill:#1b1e22;stroke:#5a5e64}33.333%{fill:var(--accent);stroke:var(--accent)}66.667%,100%{fill:#1b1e22;stroke:#5a5e64}}
+@keyframes frsh-t1{0%{fill:#8f8a82}33.333%{fill:#111214}66.667%,100%{fill:#8f8a82}}
+.frsh .s2 rect{animation:frsh-s2 18s step-end infinite}.frsh .s2 text{animation:frsh-t2 18s step-end infinite}
+@keyframes frsh-s2{0%{fill:#1b1e22;stroke:#5a5e64}66.667%{fill:var(--accent);stroke:var(--accent)}100%{fill:var(--accent);stroke:var(--accent)}}
+@keyframes frsh-t2{0%{fill:#8f8a82}66.667%{fill:#111214}100%{fill:#111214}}
+.frsh .mark{fill:#ece8e1;transform:translateX(20px);animation:frsh-mark 18s step-end infinite}
+.frsh .rule{fill:none;stroke:#777c83}
+@keyframes frsh-hop{0.000%{transform:translateX(0.00px)}11.111%{transform:translateX(33.75px)}22.222%{transform:translateX(67.50px)}33.333%{transform:translateX(101.25px)}44.444%{transform:translateX(135.00px)}55.556%{transform:translateX(168.75px)}66.667%{transform:translateX(202.50px)}77.778%{transform:translateX(236.25px)}88.889%{transform:translateX(270.00px)}100%{transform:translateX(270.00px)}}
+@keyframes frsh-mark{0.000%{transform:translateX(0px)}11.111%{transform:translateX(10px)}22.222%{transform:translateX(20px)}33.333%{transform:translateX(30px)}44.444%{transform:translateX(40px)}55.556%{transform:translateX(50px)}66.667%{transform:translateX(60px)}77.778%{transform:translateX(70px)}88.889%{transform:translateX(80px)}100%{transform:translateX(80px)}}
+/* shared */
+.vis.rvr,.vis.nst,.vis.frsh{aspect-ratio:16/11}
+@media (prefers-reduced-motion:reduce){
+  .rvr .det,.rvr .scan,.nst .run,.nst .fld,.frsh .hop,.frsh .big,.frsh .slab,.frsh .seg rect,.frsh .seg text,.frsh .mark{animation:none!important}
+  .rvr .scan,.nst .run{display:none}
+  .nst .run{transform:translateY(54px)}
+}
+
+/* papers: the first-author paper leads */
+.papers .pubs .venue{font-size:12px}
+.js .papers .pubs li#pub-mipr{border:1px solid rgba(255,196,107,.55);border-left:4px solid #ffc46b;background:linear-gradient(100deg,rgba(255,196,107,.11),rgba(255,196,107,.02) 75%);padding:clamp(18px,2.8vh,28px) 24px;margin-bottom:6px}
+.js .papers .pubs li#pub-mipr::before{display:none}
+.papers #pub-mipr h4{font-size:clamp(24px,2.3vw,32px);line-height:1.18}
+.papers #pub-mipr .venue b{display:inline-block;margin-right:12px;padding:4px 8px 3px;background:#ffc46b;color:#111214;letter-spacing:.1em;text-transform:uppercase;font-weight:500}
+.js .papers .pubs li#pub-microneedles,.js .papers .pubs li#pub-fiberpro{padding-left:24px}
+.papers #pub-microneedles h4,.papers #pub-fiberpro h4{font-size:clamp(17px,1.45vw,20px);font-weight:500}
+.papers .pubs li#pub-fiberpro{border-bottom:0}
+@media (max-width:820px){.papers #pub-mipr h4{font-size:22px}.js .papers .pubs li#pub-mipr{padding:18px 16px}.js .papers .pubs li#pub-microneedles,.js .papers .pubs li#pub-fiberpro{padding-left:0}}
+/* home */
+.js .hub .seeking{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:start;text-wrap:pretty}
+.js .hub .seeking b{margin:0}
+.js .hub .sheet figcaption{background:linear-gradient(180deg,rgba(14,17,19,.94) 0,rgba(14,17,19,.75) 34px,transparent 62px)}
+html.list .world .station{scroll-margin-top:96px}
+
+/* phones: the picture right under the headline */
+@media (max-width:820px){
+  :root{--gx:8px;--px:18px;--py:22px}
+  /* visual right under the headline: words and picture interleave */
+  .js:not(.list) .world .station:not(.hub,.papers,.contact) .st-in{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
+  .js:not(.list) .world .station:not(.hub,.papers,.contact) .st-text{display:contents}
+  .js:not(.list) .world .station:not(.hub,.papers,.contact) .st-in :is(.num,.st-text h3){order:0;flex:none}
+  .js:not(.list) .world .station:not(.hub,.papers,.contact) .st-in .rs-list{order:1}
+  .js:not(.list) .world .station:not(.hub,.papers,.contact) .st-in .st-vis{order:2;flex:none;margin:34px 0 0}
+  .js:not(.list) .world .station:not(.hub,.papers,.contact) .st-text h3{margin-bottom:0}
+  .js:not(.list) .world .station:not(.hub,.papers,.contact) .st-in :is(.stats,.stat){order:3;flex:none}
+  .js:not(.list) .world .station:not(.hub,.papers,.contact) .st-text>p:not(.num,.xlinks){order:4;margin-top:22px}
+  .js:not(.list) .world .station:not(.hub,.papers,.contact) .st-in .more{order:5;margin-top:18px;min-height:44px}
+  .js:not(.list) .world .station:not(.hub,.papers,.contact) .st-in .xlinks{order:6}
+  .js:not(.list) .world #w-rust .st-in .st-vis{margin-top:10px}
+  .js .world #w-rust .rs-list{grid-template-columns:repeat(3,1fr);margin-top:6px}
+  .js .world #w-rust .rs-pick{text-align:center;justify-content:center}
+  .js .world #w-rust .rs-pick span{display:none}
+  .js .world #w-rust .st-text>p:not(.num){margin-top:18px}
+  .js .st-in .st-text .stat{margin-top:22px}.js .st-in .st-text .stats .stat{margin-top:0}
+  .js .st-in .st-text .stats{margin-top:22px}
+  .domevis .k,.domevis .v{font-size:10px}
+  .st-vis figcaption{display:none}
+  .js .hub .sim-note,.hub .seeking b{font-size:11px}
+  .js .hub .cta .btn{padding-inline:11px;gap:6px}
+  .js .st-in .st-text .stat b{font-size:clamp(34px,10vw,40px)}
+}
+@media (max-width:820px) and (max-height:700px){.m3-tag u{display:none}}
+@media (max-width:820px){.js:not(.list) .world .station:not(.hub,.papers,.contact) .st-in{gap:0}
+  .js:not(.list) .world .station:not(.hub,.papers,.contact) .st-in .num{margin:0 0 12px}
+  .js:not(.list) .world .station:not(.hub,.papers,.contact) .st-text h3{margin-top:0}
+  .js .hub .sheet:not([data-task=map]) figcaption b{font-size:11px;white-space:nowrap}
+  .nst .tool .sb,.nst .mcp text,.nst .sch .hd{font-size:9.5px}}
+@media (max-width:389px){.js .hub .cta{gap:6px}.js .hub .cta .btn{padding-inline:8px;font-size:13px}.js .hub .st-in>*{min-width:0;max-width:100%}.m3-intro .m3-facts{font-size:9.8px;letter-spacing:0}}
+@media (max-width:389px){.js .hub .sheet:not([data-task=map]) figcaption b{font-size:10px;letter-spacing:-.02em}}

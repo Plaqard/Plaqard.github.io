@@ -50,7 +50,7 @@ for (const [k, [dir, color, head]] of Object.entries(PAGES)) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="${FONTS}" rel="stylesheet">
-<link rel="stylesheet" href="/work/work.css?v=1">
+<link rel="stylesheet" href="/work/work.css?v=2">
 </head>
 <body style="--c:${color}">
 <header><a class="me" href="/"><i></i>Charlie Hsu</a><nav><a href="/assets/Charlie_Hsu_Resume.pdf">Resume</a><a href="mailto:chsu2@nd.edu">Email</a></nav></header>

@@ -33,11 +33,11 @@
     setTimeout(() => { if (d.classList.contains('m3-boot')) d.classList.remove('m3-boot', 'm3-open'); }, 12000);   // in case map.js never runs
   }
 })()</script>
-<link rel="stylesheet" href="style.css?v=95">
+<link rel="stylesheet" href="style.css?v=96">
 <!-- import map must come before any module preload, or Firefox ignores it -->
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 <link rel="modulepreload" href="vendor/three/build/three.module.min.js">
-<link rel="modulepreload" href="map3d.js?v=13">
+<link rel="modulepreload" href="map3d.js?v=14">
 </head>
 <body>
 <a class="skip" href="#w-xlerobot">Skip to my work</a>
@@ -140,42 +140,41 @@
       </div>
       <figure class="st-vis">
         <button type="button" class="vis-more" data-more="rover">Explore the vision pipeline</button>
-        <div class="vis hud" aria-hidden="true" data-more="rover">
-            <svg viewBox="0 0 320 220" aria-hidden="true">
-              <defs>
-                <linearGradient id="depth" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#ff6a3d" stop-opacity="0"/>
-                  <stop offset="1" stop-color="#ff6a3d" stop-opacity=".22"/>
-                </linearGradient>
-              </defs>
-              <rect x="0" y="0" width="320" height="220" fill="#15171a"/>
-              <path d="M0 92 Q60 80 110 88 T210 84 T320 90 L320 220 L0 220Z" fill="url(#depth)"/>
-              <g class="grid" stroke="#ff6a3d" stroke-opacity=".16" stroke-width=".6" fill="none">
-                <path d="M160 86 L-60 220 M160 86 L20 220 M160 86 L100 220 M160 86 L160 220 M160 86 L220 220 M160 86 L300 220 M160 86 L380 220"/>
-                <path d="M0 98 H320 M0 112 H320 M0 132 H320 M0 160 H320 M0 198 H320"/>
-              </g>
-              <path d="M0 92 Q60 80 110 88 T210 84 T320 90" fill="none" stroke="#ff6a3d" stroke-opacity=".5" stroke-width=".8"/>
-              <!-- scenery: rocks, not targets -->
-              <g fill="#e2ddd5">
-                <ellipse cx="252" cy="160" rx="18" ry="9" opacity=".35"/>
-                <ellipse cx="62" cy="122" rx="9" ry="4.5" opacity=".25"/>
-                <ellipse cx="214" cy="106" rx="6" ry="3" opacity=".2"/>
-              </g>
-              <!-- the one target: a hammer lying on the ground -->
-              <g class="hammer hot" data-more="rover" data-step="3">
-                <ellipse cx="146" cy="160" rx="34" ry="5" fill="#000" opacity=".35"/>
-                <rect x="112" y="150" width="56" height="5.5" rx="2.5" fill="#b9a27a" transform="rotate(-12 140 153)"/>
-                <rect x="164" y="134" width="11" height="24" rx="2" fill="#e2ddd5" transform="rotate(-12 170 146)"/>
-                <rect x="160" y="137" width="6" height="8" rx="1" fill="#b5afa6" transform="rotate(-12 163 141)"/>
-              </g>
-              <!-- detection -->
-              <g class="det d1 hot" data-more="rover" data-step="3"><path d="M104 126 h9 M104 126 v9 M184 126 h-9 M184 126 v9 M104 170 h9 M104 170 v-9 M184 170 h-9 M184 170 v-9"/><rect x="104" y="115" width="38" height="10" rx="1.5"/><text x="107" y="122.5">hammer</text></g>
-              <line class="scan" x1="0" x2="320" y1="0" y2="0" stroke="#ff6a3d" stroke-opacity=".35"/>
-              <g class="hudtxt hot" data-more="rover" data-step="0"><text x="12" y="18">ZED · LEFT</text><text x="308" y="18" text-anchor="end">YOLOv8</text>
-                <path d="M154 110 h12 M160 104 v12" stroke="#ece8e1" stroke-opacity=".5"/></g>
-            </svg>
-          </div>
-        <figcaption>Hammer detection on the rover camera feed (illustrative)</figcaption>
+        <div class="vis rvr" aria-hidden="true" data-more="rover">
+  <svg viewBox="0 0 320 220" aria-hidden="true">
+    <rect width="320" height="220" fill="#101214"/>
+    <path d="M0 80 L34 62 L58 70 L96 48 L126 66 L150 60 L182 76 L214 56 L236 64 L268 44 L298 68 L320 60 V92 H0Z" fill="#1c2226"/>
+    <path d="M0 84 L46 74 L88 84 L140 76 L196 86 L250 74 L320 82 V96 H0Z" fill="#171b1e"/>
+    <path d="M0 80 L34 62 L58 70 L96 48 L126 66 L150 60 L182 76 L214 56 L236 64 L268 44 L298 68 L320 60" fill="none" stroke="#5fd4e0" stroke-opacity=".35" stroke-width=".8"/>
+    <g fill="none" stroke-linecap="round"><path d="M212 214h0M234 215h0M45 214h0M72 211h0M95 207h0M123 204h0M145 201h0M179 198h0M198 199h0M227 199h0M257 202h0M289 206h0M310 209h0M17 198h0M35 197h0M68 194h0M89 191h0M115 188h0M140 186h0M175 184h0M200 184h0M219 185h0M255 190h0M276 194h0M305 198h0" stroke="#ff6a3d" stroke-width="3" stroke-opacity="0.85"/><path d="M7 182h0M41 181h0M61 179h0M95 175h0M112 173h0M137 170h0M169 169h0M188 170h0M216 173h0M241 177h0M274 182h0M302 187h0M6 168h0M34 168h0M59 166h0M84 162h0M117 159h0M143 157h0M168 157h0M192 159h0M214 161h0M237 167h0M270 173h0M289 176h0M15 156h0M40 157h0M62 154h0M89 150h0M115 147h0M131 145h0M162 146h0M188 149h0M208 151h0M240 157h0M264 162h0M289 166h0M315 166h0" stroke="#f79a6b" stroke-width="2.5" stroke-opacity="0.7"/><path d="M9 148h0M29 147h0M60 145h0M87 142h0M105 139h0M136 136h0M153 136h0M186 139h0M207 143h0M235 149h0M254 152h0M286 154h0M302 154h0M7 141h0M32 142h0M54 140h0M79 135h0M106 131h0M131 129h0M157 128h0M178 131h0M204 136h0M228 140h0M250 143h0M276 143h0M306 140h0M11 135h0M32 136h0M59 134h0M82 130h0M101 126h0M132 122h0M157 123h0M178 126h0M202 129h0M224 133h0M246 134h0M272 131h0M293 128h0" stroke="#cdb9a4" stroke-width="2" stroke-opacity="0.6"/><path d="M8 129h0M34 132h0M52 132h0M81 127h0M104 123h0M125 120h0M150 119h0M179 123h0M197 125h0M221 126h0M251 124h0M269 121h0M297 118h0M317 119h0M8 121h0M27 125h0M59 127h0M79 124h0M98 120h0M123 117h0M153 118h0M170 119h0M195 122h0M217 121h0M246 116h0M272 112h0M291 113h0M311 115h0M9 113h0M32 118h0M57 120h0M78 119h0M103 115h0M124 113h0M151 116h0M167 118h0M198 118h0M217 116h0M245 110h0M264 109h0M284 111h0M308 115h0M4 105h0M35 110h0M57 113h0M75 113h0M103 109h0M119 109h0M150 113h0M171 116h0M194 114h0M218 110h0M243 108h0M261 109h0M287 112h0M313 111h0M2 104h0M29 104h0M54 107h0M73 107h0M102 104h0M124 103h0M150 109h0M168 110h0M195 109h0M216 106h0M240 107h0M261 109h0M283 110h0M310 105h0" stroke="#8fc9cc" stroke-width="1.6" stroke-opacity="0.55"/><path d="M4 104h0M32 103h0M51 105h0M71 106h0M102 100h0M123 100h0M145 104h0M166 105h0M188 102h0M209 101h0M234 106h0M256 108h0M278 105h0M302 101h0M10 100h0M26 100h0M48 103h0M73 104h0M99 100h0M116 99h0M140 101h0M162 101h0M186 97h0M208 98h0M233 103h0M259 101h0M285 100h0M301 103h0M25 95h0M52 97h0M73 100h0M100 98h0M115 97h0M140 101h0M166 98h0M189 96h0M210 98h0M238 96h0M255 96h0M277 98h0M299 101h0M4 98h0M27 96h0M48 93h0M76 96h0M95 93h0M117 94h0M145 98h0M169 95h0M184 96h0M211 98h0M235 93h0M255 95h0M275 95h0M298 93h0M9 94h0M26 95h0M51 93h0M76 96h0M95 93h0M122 94h0M145 92h0M166 92h0M182 95h0M212 93h0M235 95h0M255 95h0M275 91h0M299 94h0M31 93h0M46 90h0M69 92h0M99 91h0M121 94h0M143 92h0M167 92h0M190 91h0M204 89h0M231 93h0M250 92h0M277 94h0M298 91h0M3 89h0M24 91h0M46 91h0M69 91h0M95 89h0M116 90h0M142 89h0M163 91h0M186 90h0M207 91h0M230 89h0M253 90h0M279 90h0M299 93h0M3 90h0M29 88h0M53 88h0M71 89h0M92 88h0M121 90h0M135 89h0M157 89h0M185 87h0M204 90h0M228 89h0M251 89h0M272 88h0M299 87h0M315 89h0M3 88h0M23 86h0M52 88h0M72 89h0M94 87h0M116 87h0M138 86h0M157 88h0M180 88h0M208 87h0M232 87h0M252 89h0M272 88h0M292 89h0" stroke="#5fd4e0" stroke-width="1.2" stroke-opacity="0.45"/></g>
+    <g fill="#2b2f33" stroke="#6a6f75" stroke-width=".8"><path d="M250 160 l8-14 17-4 15 8 4 13-22 5z"/><path d="M36 122 l6-9 12-2 8 7 2 7-20 2z"/><path d="M222 108 l4-6 8-1 5 6z"/></g>
+    <g class="hammer hot" data-more="rover" data-step="3">
+      <ellipse cx="156" cy="163" rx="62" ry="12" fill="#000" opacity=".55"/>
+      <g transform="translate(152 150) rotate(-14)">
+        <path d="M-62 -6 Q-66 0 -62 7 L36 4.5 V-4.5Z" fill="#c9a46a"/>
+        <path d="M-60 -1.5 L34 -.8" stroke="#e8cc98" stroke-width="1.6"/>
+        <rect x="-66" y="-7.5" width="40" height="15.5" rx="6" fill="#33373b" stroke="#ff6a3d" stroke-width="1.2"/>
+        <path d="M34 -18 H54 V-9 C58 2 56 17 45 25 C38 30 30 31 24 30 C35 24 40 17 38 8 L36 -9 H34Z" fill="#cfd3d6"/>
+        <rect x="32" y="-28" width="24" height="11" rx="2.5" fill="#eef0f1"/>
+        <path d="M36 -16 H52 V-9 C55 2 53 14 46 21" fill="none" stroke="#fff" stroke-width="1.5" stroke-opacity=".8"/>
+        <path d="M27 29 L38 20" stroke="#101214" stroke-width="2.2"/>
+      </g>
+    </g>
+    <line class="scan" x1="0" x2="320" y1="0" y2="0" stroke="#5fd4e0" stroke-opacity=".18"/>
+    <g class="det hot" data-more="rover" data-step="3">
+      <rect class="fill" x="80" y="108" width="148" height="76"/>
+      <path d="M80 122 V108 H94 M214 108 H228 V122 M80 170 V184 H94 M214 184 H228 V170"/>
+      <rect class="tag" x="79" y="93" width="58" height="15" rx="1.5"/><text x="85" y="104">hammer</text>
+    </g>
+    <g class="hot hudtxt" data-more="rover" data-step="0"><text x="10" y="17">ZED · LEFT</text></g>
+    <g class="hot hudtxt" data-more="rover" data-step="3"><text x="310" y="17" text-anchor="end">YOLOv8</text></g>
+    <g class="hot hudtxt" data-more="rover" data-step="2"><rect class="plate" x="256" y="200" width="60" height="15" rx="2"/><text x="310" y="211" text-anchor="end">JETSON</text></g>
+    <g class="hot hudtxt" data-more="rover" data-step="0"><rect class="plate" x="6" y="200" width="100" height="15" rx="2"/><text x="10" y="211">DEPTH</text>
+      <g class="key"><rect x="46" y="204.5" width="10" height="5" fill="#5fd4e0"/><rect x="57" y="204.5" width="10" height="5" fill="#8fc9cc"/><rect x="68" y="204.5" width="10" height="5" fill="#cdb9a4"/><rect x="79" y="204.5" width="10" height="5" fill="#f79a6b"/><rect x="90" y="204.5" width="10" height="5" fill="#ff6a3d"/></g></g>
+    <path d="M154 78 h12 M160 72 v12" stroke="#ece8e1" stroke-opacity=".45" fill="none"/>
+  </svg>
+</div>
+<figcaption>Hammer detection with stereo depth on the rover camera (illustrative)</figcaption>
       </figure>
       </div>
     </section>
@@ -224,28 +223,29 @@
       </div>
       <figure class="st-vis">
         <button type="button" class="vis-more" data-more="nist">Explore the agent flow</button>
-        <div class="vis nistvis" aria-hidden="true" data-more="nist">
-            <svg class="yaba" viewBox="0 0 320 196" role="img" aria-label="A user asks an AI agent; the agent calls the MCP server, which goes through yabadaba, one database API, to MongoDB, CDCS and local-directory databases, and results flow back.">
-              <g class="ln" fill="none" stroke="#5a5e64" stroke-width="1.2">
-                <path d="M74 30 H120 M200 30 H246 M276 44 V92"/>
-                <path d="M70 120 V156 M160 120 V156 M250 120 V156"/>
-              </g>
-              <g class="dots">
-                <circle r="3.2"><animateMotion dur="5s" repeatCount="indefinite" path="M44 30 H276 V106 H70 V170" keyPoints="0;1;1;0" keyTimes="0;.42;.58;1" calcMode="linear"/><animate attributeName="fill" dur="5s" repeatCount="indefinite" values="#ece8e1;#ece8e1;#ff6a3d;#ff6a3d" keyTimes="0;.5;.5;1"/></circle>
-                <circle r="3.2"><animateMotion dur="5s" repeatCount="indefinite" path="M44 30 H276 V106 H160 V170" keyPoints="0;1;1;0" keyTimes="0;.42;.58;1" calcMode="linear"/><animate attributeName="fill" dur="5s" repeatCount="indefinite" values="#ece8e1;#ece8e1;#ff6a3d;#ff6a3d" keyTimes="0;.5;.5;1"/></circle>
-                <circle r="3.2"><animateMotion dur="5s" repeatCount="indefinite" path="M44 30 H276 V106 H250 V170" keyPoints="0;1;1;0" keyTimes="0;.42;.58;1" calcMode="linear"/><animate attributeName="fill" dur="5s" repeatCount="indefinite" values="#ece8e1;#ece8e1;#ff6a3d;#ff6a3d" keyTimes="0;.5;.5;1"/></circle>
-              </g>
-              <g class="nd hot" data-more="nist" data-step="0"><rect x="14" y="16" width="60" height="28" rx="14"/><text x="44" y="33.5">User</text></g>
-              <g class="nd hl hot" data-more="nist" data-step="1"><rect x="120" y="16" width="80" height="28" rx="14"/><text x="160" y="33.5">AI agent</text></g>
-              <g class="nd hot" data-more="nist" data-step="2"><rect x="246" y="16" width="60" height="28" rx="14"/><text x="276" y="33.5">MCP</text></g>
-              <g class="bar hot" data-more="nist" data-step="5"><rect x="30" y="92" width="260" height="28" rx="8"/><text x="160" y="104">yabadaba</text><text x="160" y="114.5" class="sub">one Database API</text></g>
-              <g class="db hot" data-more="nist" data-step="5"><path d="M40 160 a30 5 0 0 1 60 0 v22 a30 5 0 0 1 -60 0z"/><text x="70" y="176">MongoDB</text></g>
-              <g class="db hot" data-more="nist" data-step="5"><path d="M130 160 a30 5 0 0 1 60 0 v22 a30 5 0 0 1 -60 0z"/><text x="160" y="176">CDCS</text></g>
-              <g class="db hot" data-more="nist" data-step="5"><path d="M220 160 a30 5 0 0 1 60 0 v22 a30 5 0 0 1 -60 0z"/><text x="250" y="176">local</text></g>
-            </svg>
-            <div class="tools4 hot" data-more="nist" data-step="3"><i>Find</i><i>Docs</i><i>Schema</i><i>Query</i></div>
-          </div>
-        <figcaption>User → agent → MCP → yabadaba → many databases, and back</figcaption>
+        <div class="vis nst" aria-hidden="true" data-more="nist">
+  <svg viewBox="0 0 320 220" role="img" aria-label="A plain-language question reaches an AI agent. The agent uses four MCP tools: find records, read documentation, inspect the schema, and query. Reading the schema gives it real field names instead of guesses. The query goes through yabadaba to MongoDB, CDCS or local stores.">
+    <g class="ask hot" data-more="nist" data-step="0"><path d="M8 8 H208 V32 H30 L20 40 V32 H8Z"/><text x="18" y="23.5">“a plain-language question”</text></g>
+    <path class="ln" d="M208 20 H228"/>
+    <g class="agent hot" data-more="nist" data-step="1"><rect x="228" y="8" width="84" height="24" rx="12"/><text x="270" y="24">AI agent</text></g>
+    <g class="hot mcp" data-more="nist" data-step="2"><text x="10" y="53">MCP SERVER · 4 TOOLS</text></g>
+    <path class="ln" d="M17 68 V176"/>
+    <g class="tool t0 hot" data-more="nist" data-step="3"><circle cx="17" cy="68" r="6"/><text x="32" y="69" class="nm">Find</text><text x="32" y="79" class="sb">records</text></g>
+    <g class="tool t1 hot" data-more="nist" data-step="3"><circle cx="17" cy="95" r="6"/><text x="32" y="96" class="nm">Docs</text><text x="32" y="106" class="sb">documentation</text></g>
+    <g class="tool t2 hot" data-more="nist" data-step="3"><circle cx="17" cy="122" r="6"/><text x="32" y="123" class="nm">Schema</text><text x="32" y="133" class="sb">real field names</text></g>
+    <g class="tool t3 hot" data-more="nist" data-step="4"><circle cx="17" cy="149" r="6"/><text x="32" y="150" class="nm">Query</text><text x="32" y="160" class="sb">large results capped</text></g>
+    <circle class="run" cx="17" cy="68" r="3.2"/>
+    <g class="sch hot" data-more="nist" data-step="3">
+      <path class="lead" d="M121 122 H162"/>
+      <rect x="162" y="58" width="150" height="104" rx="3"/>
+      <text x="174" y="73" class="hd">SCHEMA</text>
+      <g class="guess"><text x="174" y="88">a guessed name</text><path d="M172 85 H263 M292 81 l7 7 M299 81 l-7 7"/></g>
+      <g class="fld f0"><rect x="174" y="98" width="70" height="7" rx="1.5"/><path d="M290 101.5 l3.5 3.5 6-7"/></g><g class="fld f1"><rect x="174" y="113" width="94" height="7" rx="1.5"/><path d="M290 116.5 l3.5 3.5 6-7"/></g><g class="fld f2"><rect x="174" y="128" width="56" height="7" rx="1.5"/><path d="M290 131.5 l3.5 3.5 6-7"/></g><g class="fld f3"><rect x="174" y="143" width="82" height="7" rx="1.5"/><path d="M290 146.5 l3.5 3.5 6-7"/></g>
+    </g>
+    <g class="yb hot" data-more="nist" data-step="5"><rect x="8" y="170" width="304" height="17" rx="2"/><text x="160" y="181.5">yabadaba · one database API</text><g class="db"><path d="M30 198 a9 2.6 0 0 1 18 0 v10 a9 2.6 0 0 1 -18 0z M30 198 a9 2.6 0 0 0 18 0"/><text x="53" y="207">MongoDB</text></g><g class="db"><path d="M138 198 a9 2.6 0 0 1 18 0 v10 a9 2.6 0 0 1 -18 0z M138 198 a9 2.6 0 0 0 18 0"/><text x="161" y="207">CDCS</text></g><g class="db"><path d="M234 198 a9 2.6 0 0 1 18 0 v10 a9 2.6 0 0 1 -18 0z M234 198 a9 2.6 0 0 0 18 0"/><text x="257" y="207">local</text></g></g>
+  </svg>
+</div>
+<figcaption>The agent reads the schema before it queries (illustrative)</figcaption>
       </figure>
       </div>
     </section>
@@ -264,16 +264,27 @@
       </div>
       <figure class="st-vis">
         <button type="button" class="vis-more" data-more="huibin">Explore the network</button>
-        <div class="vis cnn" aria-hidden="true" data-more="huibin">
-            <div class="tiles hot" data-more="huibin" data-step="0"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><u class="hlbox"></u></div>
-            <div class="axis-lab"><span>0 h</span><span>storage time</span><span>72 h</span></div>
-            <div class="net hot" data-more="huibin" data-step="1"><span class="tag">ResNet-18 · 8 residual blocks · two heads</span><svg class="resnet" viewBox="0 14 326 80" aria-label="ResNet-18 architecture"><line x1="22" y1="58" x2="254" y2="58" stroke="#5a5e64" stroke-width="1.2"/><rect x="2" y="44" width="20" height="28" rx="4" fill="#c4c48e"/><text x="12" y="88" class="lb" text-anchor="middle">input</text><rect class="blk" x="34" y="36" width="9" height="44" rx="2" fill="#ff6a3d" fill-opacity=".3" stroke="#ff6a3d" stroke-opacity=".6"/><text x="38.5" y="90" class="lb" text-anchor="middle">conv1</text><rect x="48" y="42" width="5" height="32" rx="1.5" fill="#8f8a82" fill-opacity=".5"/><path class="skip" d="M60 58 C 60 26.0, 74 26.0, 74 58" fill="none" stroke="#ff6a3d" stroke-opacity=".55" stroke-width=".9"/><rect class="blk" x="62" y="38.0" width="10" height="40" rx="2" fill="#ff6a3d" fill-opacity="0.35"/><path class="skip" d="M77 58 C 77 26.0, 91 26.0, 91 58" fill="none" stroke="#ff6a3d" stroke-opacity=".55" stroke-width=".9"/><rect class="blk" x="79" y="38.0" width="10" height="40" rx="2" fill="#ff6a3d" fill-opacity="0.35"/><text x="75.5" y="88" class="lb" text-anchor="middle">64</text><path class="skip" d="M100 58 C 100 29.5, 116 29.5, 116 58" fill="none" stroke="#ff6a3d" stroke-opacity=".55" stroke-width=".9"/><rect class="blk" x="102" y="41.5" width="12" height="33" rx="2" fill="#ff6a3d" fill-opacity="0.5"/><path class="skip" d="M119 58 C 119 29.5, 135 29.5, 135 58" fill="none" stroke="#ff6a3d" stroke-opacity=".55" stroke-width=".9"/><rect class="blk" x="121" y="41.5" width="12" height="33" rx="2" fill="#ff6a3d" fill-opacity="0.5"/><text x="117.5" y="88" class="lb" text-anchor="middle">128</text><path class="skip" d="M144 58 C 144 33.0, 162 33.0, 162 58" fill="none" stroke="#ff6a3d" stroke-opacity=".55" stroke-width=".9"/><rect class="blk" x="146" y="45.0" width="14" height="26" rx="2" fill="#ff6a3d" fill-opacity="0.7"/><path class="skip" d="M165 58 C 165 33.0, 183 33.0, 183 58" fill="none" stroke="#ff6a3d" stroke-opacity=".55" stroke-width=".9"/><rect class="blk" x="167" y="45.0" width="14" height="26" rx="2" fill="#ff6a3d" fill-opacity="0.7"/><text x="163.5" y="88" class="lb" text-anchor="middle">256</text><path class="skip" d="M192 58 C 192 36.0, 212 36.0, 212 58" fill="none" stroke="#ff6a3d" stroke-opacity=".55" stroke-width=".9"/><rect class="blk" x="194" y="48.0" width="16" height="20" rx="2" fill="#ff6a3d" fill-opacity="0.95"/><path class="skip" d="M215 58 C 215 36.0, 235 36.0, 235 58" fill="none" stroke="#ff6a3d" stroke-opacity=".55" stroke-width=".9"/><rect class="blk" x="217" y="48.0" width="16" height="20" rx="2" fill="#ff6a3d" fill-opacity="0.95"/><text x="213.5" y="88" class="lb" text-anchor="middle">512</text><circle cx="250" cy="58" r="4" fill="none" stroke="#ece8e1" stroke-opacity=".7"/><text x="250" y="88" class="lb" text-anchor="middle">pool</text><path d="M254 58 C 268 58, 264 38, 280 38" class="wire2"/><path d="M254 58 C 268 58, 264 78, 280 78" class="wire2"/><circle cx="283" cy="38" r="3" fill="#ff6a3d"/><text x="289" y="40.5" class="hd">grade</text><circle cx="283" cy="78" r="3" fill="#ece8e1"/><text x="289" y="80.5" class="hd">hours</text><path class="pulse" d="M22 58 H254" stroke="#ece8e1" stroke-width="2.4" stroke-linecap="round" pathLength="100"/></svg></div>
-            <div class="heads">
-              <div class="hot" data-more="huibin" data-step="2"><label>freshness grade</label><b class="accent">99.5%</b><em>accuracy</em></div>
-              <div class="hot" data-more="huibin" data-step="3"><label>storage time</label><b>±1.4 h</b><em>average error</em></div>
-            </div>
-          </div>
-        <figcaption>One network (ResNet-18), two answers: the grade and the hours</figcaption>
+        <div class="vis frsh" aria-hidden="true" data-more="huibin">
+  <svg viewBox="0 0 320 220" aria-hidden="true">
+    <g class="strip hot" data-more="huibin" data-step="0"><g transform="translate(25.00 25)"><rect x="-15" y="-15" width="30" height="30" rx="3" class="cell"/><path d="M-10 -4 C-9 -11 1 -12 6 -9 C13 -7 12 3 8 8 C3 13 -8 11 -11 5 C-13 2 -11 -1 -10 -4Z" fill="#cfd8a8"/></g><g transform="translate(58.75 25)"><rect x="-15" y="-15" width="30" height="30" rx="3" class="cell"/><path d="M-10 -4 C-9 -11 1 -12 6 -9 C13 -7 12 3 8 8 C3 13 -8 11 -11 5 C-13 2 -11 -1 -10 -4Z" fill="#c8d09c"/></g><g transform="translate(92.50 25)"><rect x="-15" y="-15" width="30" height="30" rx="3" class="cell"/><path d="M-10 -4 C-9 -11 1 -12 6 -9 C13 -7 12 3 8 8 C3 13 -8 11 -11 5 C-13 2 -11 -1 -10 -4Z" fill="#c4c48e"/></g><g transform="translate(126.25 25)"><rect x="-15" y="-15" width="30" height="30" rx="3" class="cell"/><path d="M-10 -4 C-9 -11 1 -12 6 -9 C13 -7 12 3 8 8 C3 13 -8 11 -11 5 C-13 2 -11 -1 -10 -4Z" fill="#bfb682"/></g><g transform="translate(160.00 25)"><rect x="-15" y="-15" width="30" height="30" rx="3" class="cell"/><path d="M-10 -4 C-9 -11 1 -12 6 -9 C13 -7 12 3 8 8 C3 13 -8 11 -11 5 C-13 2 -11 -1 -10 -4Z" fill="#b8a676"/></g><g transform="translate(193.75 25)"><rect x="-15" y="-15" width="30" height="30" rx="3" class="cell"/><path d="M-10 -4 C-9 -11 1 -12 6 -9 C13 -7 12 3 8 8 C3 13 -8 11 -11 5 C-13 2 -11 -1 -10 -4Z" fill="#ae956a"/></g><g transform="translate(227.50 25)"><rect x="-15" y="-15" width="30" height="30" rx="3" class="cell"/><path d="M-10 -4 C-9 -11 1 -12 6 -9 C13 -7 12 3 8 8 C3 13 -8 11 -11 5 C-13 2 -11 -1 -10 -4Z" fill="#a0835f"/></g><g transform="translate(261.25 25)"><rect x="-15" y="-15" width="30" height="30" rx="3" class="cell"/><path d="M-10 -4 C-9 -11 1 -12 6 -9 C13 -7 12 3 8 8 C3 13 -8 11 -11 5 C-13 2 -11 -1 -10 -4Z" fill="#8f7255"/></g><g transform="translate(295.00 25)"><rect x="-15" y="-15" width="30" height="30" rx="3" class="cell"/><path d="M-10 -4 C-9 -11 1 -12 6 -9 C13 -7 12 3 8 8 C3 13 -8 11 -11 5 C-13 2 -11 -1 -10 -4Z" fill="#7c624b"/></g><rect class="hop" x="8" y="8" width="34" height="34" rx="4"/>
+      <text x="10" y="56">0 h</text><text x="160" y="56" text-anchor="middle">storage time</text><text x="310" y="56" text-anchor="end">72 h</text></g>
+    <g class="photo hot" data-more="huibin" data-step="0">
+      <rect x="10" y="94" width="72" height="72" rx="3" fill="#1b1e22"/>
+      <g class="big b0" style="animation-delay:0s"><path d="M-10 -4 C-9 -11 1 -12 6 -9 C13 -7 12 3 8 8 C3 13 -8 11 -11 5 C-13 2 -11 -1 -10 -4Z" fill="#cfd8a8" transform="translate(46 130) scale(2.6)"/></g><g class="big b1" style="animation-delay:-16s"><path d="M-10 -4 C-9 -11 1 -12 6 -9 C13 -7 12 3 8 8 C3 13 -8 11 -11 5 C-13 2 -11 -1 -10 -4Z" fill="#c8d09c" transform="translate(46 130) scale(2.6)"/></g><g class="big b2" style="animation-delay:-14s"><path d="M-10 -4 C-9 -11 1 -12 6 -9 C13 -7 12 3 8 8 C3 13 -8 11 -11 5 C-13 2 -11 -1 -10 -4Z" fill="#c4c48e" transform="translate(46 130) scale(2.6)"/></g><g class="big b3" style="animation-delay:-12s"><path d="M-10 -4 C-9 -11 1 -12 6 -9 C13 -7 12 3 8 8 C3 13 -8 11 -11 5 C-13 2 -11 -1 -10 -4Z" fill="#bfb682" transform="translate(46 130) scale(2.6)"/></g><g class="big b4" style="animation-delay:-10s"><path d="M-10 -4 C-9 -11 1 -12 6 -9 C13 -7 12 3 8 8 C3 13 -8 11 -11 5 C-13 2 -11 -1 -10 -4Z" fill="#b8a676" transform="translate(46 130) scale(2.6)"/></g><g class="big b5" style="animation-delay:-8s"><path d="M-10 -4 C-9 -11 1 -12 6 -9 C13 -7 12 3 8 8 C3 13 -8 11 -11 5 C-13 2 -11 -1 -10 -4Z" fill="#ae956a" transform="translate(46 130) scale(2.6)"/></g><g class="big b6" style="animation-delay:-6s"><path d="M-10 -4 C-9 -11 1 -12 6 -9 C13 -7 12 3 8 8 C3 13 -8 11 -11 5 C-13 2 -11 -1 -10 -4Z" fill="#a0835f" transform="translate(46 130) scale(2.6)"/></g><g class="big b7" style="animation-delay:-4s"><path d="M-10 -4 C-9 -11 1 -12 6 -9 C13 -7 12 3 8 8 C3 13 -8 11 -11 5 C-13 2 -11 -1 -10 -4Z" fill="#8f7255" transform="translate(46 130) scale(2.6)"/></g><g class="big b8" style="animation-delay:-2s"><path d="M-10 -4 C-9 -11 1 -12 6 -9 C13 -7 12 3 8 8 C3 13 -8 11 -11 5 C-13 2 -11 -1 -10 -4Z" fill="#7c624b" transform="translate(46 130) scale(2.6)"/></g>
+      <path class="corn" d="M10 104 V94 H20 M72 94 H82 V104 M10 156 V166 H20 M72 166 H82 V156"/>
+      <text x="46" y="186" text-anchor="middle" class="hd">one photo</text></g>
+    <path class="ln" d="M84 130 H98"/>
+    <g class="net hot" data-more="huibin" data-step="1"><rect x="96" y="76" width="112" height="100" fill="transparent"/><g class="slab" style="animation-delay:0.00s"><path d="M99 95.0 h7 v76 h-7z" fill="#ff6a3d" fill-opacity="0.3"/><path d="M106 95.0 l4 -5 v76 l-4 5z" fill="#a8401f" fill-opacity="0.3"/><path d="M99 95.0 l4 -5 h7 l-4 5z" fill="#ffb59c" fill-opacity="0.3"/></g><path class="skip" d="M98 92.0 C98 80.0 110 80.0 110 88.0"/><g class="slab" style="animation-delay:0.11s"><path d="M112.4 95.0 h7 v76 h-7z" fill="#ff6a3d" fill-opacity="0.37"/><path d="M119.4 95.0 l4 -5 v76 l-4 5z" fill="#a8401f" fill-opacity="0.37"/><path d="M112.4 95.0 l4 -5 h7 l-4 5z" fill="#ffb59c" fill-opacity="0.37"/></g><path class="skip" d="M111.4 92.0 C111.4 80.0 123.4 80.0 123.4 88.0"/><g class="slab" style="animation-delay:0.22s"><path d="M125.80000000000001 101.0 h7 v64 h-7z" fill="#ff6a3d" fill-opacity="0.45"/><path d="M132.8 101.0 l4 -5 v64 l-4 5z" fill="#a8401f" fill-opacity="0.45"/><path d="M125.80000000000001 101.0 l4 -5 h7 l-4 5z" fill="#ffb59c" fill-opacity="0.45"/></g><path class="skip" d="M124.80000000000001 98.0 C124.80000000000001 86.0 136.8 86.0 136.8 94.0"/><g class="slab" style="animation-delay:0.33s"><path d="M139.20000000000002 101.0 h7 v64 h-7z" fill="#ff6a3d" fill-opacity="0.53"/><path d="M146.20000000000002 101.0 l4 -5 v64 l-4 5z" fill="#a8401f" fill-opacity="0.53"/><path d="M139.20000000000002 101.0 l4 -5 h7 l-4 5z" fill="#ffb59c" fill-opacity="0.53"/></g><path class="skip" d="M138.20000000000002 98.0 C138.20000000000002 86.0 150.20000000000002 86.0 150.20000000000002 94.0"/><g class="slab" style="animation-delay:0.44s"><path d="M152.60000000000002 107.0 h7 v52 h-7z" fill="#ff6a3d" fill-opacity="0.62"/><path d="M159.60000000000002 107.0 l4 -5 v52 l-4 5z" fill="#a8401f" fill-opacity="0.62"/><path d="M152.60000000000002 107.0 l4 -5 h7 l-4 5z" fill="#ffb59c" fill-opacity="0.62"/></g><path class="skip" d="M151.60000000000002 104.0 C151.60000000000002 92.0 163.60000000000002 92.0 163.60000000000002 100.0"/><g class="slab" style="animation-delay:0.55s"><path d="M166.00000000000003 107.0 h7 v52 h-7z" fill="#ff6a3d" fill-opacity="0.72"/><path d="M173.00000000000003 107.0 l4 -5 v52 l-4 5z" fill="#a8401f" fill-opacity="0.72"/><path d="M166.00000000000003 107.0 l4 -5 h7 l-4 5z" fill="#ffb59c" fill-opacity="0.72"/></g><path class="skip" d="M165.00000000000003 104.0 C165.00000000000003 92.0 177.00000000000003 92.0 177.00000000000003 100.0"/><g class="slab" style="animation-delay:0.66s"><path d="M179.40000000000003 113.0 h7 v40 h-7z" fill="#ff6a3d" fill-opacity="0.84"/><path d="M186.40000000000003 113.0 l4 -5 v40 l-4 5z" fill="#a8401f" fill-opacity="0.84"/><path d="M179.40000000000003 113.0 l4 -5 h7 l-4 5z" fill="#ffb59c" fill-opacity="0.84"/></g><path class="skip" d="M178.40000000000003 110.0 C178.40000000000003 98.0 190.40000000000003 98.0 190.40000000000003 106.0"/><g class="slab" style="animation-delay:0.77s"><path d="M192.80000000000004 113.0 h7 v40 h-7z" fill="#ff6a3d" fill-opacity="0.96"/><path d="M199.80000000000004 113.0 l4 -5 v40 l-4 5z" fill="#a8401f" fill-opacity="0.96"/><path d="M192.80000000000004 113.0 l4 -5 h7 l-4 5z" fill="#ffb59c" fill-opacity="0.96"/></g><path class="skip" d="M191.80000000000004 110.0 C191.80000000000004 98.0 203.80000000000004 98.0 203.80000000000004 106.0"/>
+      <text x="151" y="186" text-anchor="middle" class="hd">ResNet-18</text><text x="151" y="197" text-anchor="middle">8 residual blocks</text></g>
+    <path class="ln" d="M205 130 C218 130 214 102 227 102 M205 130 C218 130 214 166 227 166"/>
+    <g class="hot grade" data-more="huibin" data-step="2"><text x="229" y="85" class="hd">grade</text><g class="seg s0"><rect x="229" y="92" width="25" height="20" rx="2"/><text x="241.5" y="106">1</text></g><g class="seg s1"><rect x="258" y="92" width="25" height="20" rx="2"/><text x="270.5" y="106">2</text></g><g class="seg s2"><rect x="287" y="92" width="25" height="20" rx="2"/><text x="299.5" y="106">3</text></g><text x="229" y="125">3 classes</text></g>
+    <g class="hot time" data-more="huibin" data-step="3"><text x="229" y="150" class="hd">hours stored</text>
+      <path class="rule" d="M231 166 H311 M231 163v6M241 163v6M251 163v6M261 163v6M271 163v6M281 163v6M291 163v6M301 163v6M311 163v6"/>
+      <path class="mark" d="M231 169 l-5 9 h10z M230 159 h2 v12 h-2z"/>
+      <text x="229" y="192">± 1.4 h</text></g>
+  </svg>
+</div>
+<figcaption>One network, two answers: the grade and the hours (samples illustrative)</figcaption>
       </figure>
       </div>
     </section>
@@ -304,6 +315,12 @@
       <p class="num">Publications</p>
       <h2 class="big" id="h-papers">Papers.</h2>
       <ol class="pubs">
+      <li id="pub-mipr">
+        <span class="venue"><b>First author</b>IEEE MIPR · 2024</span>
+        <h4><a href="https://doi.org/10.1109/MIPR62202.2024.00043">Will Neural 3D Object Representations be the Silver Bullet for Improving VR Experience in HMDs?</a></h4>
+        <p><b>C. Hsu</b>, Y.-C. Sun, K.-Y. Lee, C.-Y. Huang</p>
+        <span class="links-row"><a class="xlink" href="https://doi.org/10.1109/MIPR62202.2024.00043">IEEE Xplore ↗</a><a class="xlink" href="https://people.cs.nycu.edu.tw/~chuang/pubs/pdf/2024mipr1.pdf">PDF ↗</a><a class="xlink" href="#exp-nycu">← NYCU work</a></span>
+      </li>
       <li id="pub-microneedles">
         <span class="venue">Nature Food · under review · 2026</span>
         <h4>Edible dual-reservoir microneedles for food preservation and risk-aware freshness assessment</h4>
@@ -315,12 +332,6 @@
         <h4><a href="https://doi.org/10.64898/2026.09.18.752775">FiberPro 1.0: Multiagent AI-Guided Design for High-Throughput Production and Conformal Deposition of Functional Protein Micro/Nanofibers</a></h4>
         <p>L. Li, C. Moses, Y. Noh, <b>C. Hsu</b>, et al.</p>
         <span class="links-row"><a class="xlink" href="https://doi.org/10.64898/2026.09.18.752775">Preprint ↗</a><a class="xlink" href="#exp-huibin">← HB Lab work</a></span>
-      </li>
-      <li id="pub-mipr">
-        <span class="venue">IEEE MIPR · 2024</span>
-        <h4><a href="https://doi.org/10.1109/MIPR62202.2024.00043">Will Neural 3D Object Representations be the Silver Bullet for Improving VR Experience in HMDs?</a></h4>
-        <p><b>C. Hsu</b>, Y.-C. Sun, K.-Y. Lee, C.-Y. Huang</p>
-        <span class="links-row"><a class="xlink" href="https://doi.org/10.1109/MIPR62202.2024.00043">IEEE Xplore ↗</a><a class="xlink" href="https://people.cs.nycu.edu.tw/~chuang/pubs/pdf/2024mipr1.pdf">PDF ↗</a><a class="xlink" href="#exp-nycu">← NYCU work</a></span>
       </li>
     </ol>
       <div class="edu">
@@ -395,10 +406,10 @@
 
 <script src="main.js?v=43" defer></script>
 <script src="slam.js?v=1" defer></script>
-<script src="rust.js?v=2" defer></script>
+<script src="rust.js?v=3" defer></script>
 <script src="palette.js?v=7" defer></script>
 <script src="details.js?v=5" defer></script>
-<script src="map.js?v=47" defer></script>
+<script src="map.js?v=48" defer></script>
 <script type="module">
   // Home's demos bring the robot's model (400 KB): load them now if Home is what's opening, else once the map is up
   const demos = () => import('./hero3d.js?v=46');

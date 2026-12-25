@@ -142,7 +142,7 @@
   // A room is one screen. If its contents would spill out, shrink them (--k) until they fit;
   // past a floor, where the words would get too small, let the room grow taller instead and scroll through it.
   function fitContents() {
-    const lowest = innerHeight < 500 ? 0.9 : phone() ? 0.84 : 0.8;
+    const lowest = innerHeight < 500 ? 0.9 : phone() ? 0.92 : 0.8;
     for (const st of stations) {
       const inn = st.querySelector('.st-in');
       if (!inn) continue;
@@ -154,6 +154,7 @@
       if (fits(1)) continue;
       let lo = lowest, hi = 1;
       if (!fits(lo)) {   // grow the room until everything is inside its frame (re-measure: growing can reflow)
+        if (phone()) lo = 1;   // it scrolls anyway: no need to shrink the words too
         inn.style.setProperty('--k', lo);
         for (let i = 0; i < 4 && inn.scrollHeight > inn.clientHeight + 1; i++)
           st.style.height = Math.ceil(st.offsetHeight + (inn.scrollHeight - inn.clientHeight) * lo + 2) + 'px';
@@ -458,7 +459,7 @@
      flat map in this file is used instead. */
   let m3 = null, m3load = null;
   function load3d() {
-    return (m3load ||= import('./map3d.js?v=13').then((m) => {
+    return (m3load ||= import('./map3d.js?v=14').then((m) => {
       m3 = m.create({
         rooms: STEPS.map((pl) => {
           const st = byPlace[pl], face = st.querySelector('.st-face span'), b = st.querySelector('.st-key b'), sp = st.querySelector('.st-key span');
