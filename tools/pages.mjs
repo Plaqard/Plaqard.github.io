@@ -13,12 +13,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), SITE = 'https:
 const src = readFileSync(join(ROOT, 'details.js'), 'utf8'), a = src.indexOf('const P = {') + 10, b = src.indexOf('\n  };', a);
 const P = new Function('return ' + src.slice(a, b) + '\n}')();
 const PAGES = {   // key: folder, room colour, card heading, camera [yaw, tilt, distance]
-  xlerobot: ['xlerobot', '#c8410f', 'Teaching a robot to find its way', [0.5, 0.42, 8.6]],
-  rover: ['rover', '#c8410f', 'Eyes for a rover', [0.35, 0.3, 8.4]],
-  nist: ['nist', '#0b7285', 'Agents that read the schema', [-0.4, 0.28, 8.8]],
-  huibin: ['food', '#0b7285', 'How fresh is this food?', [0.55, 0.3, 8.6]],
-  nycu: ['vr', '#0b7285', 'Is Gaussian Splatting VR’s silver bullet?', [0.3, 0.26, 8.8]],
-  theater: ['planetarium', '#5b48d0', 'Python for the planetarium', [0.45, 0.3, 8.8]],
+  xlerobot: ['xlerobot', '#a5330a', 'Teaching a robot to find its way', [0.5, 0.42, 8.6]],
+  rover: ['rover', '#a5330a', 'Eyes for a rover', [0.35, 0.3, 8.4]],
+  nist: ['nist', '#09606f', 'Agents that read the schema', [-0.4, 0.28, 8.8]],
+  huibin: ['food', '#09606f', 'How fresh is this food?', [0.55, 0.3, 8.6]],
+  nycu: ['vr', '#09606f', 'Is Gaussian Splatting VR’s silver bullet?', [0.3, 0.26, 8.8]],
+  theater: ['planetarium', '#4f3cbd', 'Python for the planetarium', [0.45, 0.3, 8.8]],
 };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const abs = (h) => (h.startsWith('#') ? '/' + h : h);
@@ -35,10 +35,10 @@ for (const [k, [dir, color, head]] of Object.entries(PAGES)) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(head)} · Charlie Hsu</title>
 <meta name="description" content="${esc(p.lede)}">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#ead9ba">
 <link rel="canonical" href="${url}">
-<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=4">
 <meta property="og:type" content="article">
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${esc(head)}">
@@ -50,7 +50,7 @@ for (const [k, [dir, color, head]] of Object.entries(PAGES)) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="${FONTS}" rel="stylesheet">
-<link rel="stylesheet" href="/work/work.css?v=4">
+<link rel="stylesheet" href="/work/work.css?v=6">
 </head>
 <body style="--c:${color}">
 <header><a class="me" href="/"><i></i>Charlie Hsu</a><nav><a href="/assets/Charlie_Hsu_Resume.pdf">Resume</a><a href="mailto:chsu2@nd.edu">Email</a></nav></header>
@@ -96,10 +96,10 @@ if (process.argv.includes('--cards')) {
     await wait(2500);
     // one overlay the cards are laid out in, over the page
     await run(`(() => { const o = document.createElement('div'); o.id = 'card'; document.body.append(o);
-      const s = document.createElement('style'); s.textContent = \`#card{position:fixed;inset:0;z-index:9999;background:#ffffff;overflow:hidden;color:#15181c}
-      #card canvas{position:absolute;left:0;top:0;filter:invert(1) hue-rotate(180deg)}#card .shade{position:absolute;inset:0;background:linear-gradient(90deg,#ffffff 18%,rgba(255,255,255,.72) 42%,transparent 66%)}
+      const s = document.createElement('style'); s.textContent = \`#card{position:fixed;inset:0;z-index:9999;background:#ead9ba;overflow:hidden;color:#241a0f}
+      #card canvas{position:absolute;left:0;top:0;filter:invert(1) hue-rotate(180deg)}#card .shade{position:absolute;inset:0;background:linear-gradient(90deg,#ead9ba 18%,rgba(234,217,186,.72) 42%,transparent 66%)}
       #card h1{position:absolute;left:64px;top:150px;margin:0;width:600px;font:700 82px/1 "Space Grotesk";letter-spacing:-.035em;text-wrap:balance}#card h1.big{font-size:118px;top:176px}
-      #card p{position:absolute;left:66px;margin:0;font:500 25px/1.45 "JetBrains Mono";color:#3a4047;width:560px}
+      #card p{position:absolute;left:66px;margin:0;font:500 25px/1.45 "JetBrains Mono";color:#3d3324;width:560px}
       #card .top{top:64px;color:var(--c);font-size:23px}#card .low{top:535px}#card .low.two{top:500px}
       #card .edge{position:absolute;left:0;top:0;bottom:0;width:12px;background:var(--c)}\`; document.head.append(s);
       window.__art = (w, h, k, v, side) => __m.still(w, h, (P) => ({ x: P[k].at.x - side * Math.cos(v[0]), y: 1.15, z: P[k].at.z + side * Math.sin(v[0]), yaw: v[0], el: v[1], d: v[2], calm: 1 })); })()`);
@@ -110,9 +110,9 @@ if (process.argv.includes('--cards')) {
       await lay(c, '', `__art(1200, 500, '${k}', ${JSON.stringify([v[0], v[1], v[2] * 0.95])}, 0)`); await shot(`card-${d}-art.jpg`, 'jpeg', 1200, 500);
     }
     await size(1200, 630);
-    await lay('#c8410f', '<div class="shade"></div><div class="edge"></div><p class="top">Robotics + machine learning</p><h1 class="big">Charlie Hsu</h1><p class="low two">Computer science, Notre Dame<br>Incoming at Deloitte, summer 2027</p>', "__m.still(1200, 630, { x: -4.6, y: 1.6, z: 0, yaw: 0.32, el: 0.42, d: 19, calm: 1 })"); await shot('og.jpg', 'jpeg', 1200, 630);
-    const icon = readFileSync(join(ROOT, 'favicon.svg'), 'utf8').replace('<svg ', '<svg width="180" height="180" style="position:absolute;left:0;top:0" ').replace(/rx="\d+"( fill="#ffffff")/, 'rx="0"$1');
-    await lay('#c8410f', icon, "document.createElement('span')"); await shot('apple-touch-icon.png', 'png', 180, 180);
+    await lay('#a5330a', '<div class="shade"></div><div class="edge"></div><p class="top">Robotics + machine learning</p><h1 class="big">Charlie Hsu</h1><p class="low two">Computer science, Notre Dame<br>Incoming at Deloitte, summer 2027</p>', "__m.still(1200, 630, { x: -4.6, y: 1.6, z: 0, yaw: 0.32, el: 0.42, d: 19, calm: 1 })"); await shot('og.jpg', 'jpeg', 1200, 630);
+    const icon = readFileSync(join(ROOT, 'favicon.svg'), 'utf8').replace('<svg ', '<svg width="180" height="180" style="position:absolute;left:0;top:0" ').replace(/rx="\d+"( fill="#f6ebd5")/, 'rx="0"$1');
+    await lay('#a5330a', icon, "document.createElement('span')"); await shot('apple-touch-icon.png', 'png', 180, 180);
     ws.close();
   } finally { chrome.kill(); await wait(500); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }

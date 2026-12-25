@@ -18,7 +18,7 @@ const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
 const ORANGE = 0xff6a3d, CYAN = 0x5fd4e0, AMBER = 0xffc46b, VIOLET = 0xa99bff, CREAM = 0xece8e1;
 const TINT = { Home: ORANGE, Robots: ORANGE, 'AI & vision': CYAN, Papers: AMBER, Also: VIOLET };
-const INK = { [ORANGE]: '#c8410f', [CYAN]: '#0b7285', [AMBER]: '#8a5a00', [VIOLET]: '#5b48d0', [CREAM]: '#15181c' };   // the same colours for the labels, which sit on white (style.css turns the canvas over)
+const INK = { [ORANGE]: '#a5330a', [CYAN]: '#09606f', [AMBER]: '#744b00', [VIOLET]: '#4f3cbd', [CREAM]: '#241a0f' };   // the same colours for the labels, which sit on beige (style.css turns the canvas over)
 const RAD = 1.9, HUB = 2.7, BOT = 3.2;   // platform radii
 
 /* ---------- materials ---------- */

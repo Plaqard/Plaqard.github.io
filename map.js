@@ -459,7 +459,7 @@
      flat map in this file is used instead. */
   let m3 = null, m3load = null;
   function load3d() {
-    return (m3load ||= import('./map3d.js?v=15').then((m) => {
+    return (m3load ||= import('./map3d.js?v=17').then((m) => {
       m3 = m.create({
         rooms: STEPS.map((pl) => {
           const st = byPlace[pl], face = st.querySelector('.st-face span'), b = st.querySelector('.st-key b'), sp = st.querySelector('.st-key span');
