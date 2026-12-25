@@ -11,8 +11,8 @@
   const stations = [...world.querySelectorAll('.station')];
   const byPlace = Object.fromEntries(stations.map((s) => [s.dataset.place, s]));
   // Rooms are grouped by kind, not by date: the orbit, the room bar and the list all use this order.
-  const STEPS = ['now', 'xlerobot', 'rover', 'nist', 'huibin', 'nycu', 'papers', 'theater', 'contact'].filter((p) => byPlace[p]);
-  const GROUP = { xlerobot: 'Robots', rover: 'Robots', nist: 'AI & vision', huibin: 'AI & vision', nycu: 'AI & vision', papers: 'Papers', theater: 'Also', contact: 'Also' };
+  const STEPS = ['now', 'xlerobot', 'rover', 'nist', 'huibin', 'nycu', 'papers', 'theater', 'rust', 'contact'].filter((p) => byPlace[p]);
+  const GROUP = { xlerobot: 'Robots', rover: 'Robots', nist: 'AI & vision', huibin: 'AI & vision', nycu: 'AI & vision', papers: 'Papers', theater: 'Also', rust: 'Also', contact: 'Also' };
   const placeLinks = [...document.querySelectorAll('.places a[data-go]')];
   const NAME = Object.fromEntries(placeLinks.map((a) => [a.dataset.go, a.querySelector('b').textContent]));
   const WHEN = Object.fromEntries(stations.map((st) => [st.dataset.place, st.querySelector('.st-tag span')?.textContent || '']));
@@ -458,7 +458,7 @@
      flat map in this file is used instead. */
   let m3 = null, m3load = null;
   function load3d() {
-    return (m3load ||= import('./map3d.js?v=11').then((m) => {
+    return (m3load ||= import('./map3d.js?v=13').then((m) => {
       m3 = m.create({
         rooms: STEPS.map((pl) => {
           const st = byPlace[pl], face = st.querySelector('.st-face span'), b = st.querySelector('.st-key b'), sp = st.querySelector('.st-key span');
@@ -900,6 +900,7 @@
     chrome();
   }
   addEventListener('resize', () => { cancelAnimationFrame(relay); relay = requestAnimationFrame(() => relayout()); });
+  addEventListener('room:size', () => { cancelAnimationFrame(relay); relay = requestAnimationFrame(() => relayout(true)); });
   document.fonts?.ready.then(() => relayout(true));
   addEventListener('load', () => relayout(true));
 

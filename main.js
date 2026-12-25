@@ -36,7 +36,7 @@
     // the project rooms: each one's own platform on the landscape, dim, along the floor behind the words.
     // One per idle moment, so arriving in a room never waits for them. Phones keep a plain floor.
     if (narrow) return;
-    const VIEW = { xlerobot: [0.5, 0.2, 10], rover: [0.35, 0.18, 10, 1], nist: [-0.4, 0.17, 10], huibin: [0.55, 0.19, 10, 2], nycu: [0.3, 0.17, 10], theater: [-0.5, 0.2, 10.5] };
+    const VIEW = { xlerobot: [0.5, 0.2, 10], rover: [0.35, 0.18, 10, 1], nist: [-0.4, 0.17, 10], huibin: [0.55, 0.19, 10, 2], nycu: [0.3, 0.17, 10], theater: [-0.5, 0.2, 10.5], rust: [0.4, 0.18, 10] };
     const list = Object.keys(VIEW), idle = window.requestIdleCallback || setTimeout;
     const cur = document.querySelector('.station.here')?.dataset.place; if (VIEW[cur]) list.unshift(...list.splice(list.indexOf(cur), 1));   // the room you're in first
     const next = () => {

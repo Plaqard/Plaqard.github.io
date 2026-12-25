@@ -33,11 +33,11 @@
     setTimeout(() => { if (d.classList.contains('m3-boot')) d.classList.remove('m3-boot', 'm3-open'); }, 12000);   // in case map.js never runs
   }
 })()</script>
-<link rel="stylesheet" href="style.css?v=89">
+<link rel="stylesheet" href="style.css?v=95">
 <!-- import map must come before any module preload, or Firefox ignores it -->
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 <link rel="modulepreload" href="vendor/three/build/three.module.min.js">
-<link rel="modulepreload" href="map3d.js?v=11">
+<link rel="modulepreload" href="map3d.js?v=13">
 </head>
 <body>
 <a class="skip" href="#w-xlerobot">Skip to my work</a>
@@ -336,6 +336,28 @@
       </div>
     </section>
 
+    <section class="station" id="w-rust" data-place="rust" data-short="small programs" aria-labelledby="h-rust">
+      <p class="st-tag" aria-hidden="true"><b>Rust</b><span>for fun</span></p>
+      <div class="st-in">
+      <div class="chapter st-text" data-ch="rust">
+        <p class="num">December 2026 · For fun</p>
+        <h3 id="h-rust">Small programs<br>in Rust.</h3>
+        <p>Three small projects, built with Claude Code and no outside libraries. Each is a command-line tool, and each is running here in your browser. Pick one.</p>
+        <div class="rs-list" role="group" aria-label="Rust projects">
+          <button type="button" class="rs-pick" data-demo="gridrace" aria-pressed="true"><b>gridrace</b><span>Path planners race across one map</span></button>
+          <button type="button" class="rs-pick" data-demo="lostbot" aria-pressed="false"><b>lostbot</b><span>A lost robot works out where it is</span></button>
+          <button type="button" class="rs-pick" data-demo="sandtable" aria-pressed="false"><b>sandtable</b><span>Sand, water, lava and fire to draw with</span></button>
+        </div>
+      </div>
+      <figure class="st-vis rs">
+        <div class="rs-screen"><canvas id="rs-cv" width="960" height="640" role="img" aria-label="Rust demo"></canvas><div class="rs-over" aria-hidden="true"></div></div>
+        <div class="rs-tools" role="group" aria-label="Material" hidden></div>
+        <div class="map-bar"><p id="rs-say">Loading…</p><div class="rs-acts"></div><a id="rs-src" href="https://github.com/Plaqard/gridrace">Code ↗</a></div>
+        <figcaption id="rs-cap"></figcaption>
+      </figure>
+      </div>
+    </section>
+
     <section class="station contact" id="contact" data-place="contact" data-short="say hi" aria-labelledby="h-contact">
       <p class="st-tag" aria-hidden="true"><b>Contact</b><span>say hi</span></p>
       <div class="st-in">
@@ -366,15 +388,17 @@
     <li><a href="#exp-huibin" data-go="huibin"><b>HB Lab</b><span>2025 – 26</span></a></li>
     <li><a href="#exp-nycu" data-go="nycu"><b>NYCU</b><span>2023 – 24</span></a></li>
     <li><a href="#publications" data-go="papers"><b>Papers</b><span>3</span></a></li>
+    <li><a href="#w-rust" data-go="rust"><b>Rust</b><span>for fun</span></a></li>
     <li><a href="#contact" data-go="contact"><b>Contact</b><span>email</span></a></li>
   </ol>
 </nav>
 
-<script src="main.js?v=42" defer></script>
+<script src="main.js?v=43" defer></script>
 <script src="slam.js?v=1" defer></script>
-<script src="palette.js?v=6" defer></script>
+<script src="rust.js?v=2" defer></script>
+<script src="palette.js?v=7" defer></script>
 <script src="details.js?v=5" defer></script>
-<script src="map.js?v=45" defer></script>
+<script src="map.js?v=47" defer></script>
 <script type="module">
   // Home's demos bring the robot's model (400 KB): load them now if Home is what's opening, else once the map is up
   const demos = () => import('./hero3d.js?v=46');

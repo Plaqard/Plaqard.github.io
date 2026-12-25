@@ -201,6 +201,16 @@ const MODELS = {
     for (const [r, w] of [[0.55, 0.05], [0.68, 0.09]]) { const q = new THREE.RingGeometry(r, r + w, 48); q.rotateX(PI / 2); s.add(new THREE.Mesh(q, new THREE.MeshBasicMaterial({ color: CREAM, side: THREE.DoubleSide, transparent: true, opacity: 0.8 }))); }
     return (t) => { stars.rotation.y = t * 0.05; s.rotation.y = t * 0.2; };
   },
+  rust(g, c) {   // a cog, and three small blocks: the three programs
+    const s = new THREE.Shape(), N = 12;
+    for (let i = 0; i < N; i++) for (const [u, r] of [[0, 0.78], [0.22, 1], [0.5, 1], [0.72, 0.78]]) { const a = ((i + u) * 2 * PI) / N; s[i || u ? 'lineTo' : 'moveTo'](r * cos(a), r * sin(a)); }
+    s.closePath(); const hole = new THREE.Path(); hole.absarc(0, 0, 0.4, 0, 2 * PI, true); s.holes.push(hole);
+    const geo = new THREE.ExtrudeGeometry(s, { depth: 0.26, bevelEnabled: false, curveSegments: 20 }); geo.translate(0, 0, -0.13);
+    const cog = solid(geo, glass(c, 1.1), line(c), g, 0, 1.12, 0);
+    const bits = [ORANGE, CREAM, 0x5fd4e0].map((k) => solid(box(0.3, 0.3, 0.3), glass(k, 1.5), line(k), g));
+    g.rotation.y = 0.35;
+    return (t) => { cog.rotation.z = t * 0.25; bits.forEach((b, i) => { const a = -t * 0.3 + (i * 2 * PI) / 3; b.position.set(1.5 * cos(a), 0.4 + 0.08 * sin(t + i * 2), 1.2 * sin(a)); b.rotation.y = t * 0.5 + i; }); };
+  },
   contact(g, c) {   // a dish, sending
     const p = []; for (let i = 0; i <= 10; i++) p.push(new THREE.Vector2(i * 0.095, (i * 0.095) ** 2 * 0.42));
     const m = glass(c, 1.1), e = line(c), d = new THREE.Group(), geo = new THREE.LatheGeometry(p, 28); m.side = THREE.DoubleSide;
@@ -293,8 +303,8 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
     ring.forEach((r, i) => {
       // pairs either side of the front, so nothing stands in Home's way
       let x, z;
-      if (tall) { const c = [[-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1]][i % 8]; x = c[0] * 4.9; z = c[1] * min(10.5, max(6.6, 4.9 * H / W)); }
-      else { const f = [[-4.3, 7.4], [-9.7, 3.9], [-10.2, -3], [-4.3, -8.2], [4.3, -8.2], [10.2, -3], [9.7, 3.9], [4.3, 7.4]][i % 8]; [x, z] = f; }
+      if (tall) { const c = [[-1, 1], [-1, 1 / 3], [-1, -1 / 3], [-1, -1], [0, -1], [1, -1], [1, -1 / 3], [1, 1 / 3], [1, 1]][i % 9]; x = c[0] * 4.9; z = c[1] * min(10.8, max(9.6, 4.9 * H / W)); }
+      else { const f = [[-4.3, 7.4], [-9.7, 4.1], [-10.6, -3.9], [-6.2, -9.4], [0, -11.4], [6.2, -9.4], [10.6, -3.9], [9.7, 4.1], [4.3, 7.4]][i % 9]; [x, z] = f; }
       P[r.place].tag.classList.toggle('low-r', !tall && z > 5 && x < 0); P[r.place].tag.classList.toggle('low-l', !tall && z > 5 && x > 0);
       P[r.place].at.set(x, 0, z); P[r.place].g.position.set(x, 0, z);
     });
@@ -336,7 +346,8 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
     if (!force && w === W && h === H) return;
     const was = tall;
     W = w; H = h; tall = W / H < 0.95; if (drv && was !== tall) park(true);   // turned the phone: the platforms move, so start over
-    inset = { t: H < 500 ? 56 : tall ? 150 : 116, b: (parseFloat(cs.getPropertyValue('--bot')) || 96) + (H < 500 ? -8 : tall ? 74 : 12) };
+    const intro = tall ? document.querySelector('.m3-intro')?.getBoundingClientRect().bottom || 0 : 0;   // on a phone the words and links stack up; start below them
+    inset = { t: H < 500 ? 56 : tall ? max(150, intro + 8) : 116, b: (parseFloat(cs.getPropertyValue('--bot')) || 96) + (H < 500 ? -8 : tall ? 74 : 12) };
     camera.aspect = W / H; camera.updateProjectionMatrix();
     if (!drv) arrange();
     fit(); offset(); px();

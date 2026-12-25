@@ -16,6 +16,7 @@ Charlie Hsu's site. Plain HTML, CSS and JS on GitHub Pages: no build step.
 | `vendor/three/` | three.js 0.160.0 (MIT, from the npm package), served from the site so the 3D demos don't depend on a CDN; the import map in `index.html` points `three` and `three/addons/` here. To upgrade, copy the same files from a newer npm release |
 | `details.js` | Click-to-learn-more: the project data (from the resume and page text only) and the detail sheet. Opened by the work index, each chapter's "How it works" button, tool chips, numbers, the journey drawings (parts marked `data-more` / `data-step`), and the pins on the hero robots. `#more-<key>` links straight to one |
 | `slam.js` | The XLeRobot room's playable map: the real RTAB-Map scan, A* planning in the browser, and the robot driving there. Stops completely when the robot is parked |
+| `rust.js`, `assets/wasm/` | The Rust room: [gridrace](https://github.com/Plaqard/gridrace), [lostbot](https://github.com/Plaqard/lostbot) and [sandtable](https://github.com/Plaqard/sandtable) on one canvas. All three `.wasm` files export the same functions (listed at the top of `rust.js`). To update one: build it with `cargo build --release --target wasm32-unknown-unknown`, copy the `.wasm` into `assets/wasm/`, and bump the `?v=` in `load()`. Loads when you first arrive; stops when the room is off screen |
 | `work/`, `sitemap.xml`, `robots.txt` | One shareable page per project. Made by `node tools/pages.mjs` from `details.js`: **run it after editing `details.js`**. Add `--cards` (needs Chrome and the local server on 8765) to redraw the link-preview pictures and app icon in `assets/` |
 | `palette.js` | The ⌘K / Ctrl K / `/` command menu: jump to sections, open a project's details, or open links |
 | `tools/` | Offline IK planner and checker that generate those tasks (see `tools/README.md`) |
@@ -40,7 +41,7 @@ Each room shares one key, e.g. `rover`. Add:
 3. `index.html` → a link in `.places` and in the Now room's `.index`.
 4. `map.js` → add the key to `STEPS` (the order of the hallway).
 5. `details.js` → its detail-sheet entry.
-6. `map3d.js` → a model for it in `MODELS`, and a spot in the layout lists in `arrange()` (they hold eight rooms round Home).
+6. `map3d.js` → a model for it in `MODELS`, and a spot in the layout lists in `arrange()` (they hold nine rooms round Home).
 
 ## Cache busting
 

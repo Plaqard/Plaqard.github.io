@@ -17,6 +17,7 @@
     { g: 'Go to', t: 'NYCU · VR study', k: 'gaussian splatting unity', go: '#exp-nycu' },
     { g: 'Go to', t: 'Papers', k: 'publications', go: '#publications' },
     { g: 'Go to', t: 'Planetarium · Digistar', k: 'theater python', go: '#w-theater' },
+    { g: 'Go to', t: 'Rust · small programs', k: 'gridrace lostbot sandtable wasm webassembly path planning particle filter falling sand side projects fun', go: '#w-rust' },
     { g: 'Go to', t: 'Contact', k: 'email say hi', go: '#contact' },
     { g: 'Links', t: 'Resume (PDF)', k: 'cv', href: 'assets/Charlie_Hsu_Resume.pdf' },
     { g: 'Links', t: 'GitHub', k: 'code', href: 'https://github.com/Plaqard' },
