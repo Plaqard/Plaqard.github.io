@@ -1,25 +1,25 @@
 /* project pages: one readable column. Made pages are in work/<name>/ (see tools/pages.mjs) */
 *{box-sizing:border-box}
 html{background:#f1ecdf;color-scheme:light;-webkit-text-size-adjust:100%}
-body{margin:0;color:#1f3552;font:400 18px/1.65 "IBM Plex Sans",system-ui,sans-serif}
+body{margin:0;color:#1f3552;font:400 18px/1.65 "Source Serif 4",Georgia,serif}
 a{color:var(--c);text-underline-offset:.2em}
 a:focus-visible{outline:2px solid #0c2340;outline-offset:3px}
-header{display:flex;justify-content:space-between;align-items:center;padding:16px clamp(18px,4vw,40px);border-bottom:1px solid rgba(12,35,64,.12);font:500 14px/1 "JetBrains Mono",monospace}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px clamp(18px,4vw,40px);border-bottom:1px solid rgba(12,35,64,.12);font:500 14px/1 "National Park",sans-serif}
 header a{color:#0c2340;text-decoration:none;padding:8px 0}header a:hover{color:var(--c)}
 header nav{display:flex;gap:24px}.me i{display:inline-block;width:9px;height:9px;margin-right:10px;background:#7d6213}
 main,footer{max-width:760px;margin:0 auto;padding:0 20px}
 main{padding-top:clamp(40px,8vw,84px)}
-h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;color:#0c2340;letter-spacing:-.02em;text-wrap:balance}
-h1{font-size:clamp(38px,7vw,64px);line-height:1.04;letter-spacing:-.035em;margin:0 0 22px}
+h1,h2,h3{font-family:"National Park",system-ui,sans-serif;color:#0c2340;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(38px,7vw,64px);line-height:1.04;letter-spacing:-.02em;margin:0 0 22px}
 h2{font-size:26px;line-height:1.2;margin:64px 0 18px}h3{font-size:19px;line-height:1.3;margin:0 0 4px}
-.meta{font:500 14px/1.5 "JetBrains Mono",monospace;color:var(--c);margin:0 0 14px}
+.meta{font:500 14px/1.5 "National Park",sans-serif;color:var(--c);margin:0 0 14px}
 .lede{font-size:clamp(19px,2.4vw,22px);line-height:1.55;color:#0c2340;margin:0 0 34px;text-wrap:pretty}
 img{display:block;width:100%;height:auto;border-radius:4px}
 @media (min-width:1000px){img{width:920px;max-width:none;margin-left:-100px}}
 .go{margin:26px 0 0}.btn{display:inline-block;padding:13px 20px;border-radius:3px;background:var(--c);color:#fcfaf4;font-weight:600;font-size:16px;line-height:1.2;text-decoration:none;transition:transform .15s}
 .btn:hover{background:#0c2340}.btn:active{transform:scale(.97)}
 .nums{display:grid;gap:22px;margin:56px 0 0}.nums div{display:grid;grid-template-columns:minmax(150px,190px) 1fr;gap:6px 24px;align-items:baseline}
-.nums dt{font:700 38px/1 "Space Grotesk",sans-serif;letter-spacing:-.03em;color:#0c2340;white-space:nowrap}.nums dd{margin:0;font-size:16px;line-height:1.5}.nums dd b{display:block;color:#0c2340;font-weight:600}
+.nums dt{font:700 38px/1 "National Park",sans-serif;letter-spacing:-.02em;color:#0c2340;white-space:nowrap}.nums dd{margin:0;font-size:16px;line-height:1.5}.nums dd b{display:block;color:#0c2340;font-weight:600}
 .steps{list-style:none;margin:0;padding:0;border-left:2px solid var(--c)}.steps li{padding:0 0 26px 24px}.steps li:last-child{padding-bottom:0}.steps p{margin:0}
 main ul{margin:0;padding-left:20px}main li+li{margin-top:10px}.steps li+li{margin-top:0}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin:0}.tools span{padding:5px 11px;border:1px solid rgba(12,35,64,.2);border-radius:3px;font-size:15px;line-height:1.4;color:#0c2340}
@@ -29,12 +29,11 @@ footer{padding-bottom:80px}footer ul{list-style:none;margin:0;padding:0}footer l
 
 html{background:#f1ecdf linear-gradient(rgba(27,68,128,.05) 1px,transparent 1px) 0 0/96px 96px}
 body{background:linear-gradient(90deg,rgba(27,68,128,.05) 1px,transparent 1px) 50% 0/96px 96px}
-header{text-transform:uppercase;letter-spacing:.14em;background:#f1ecdf;border-bottom-color:rgba(27,68,128,.18)}
+header{text-transform:none;letter-spacing:0;background:#f1ecdf;border-bottom-color:rgba(27,68,128,.18)}
 header .me{font-weight:700}
 main,footer{max-width:1000px;padding:0 24px}
 main{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;padding-top:clamp(36px,6vw,64px)}
-.meta{text-transform:uppercase;letter-spacing:.08em;font-size:13px}
-.meta::before{content:"// ";color:#7d6213}
+.meta{text-transform:none;letter-spacing:0;font-size:13px}
 h1{max-width:14em}
 .lede{max-width:36em}
 main img{width:100%;margin:0;padding:7px;border-radius:0;
@@ -43,11 +42,10 @@ main img{width:100%;margin:0;padding:7px;border-radius:0;
 .nums{display:flex;flex-wrap:wrap;gap:32px 72px;margin:52px 0 0}
 .nums div{display:block;max-width:400px}
 .nums dt{font-size:clamp(48px,6vw,72px);color:var(--c);margin-bottom:12px}
-h2{font:500 13px/1.5 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.14em;color:var(--c);margin:56px 0 0;padding-top:24px;border-top:1px solid rgba(27,68,128,.18)}
+h2{font:500 13px/1.5 "National Park",sans-serif;text-transform:none;letter-spacing:0;color:var(--c);margin:56px 0 0;padding-top:24px;border-top:1px solid rgba(27,68,128,.18)}
 h2+*{margin-top:18px}
 h3{font-size:21px}
 main .links{list-style:none;padding:0;margin-top:28px}
-main .links a::after{content:" →"}
 @media (min-width:860px){
  main{grid-template-columns:200px minmax(0,1fr);column-gap:40px}
  main>*{grid-column:1/-1}
@@ -60,13 +58,24 @@ main .links a::after{content:" →"}
 footer{margin-top:88px}
 footer h2{margin:0 0 12px}
 footer ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));column-gap:32px}
-footer li a{font:700 19px/1.3 "Space Grotesk",sans-serif;padding:18px 0;border-top:0;border-bottom:1px solid rgba(12,35,64,.12)}
+footer li a{font:700 19px/1.3 "National Park",sans-serif;padding:18px 0;border-top:0;border-bottom:1px solid rgba(12,35,64,.12)}
 footer li a::before{content:"";display:inline-block;width:9px;height:9px;margin-right:12px;background:var(--c)}
-@media (max-width:520px){main,footer{padding:0 18px}footer{margin-top:64px}header{letter-spacing:.08em}}
+@media (max-width:520px){main,footer{padding:0 18px}footer{margin-top:64px}header{letter-spacing:0}}
 
-.back{justify-self:start;margin:0 0 28px;padding:12px 16px;border:1px solid var(--c);color:var(--c);font:500 13px/1 "JetBrains Mono",monospace;text-decoration:none;transition:background .2s,color .2s}
+.back{justify-self:start;margin:0 0 28px;padding:12px 16px;border:1px solid var(--c);color:var(--c);font:500 13px/1 "National Park",sans-serif;text-decoration:none;transition:background .2s,color .2s}
 .back:hover{background:var(--c);color:#fcfaf4}
 @media (max-width:520px){.back{margin-top:22px}}
 header{background:#0c2340;border-bottom:3px solid #ae9142}header a{color:#fff}header a:hover{color:#e2c56b}.me i{background:#c99700}
 .btn{background:#0c2340;color:#fff}.btn:hover{background:#c99700;color:#0c2340}
 html{background:linear-gradient(180deg,#dbe6f6 0,#e9f0fa 22%,#fffefa 46%,#fdf3d6 74%,#f6e3b0 100%) fixed}
+
+/* signs and book text, as on the map */
+html{background:linear-gradient(180deg,#dbe6f6 0,#e9f0fa 22%,#fffefa 46%,#fdf3d6 74%,#f6e3b0 100%) fixed}body{background:none}
+header{font:500 16px/1 "National Park",sans-serif;padding-block:12px}header .me{font-size:19px;font-weight:700}.me i{display:none}
+.back,.btn{font:500 16px/1 "National Park",sans-serif;border-radius:4px}
+.back{padding:0 0 6px;border:0;border-bottom:1px solid}.back:hover{background:none;color:#0c2340}
+h1{margin-bottom:12px}.meta{font-size:18px;margin:0 0 26px}
+main img{padding:0;background:none;outline:0;border:1px solid rgba(12,35,64,.22)}
+h2{font:700 24px/1.2 "National Park",sans-serif;color:#0c2340}
+.nums dt{color:#0c2340}.nums dd b{font-family:"National Park",sans-serif}
+.tools{display:block}

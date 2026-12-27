@@ -2,22 +2,22 @@
 // (`details:open` events, see details.js) or a link.
 (() => {
   const ITEMS = [
-    { g: 'Details', t: 'XLeRobot · how it works', k: 'robot slam nav2 correll', more: 'xlerobot' },
-    { g: 'Details', t: 'Domer Rover · vision pipeline', k: 'yolo jetson zed', more: 'rover' },
-    { g: 'Details', t: 'NIST · MCP server', k: 'agents database', more: 'nist' },
-    { g: 'Details', t: 'HB Lab · food freshness', k: 'huibin resnet images', more: 'huibin' },
-    { g: 'Details', t: 'NYCU · VR study', k: 'gaussian splatting unity', more: 'nycu' },
-    { g: 'Details', t: 'Planetarium · Digistar wrapper', k: 'theater python', more: 'theater' },
-    { g: 'Go to', t: 'Now · the middle of the map', k: 'home hero top start', go: '#now' },
+    { g: 'Details', t: 'XLeRobot: how it works', k: 'robot slam nav2 correll', more: 'xlerobot' },
+    { g: 'Details', t: 'Domer Rover: vision pipeline', k: 'yolo jetson zed', more: 'rover' },
+    { g: 'Details', t: 'NIST: MCP server', k: 'agents database', more: 'nist' },
+    { g: 'Details', t: 'HB Lab: food freshness', k: 'huibin resnet images', more: 'huibin' },
+    { g: 'Details', t: 'NYCU: VR study', k: 'gaussian splatting unity', more: 'nycu' },
+    { g: 'Details', t: 'Planetarium: Digistar wrapper', k: 'theater python', more: 'theater' },
+    { g: 'Go to', t: 'Now: the middle of the map', k: 'home hero top start', go: '#now' },
     { g: 'Go to', t: 'Whole map', k: 'overview zoom out work index', go: '#map-all' },
-    { g: 'Go to', t: 'XLeRobot · Correll Lab', k: 'slam nav2 rtab-map', go: '#w-xlerobot' },
+    { g: 'Go to', t: 'XLeRobot: Correll Lab', k: 'slam nav2 rtab-map', go: '#w-xlerobot' },
     { g: 'Go to', t: 'Domer Rover', k: 'yolo jetson vision', go: '#w-rover' },
-    { g: 'Go to', t: 'NIST · MCP agents', k: 'yabadaba database ai', go: '#w-nist' },
-    { g: 'Go to', t: 'HB Lab · food freshness', k: 'huibin resnet classification', go: '#exp-huibin' },
-    { g: 'Go to', t: 'NYCU · VR study', k: 'gaussian splatting unity', go: '#exp-nycu' },
+    { g: 'Go to', t: 'NIST: MCP agents', k: 'yabadaba database ai', go: '#w-nist' },
+    { g: 'Go to', t: 'HB Lab: food freshness', k: 'huibin resnet classification', go: '#exp-huibin' },
+    { g: 'Go to', t: 'NYCU: VR study', k: 'gaussian splatting unity', go: '#exp-nycu' },
     { g: 'Go to', t: 'Papers', k: 'publications', go: '#publications' },
-    { g: 'Go to', t: 'Planetarium · Digistar', k: 'theater python', go: '#w-theater' },
-    { g: 'Go to', t: 'Rust · small programs', k: 'gridrace lostbot sandtable wasm webassembly path planning particle filter falling sand side projects fun', go: '#w-rust' },
+    { g: 'Go to', t: 'Planetarium: Digistar', k: 'theater python', go: '#w-theater' },
+    { g: 'Go to', t: 'Rust: small programs', k: 'gridrace lostbot sandtable wasm webassembly path planning particle filter falling sand side projects fun', go: '#w-rust' },
     { g: 'Go to', t: 'Contact', k: 'email say hi', go: '#contact' },
     { g: 'Links', t: 'Resume (PDF)', k: 'cv', href: 'assets/Charlie_Hsu_Resume.pdf' },
     { g: 'Links', t: 'GitHub', k: 'code', href: 'https://github.com/Plaqard' },
@@ -44,7 +44,7 @@
       const li = document.createElement('li');
       li.role = 'option'; li.id = 'kb-' + i; li.textContent = it.t;
       li.setAttribute('aria-selected', i === sel);
-      if (it.href?.startsWith('http')) li.dataset.ext = '↗';
+      if (it.href?.startsWith('http')) li.dataset.ext = '';
       li.addEventListener('pointermove', () => { if (sel !== i) { sel = i; mark(); } });
       li.addEventListener('click', () => run(it));
       list.append(li);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Charlie Hsu · Robotics + ML · Notre Dame</title>
+<title>Charlie Hsu, robotics and machine learning at Notre Dame</title>
 <meta name="description" content="Charlie Hsu: Notre Dame CS student working on robot SLAM and navigation at the Correll Lab, with past work on AI agents at NIST, computer vision and VR research.">
 <meta name="theme-color" content="#0c2340">
 <link rel="canonical" href="https://plaqard.github.io/">
@@ -11,9 +11,9 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=5">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://plaqard.github.io/">
-<meta property="og:title" content="Charlie Hsu · Robotics + machine learning">
+<meta property="og:title" content="Charlie Hsu, robotics and machine learning">
 <meta property="og:description" content="Notre Dame CS student. Right now: robot SLAM and navigation at the Correll Lab. Before that: AI agents at NIST, computer vision and VR research.">
-<meta property="og:image" content="https://plaqard.github.io/assets/og.jpg?v=5">
+<meta property="og:image" content="https://plaqard.github.io/assets/og.jpg?v=6">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Charlie Hsu, robotics and machine learning, beside a 3D map of the projects with a robot at the center.">
@@ -21,7 +21,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Charlie Hsu","url":"https://plaqard.github.io/","affiliation":{"@type":"CollegeOrUniversity","name":"University of Notre Dame"},"knowsAbout":["Robotics","SLAM","Computer vision","AI agents","Virtual reality"],"sameAs":["https://github.com/Plaqard","https://www.linkedin.com/in/charlie-hsu/"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=National+Park:wght@400..800&family=Source+Serif+4:opsz,wght@8..60,400..600&display=swap" rel="stylesheet">
 <script>(() => {   // map view, or a plain list: your last choice, ?view=list|map, or the list on a device asking to save data or with little memory
   const d = document.documentElement; d.classList.add('js');
   let v = new URLSearchParams(location.search).get('view');
@@ -33,11 +33,11 @@
     setTimeout(() => { if (d.classList.contains('m3-boot')) d.classList.remove('m3-boot', 'm3-open'); }, 12000);   // in case map.js never runs
   }
 })()</script>
-<link rel="stylesheet" href="style.css?v=103">
+<link rel="stylesheet" href="style.css?v=104">
 <!-- import map must come before any module preload, or Firefox ignores it -->
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 <link rel="modulepreload" href="vendor/three/build/three.module.min.js">
-<link rel="modulepreload" href="map3d.js?v=18">
+<link rel="modulepreload" href="map3d.js?v=19">
 </head>
 <body>
 <a class="skip" href="#w-xlerobot">Skip to my work</a>
@@ -52,8 +52,8 @@
 </header>
 
 <div class="m3-intro">
-  <p>Notre Dame CS student teaching robots to <em>map a room</em>, then drive it.</p>
-  <p class="m3-facts"><span>Incoming at Deloitte, summer 2027</span> <i aria-hidden="true">/</i> <span>Graduating Dec 2028</span></p>
+  <p>Notre Dame CS student teaching robots to map a room, then drive it.</p>
+  <p class="m3-facts">Joining Deloitte in summer 2027. Graduating December 2028.</p>
   <p class="m3-links"><a href="https://github.com/Plaqard">GitHub</a><a href="https://www.linkedin.com/in/charlie-hsu/">LinkedIn</a><a href="?view=list">Read as one page</a></p>
 </div>
 
@@ -61,19 +61,18 @@
   <div class="world" id="world">
     <svg class="route" id="route" aria-hidden="true"></svg>
     <section class="station hub" id="now" data-place="now" data-short="who I am" aria-label="Now">
-      <p class="st-tag" aria-hidden="true"><b>Now</b><span>you are here</span></p>
+      <p class="st-tag" aria-hidden="true"><b>Home</b><span>you are here</span></p>
       <div class="st-in">
       <div class="fit">
       <div class="hero-head">
       <div class="hero-copy">
-        <p class="kicker rise"><span class="live"></span>Now · Correll Lab · Notre Dame</p>
         <h1 class="rise">Charlie Hsu</h1>
-        <p class="hero-line rise">Right now I'm teaching a robot to <em>map a room</em>, then drive it.</p>
-        <p class="seeking"><b>Status</b> Incoming AI Innovation Summer Scholar at Deloitte, summer 2027.</p>
+        <p class="hero-line rise">Right now I’m teaching a robot to map a room, then drive it.</p>
+        <p class="seeking">I study computer science at Notre Dame and work in the Correll Lab. In summer 2027 I join Deloitte as an AI Innovation Summer Scholar.</p>
         <div class="cta rise">
-          <a class="btn solid" href="#w-xlerobot" data-go="xlerobot">See the XLeRobot<i class="ar" aria-hidden="true" data-a="→"></i></a>
-          <a class="btn" href="https://github.com/Plaqard">GitHub<i class="ar" aria-hidden="true" data-a="↗"></i></a>
-          <a class="btn" href="https://www.linkedin.com/in/charlie-hsu/">LinkedIn<i class="ar" aria-hidden="true" data-a="↗"></i></a>
+          <a class="btn solid" href="#w-xlerobot" data-go="xlerobot">See the XLeRobot</a>
+          <a class="btn" href="https://github.com/Plaqard">GitHub</a>
+          <a class="btn" href="https://www.linkedin.com/in/charlie-hsu/">LinkedIn</a>
         </div>
       </div>
       <dl class="titleblock" aria-hidden="true">
@@ -88,16 +87,16 @@
     </div>
       <div id="hero-3d" class="demos">
       <figure class="sheet" data-task="move" role="group" aria-label="3D model of the XLeRobot's arm picking up a block and moving it across a table and back. Drag to look around.">
-        <figcaption><span class="no">01</span><b>Pick and place</b><span class="part">Arm</span><span class="status" aria-hidden="true"></span></figcaption>
+        <figcaption><b>Pick and place</b><span class="status" aria-hidden="true"></span></figcaption>
       </figure>
       <figure class="sheet" data-task="map" role="group" aria-label="3D model of the XLeRobot driving around a room while its depth camera builds a map of the floor. Drag to look around.">
-        <figcaption><span class="no">02</span><b>Map a room</b><span class="part">Base + depth camera</span><span class="status" aria-hidden="true"></span></figcaption>
+        <figcaption><b>Map a room</b><span class="status" aria-hidden="true"></span></figcaption>
       </figure>
       <figure class="sheet" data-task="fetch" role="group" aria-label="3D model of the XLeRobot picking up a block, driving across the mapped room and setting it on another table. Drag to look around.">
-        <figcaption><span class="no">03</span><b>Fetch across the room</b><span class="part">Arm + base</span><span class="status" aria-hidden="true"></span></figcaption>
+        <figcaption><b>Fetch across the room</b><span class="status" aria-hidden="true"></span></figcaption>
       </figure>
     </div>
-      <p class="sim-note">Simulated from the robot's URDF, all three at once · drag a sheet to rotate it</p>
+      <p class="sim-note">Live, from the robot’s own 3D model. Drag one to turn it.</p>
       </div>
       </div>
     </section>
@@ -106,8 +105,8 @@
       <p class="st-tag" aria-hidden="true"><b>XLeRobot</b><span>2026 – now</span></p>
       <div class="st-in">
       <div class="chapter st-text" data-ch="xlerobot">
-        <p class="num">2026 – now · Correll Lab</p>
         <h3 id="h-xlerobot">Teaching a robot<br>to find its way.</h3>
+        <p class="num">Correll Lab, 2026 to now</p>
         <p>I built the XLeRobot Pro and its software stack, then gave it SLAM and autonomous navigation from a single depth camera. RTAB-Map draws the room; Nav2 plans a path and drives the omniwheel base.</p>
         <ol class="pipeline">
           <li>RealSense</li><li>RTAB-Map</li><li>Nav2</li><li>3 omniwheels</li>
@@ -129,9 +128,9 @@
       <p class="st-tag" aria-hidden="true"><b>Domer Rover</b><span>2026 – now</span></p>
       <div class="st-in">
       <div class="chapter st-text" data-ch="rover">
-        <p class="num">2026 – now · Domer Rover</p>
         <h3 id="h-rover">Eyes for<br>a rover.</h3>
-        <p>The rover has to spot its target, a hammer, by itself. I built the vision pipeline that runs on its own computer, and fine-tuned the detector on images merged from several datasets whose labels didn't agree.</p>
+        <p class="num">Domer Rover, 2026 to now</p>
+        <p>The rover has to spot its target, a hammer, by itself. I built the vision pipeline that runs on its own computer, and fine-tuned the detector on images merged from several datasets whose labels didn’t agree.</p>
         <ol class="pipeline"><li>ZED</li><li>ROS</li><li>YOLOv8</li><li>Jetson</li></ol>
         <div class="stats">
           <div class="stat"><b>8,000+</b><span>training images, under one set of labels</span></div>
@@ -166,10 +165,10 @@
       <path d="M80 122 V108 H94 M214 108 H228 V122 M80 170 V184 H94 M214 184 H228 V170"/>
       <rect class="tag" x="79" y="93" width="58" height="15" rx="1.5"/><text x="85" y="104">hammer</text>
     </g>
-    <g class="hot hudtxt" data-more="rover" data-step="0"><text x="10" y="17">ZED · LEFT</text></g>
+    <g class="hot hudtxt" data-more="rover" data-step="0"><text x="10" y="17">Left camera</text></g>
     <g class="hot hudtxt" data-more="rover" data-step="3"><text x="310" y="17" text-anchor="end">YOLOv8</text></g>
-    <g class="hot hudtxt" data-more="rover" data-step="2"><rect class="plate" x="256" y="200" width="60" height="15" rx="2"/><text x="310" y="211" text-anchor="end">JETSON</text></g>
-    <g class="hot hudtxt" data-more="rover" data-step="0"><rect class="plate" x="6" y="200" width="100" height="15" rx="2"/><text x="10" y="211">DEPTH</text>
+    <g class="hot hudtxt" data-more="rover" data-step="2"><rect class="plate" x="256" y="200" width="60" height="15" rx="2"/><text x="310" y="211" text-anchor="end">Jetson</text></g>
+    <g class="hot hudtxt" data-more="rover" data-step="0"><rect class="plate" x="6" y="200" width="100" height="15" rx="2"/><text x="10" y="211">Depth</text>
       <g class="key"><rect x="46" y="204.5" width="10" height="5" fill="#1b4480"/><rect x="57" y="204.5" width="10" height="5" fill="#5ba3ad"/><rect x="68" y="204.5" width="10" height="5" fill="#b39a80"/><rect x="79" y="204.5" width="10" height="5" fill="#ae9142"/><rect x="90" y="204.5" width="10" height="5" fill="#7d6213"/></g></g>
     <path d="M154 78 h12 M160 72 v12" stroke="#0c2340" stroke-opacity=".45" fill="none"/>
   </svg>
@@ -182,8 +181,8 @@
       <p class="st-tag" aria-hidden="true"><b>Planetarium</b><span>2026 – now</span></p>
       <div class="st-in">
       <div class="chapter st-text" data-ch="theater">
-        <p class="num">2026 – now · Digital Visualization Theater</p>
         <h3 id="h-theater">Python for<br>the planetarium.</h3>
+        <p class="num">Digital Visualization Theater, 2026 to now</p>
         <p>A Python wrapper for the Digistar engine that inspects the live scene and turns its entities, classes and attributes into Python objects. I also run live shows, reshaping them around audience questions.</p>
         <ol class="pipeline"><li>Python</li><li>JavaScript</li><li>Digistar</li></ol>
       </div>
@@ -205,7 +204,7 @@
                 <text x="210" y="104" class="k">.scale</text><text x="252" y="104" class="v">1.0</text>
                 <text x="210" y="122" class="k">.pos</text><text x="252" y="122" class="v">(ra, dec)</text>
               </g>
-              <text x="254" y="160" class="cap" text-anchor="middle">live scene → Python object</text>
+              <text x="254" y="160" class="cap" text-anchor="middle">live scene to Python object</text>
             </svg>
           </div>
         <figcaption>Live Digistar scene entities as Python objects (illustrative)</figcaption>
@@ -216,8 +215,8 @@
       <p class="st-tag" aria-hidden="true"><b>NIST</b><span>2026</span></p>
       <div class="st-in">
       <div class="chapter st-text" data-ch="nist">
-        <p class="num">Summer 2026 · NIST</p>
         <h3 id="h-nist">Agents that<br>read the schema.</h3>
+        <p class="num">NIST, summer 2026</p>
         <p>An MCP server in Python (FastMCP) that lets AI agents answer plain-language questions from NIST databases. Four tools find the records, read the documentation, inspect the schema and run the query, so the agent uses real field names instead of guesses. Large results are capped to save context. The agent sits between the user and <a href="https://github.com/usnistgov/yabadaba">yabadaba</a>, NIST&rsquo;s database abstraction layer, so one interface reaches MongoDB, CDCS and local stores.</p>
         <div class="stat"><b class="accent">4 tools</b><span>from finding a record to querying it</span></div>
       </div>
@@ -228,7 +227,7 @@
     <g class="ask hot" data-more="nist" data-step="0"><path d="M8 8 H208 V32 H30 L20 40 V32 H8Z"/><text x="18" y="23.5">“a plain-language question”</text></g>
     <path class="ln" d="M208 20 H228"/>
     <g class="agent hot" data-more="nist" data-step="1"><rect x="228" y="8" width="84" height="24" rx="12"/><text x="270" y="24">AI agent</text></g>
-    <g class="hot mcp" data-more="nist" data-step="2"><text x="10" y="53">MCP SERVER · 4 TOOLS</text></g>
+    <g class="hot mcp" data-more="nist" data-step="2"><text x="10" y="53">MCP server, 4 tools</text></g>
     <path class="ln" d="M17 68 V176"/>
     <g class="tool t0 hot" data-more="nist" data-step="3"><circle cx="17" cy="68" r="6"/><text x="32" y="69" class="nm">Find</text><text x="32" y="79" class="sb">records</text></g>
     <g class="tool t1 hot" data-more="nist" data-step="3"><circle cx="17" cy="95" r="6"/><text x="32" y="96" class="nm">Docs</text><text x="32" y="106" class="sb">documentation</text></g>
@@ -238,11 +237,11 @@
     <g class="sch hot" data-more="nist" data-step="3">
       <path class="lead" d="M121 122 H162"/>
       <rect x="162" y="58" width="150" height="104" rx="3"/>
-      <text x="174" y="73" class="hd">SCHEMA</text>
+      <text x="174" y="73" class="hd">Schema</text>
       <g class="guess"><text x="174" y="88">a guessed name</text><path d="M172 85 H263 M292 81 l7 7 M299 81 l-7 7"/></g>
       <g class="fld f0"><rect x="174" y="98" width="70" height="7" rx="1.5"/><path d="M290 101.5 l3.5 3.5 6-7"/></g><g class="fld f1"><rect x="174" y="113" width="94" height="7" rx="1.5"/><path d="M290 116.5 l3.5 3.5 6-7"/></g><g class="fld f2"><rect x="174" y="128" width="56" height="7" rx="1.5"/><path d="M290 131.5 l3.5 3.5 6-7"/></g><g class="fld f3"><rect x="174" y="143" width="82" height="7" rx="1.5"/><path d="M290 146.5 l3.5 3.5 6-7"/></g>
     </g>
-    <g class="yb hot" data-more="nist" data-step="5"><rect x="8" y="170" width="304" height="17" rx="2"/><text x="160" y="181.5">yabadaba · one database API</text><g class="db"><path d="M30 198 a9 2.6 0 0 1 18 0 v10 a9 2.6 0 0 1 -18 0z M30 198 a9 2.6 0 0 0 18 0"/><text x="53" y="207">MongoDB</text></g><g class="db"><path d="M138 198 a9 2.6 0 0 1 18 0 v10 a9 2.6 0 0 1 -18 0z M138 198 a9 2.6 0 0 0 18 0"/><text x="161" y="207">CDCS</text></g><g class="db"><path d="M234 198 a9 2.6 0 0 1 18 0 v10 a9 2.6 0 0 1 -18 0z M234 198 a9 2.6 0 0 0 18 0"/><text x="257" y="207">local</text></g></g>
+    <g class="yb hot" data-more="nist" data-step="5"><rect x="8" y="170" width="304" height="17" rx="2"/><text x="160" y="181.5">yabadaba, one database API</text><g class="db"><path d="M30 198 a9 2.6 0 0 1 18 0 v10 a9 2.6 0 0 1 -18 0z M30 198 a9 2.6 0 0 0 18 0"/><text x="53" y="207">MongoDB</text></g><g class="db"><path d="M138 198 a9 2.6 0 0 1 18 0 v10 a9 2.6 0 0 1 -18 0z M138 198 a9 2.6 0 0 0 18 0"/><text x="161" y="207">CDCS</text></g><g class="db"><path d="M234 198 a9 2.6 0 0 1 18 0 v10 a9 2.6 0 0 1 -18 0z M234 198 a9 2.6 0 0 0 18 0"/><text x="257" y="207">local</text></g></g>
   </svg>
 </div>
 <figcaption>The agent reads the schema before it queries (illustrative)</figcaption>
@@ -253,14 +252,14 @@
       <p class="st-tag" aria-hidden="true"><b>HB Lab</b><span>2025 – 26</span></p>
       <div class="st-in">
       <div class="chapter st-text" data-ch="huibin">
-        <p class="num">2025 – 2026 · HB Lab</p>
         <h3 id="h-huibin">How fresh is<br>this food?</h3>
+        <p class="num">HB Lab, 2025 to 2026</p>
         <p>From one photo, my model sorts a food sample into three freshness grades and estimates how long it has been stored. I also built an iPhone app that measures color change with the ordinary camera.</p>
         <div class="stats">
           <div class="stat"><b class="accent">99.5%</b><span>graded correctly, on 7,226 images it never trained on</span></div>
           <div class="stat"><b>1.4&nbsp;h</b><span>average error when guessing storage time</span></div>
         </div>
-        <p class="xlinks"><a class="xlink" href="#pub-microneedles">Paper →</a><a class="xlink" href="#pub-fiberpro">Preprint →</a></p>
+        <p class="xlinks"><a class="xlink" href="#pub-microneedles">Paper</a><a class="xlink" href="#pub-fiberpro">Preprint</a></p>
       </div>
       <figure class="st-vis">
         <button type="button" class="vis-more" data-more="huibin">Explore the network</button>
@@ -292,11 +291,11 @@
       <p class="st-tag" aria-hidden="true"><b>NYCU</b><span>2023 – 24</span></p>
       <div class="st-in">
       <div class="chapter st-text" data-ch="nycu">
-        <p class="num">2023 – 2024 · NYCU, Taiwan</p>
-        <h3 id="h-nycu">Is Gaussian Splatting<br>VR's silver bullet?</h3>
+        <h3 id="h-nycu">Is Gaussian Splatting<br>VR’s silver bullet?</h3>
+        <p class="num">NYCU in Taiwan, 2023 to 2024</p>
         <p>Which way of storing a 3D object feels best in a headset? I built the VR testbed and ran 252 sessions with 12 people. Gaussian Splatting stayed at 72 FPS where complex meshes fell to 1–9, cut storage by up to 99%, and scored best on average for presence and cybersickness.</p>
         <div class="stat"><b class="accent">8×</b><span>the frame rate of complex meshes, or better. First-author paper, IEEE MIPR 2024</span></div>
-        <p class="xlinks"><a class="xlink" href="#pub-mipr">Paper →</a></p>
+        <p class="xlinks"><a class="xlink" href="#pub-mipr">Paper</a></p>
       </div>
       <figure class="st-vis">
         <button type="button" class="vis-more" data-more="nycu">Explore the study</button>
@@ -312,36 +311,34 @@
     <section class="station papers" id="publications" data-place="papers" data-short="3 publications" aria-labelledby="h-papers">
       <p class="st-tag" aria-hidden="true"><b>Papers</b><span>3 publications</span></p>
       <div class="st-in">
-      <p class="num">Publications</p>
-      <h2 class="big" id="h-papers">Papers.</h2>
+      <h2 class="big" id="h-papers">Papers</h2>
       <ol class="pubs">
       <li id="pub-mipr">
-        <span class="venue"><b>First author</b>IEEE MIPR · 2024</span>
+        <span class="venue"><b>First author,</b> IEEE MIPR 2024</span>
         <h4><a href="https://doi.org/10.1109/MIPR62202.2024.00043">Will Neural 3D Object Representations be the Silver Bullet for Improving VR Experience in HMDs?</a></h4>
         <p><b>C. Hsu</b>, Y.-C. Sun, K.-Y. Lee, C.-Y. Huang</p>
-        <span class="links-row"><a class="xlink" href="https://doi.org/10.1109/MIPR62202.2024.00043">IEEE Xplore ↗</a><a class="xlink" href="https://people.cs.nycu.edu.tw/~chuang/pubs/pdf/2024mipr1.pdf">PDF ↗</a><a class="xlink" href="#exp-nycu">← NYCU work</a></span>
+        <span class="links-row"><a class="xlink" href="https://doi.org/10.1109/MIPR62202.2024.00043">IEEE Xplore</a><a class="xlink" href="https://people.cs.nycu.edu.tw/~chuang/pubs/pdf/2024mipr1.pdf">PDF</a><a class="xlink" href="#exp-nycu">NYCU project</a></span>
       </li>
       <li id="pub-microneedles">
-        <span class="venue">Nature Food · under review · 2026</span>
+        <span class="venue">Under review at Nature Food, 2026</span>
         <h4>Edible dual-reservoir microneedles for food preservation and risk-aware freshness assessment</h4>
-        <p>L. Li, Q. Cao, <b>C. Hsu</b>, et al. · U.S. Provisional Patent 64/187,236</p>
-        <span class="links-row"><span class="nolink">Not yet public</span><a class="xlink" href="#exp-huibin">← HB Lab work</a></span>
+        <p>L. Li, Q. Cao, <b>C. Hsu</b>, et al. U.S. Provisional Patent 64/187,236</p>
+        <span class="links-row"><span class="nolink">Not yet public</span><a class="xlink" href="#exp-huibin">HB Lab project</a></span>
       </li>
       <li id="pub-fiberpro">
-        <span class="venue">bioRxiv · 2026</span>
+        <span class="venue">bioRxiv, 2026</span>
         <h4><a href="https://doi.org/10.64898/2026.09.18.752775">FiberPro 1.0: Multiagent AI-Guided Design for High-Throughput Production and Conformal Deposition of Functional Protein Micro/Nanofibers</a></h4>
         <p>L. Li, C. Moses, Y. Noh, <b>C. Hsu</b>, et al.</p>
-        <span class="links-row"><a class="xlink" href="https://doi.org/10.64898/2026.09.18.752775">Preprint ↗</a><a class="xlink" href="#exp-huibin">← HB Lab work</a></span>
+        <span class="links-row"><a class="xlink" href="https://doi.org/10.64898/2026.09.18.752775">Preprint</a><a class="xlink" href="#exp-huibin">HB Lab project</a></span>
       </li>
     </ol>
       <div class="edu">
-      <p class="num">Education</p>
       <h4>University of Notre Dame</h4>
-      <p>B.S. Computer Science · expected December 2028</p>
+      <p>B.S. in Computer Science, expected December 2028</p>
       <dl class="skills">
-        <div><dt>Languages</dt><dd><span>Python</span><span>C</span><span>C++</span><span>C#</span><span>JavaScript</span><span>Swift</span><span>R</span></dd></div>
-        <div><dt>ML</dt><dd><span>PyTorch</span><span>TensorFlow Lite</span><span>OpenCV</span><span>YOLOv8</span></dd></div>
-        <div><dt>Robotics</dt><dd><span>ROS 2</span><span>Nav2</span><span>SLAM</span><span>LeRobot</span><span>Jetson</span></dd></div>
+        <div><dt>Languages</dt><dd>Python, C, C++, C#, JavaScript, Swift, R</dd></div>
+        <div><dt>Machine learning</dt><dd>PyTorch, TensorFlow Lite, OpenCV, YOLOv8</dd></div>
+        <div><dt>Robotics</dt><dd>ROS 2, Nav2, SLAM, LeRobot, Jetson</dd></div>
       </dl>
     </div>
       </div>
@@ -351,8 +348,8 @@
       <p class="st-tag" aria-hidden="true"><b>Rust</b><span>for fun</span></p>
       <div class="st-in">
       <div class="chapter st-text" data-ch="rust">
-        <p class="num">December 2026 · For fun</p>
         <h3 id="h-rust">Small programs<br>in Rust.</h3>
+        <p class="num">For fun, December 2026</p>
         <p>Three small projects, built with Claude Code and no outside libraries. Each is a command-line tool, and each is running here in your browser. Pick one.</p>
         <div class="rs-list" role="group" aria-label="Rust projects">
           <button type="button" class="rs-pick" data-demo="gridrace" aria-pressed="true"><b>gridrace</b><span>Path planners race across one map</span></button>
@@ -363,7 +360,7 @@
       <figure class="st-vis rs">
         <div class="rs-screen"><canvas id="rs-cv" width="960" height="640" role="img" aria-label="Rust demo"></canvas><div class="rs-over" aria-hidden="true"></div></div>
         <div class="rs-tools" role="group" aria-label="Material" hidden></div>
-        <div class="map-bar"><p id="rs-say">Loading…</p><div class="rs-acts"></div><a id="rs-src" href="https://github.com/Plaqard/gridrace">Code ↗</a></div>
+        <div class="map-bar"><p id="rs-say">Loading…</p><div class="rs-acts"></div><a id="rs-src" href="https://github.com/Plaqard/gridrace">Code</a></div>
         <figcaption id="rs-cap"></figcaption>
       </figure>
       </div>
@@ -372,15 +369,15 @@
     <section class="station contact" id="contact" data-place="contact" data-short="say hi" aria-labelledby="h-contact">
       <p class="st-tag" aria-hidden="true"><b>Contact</b><span>say hi</span></p>
       <div class="st-in">
-      <h2 class="mega" id="h-contact">Let's build<br>something that <span class="accent">moves.</span></h2>
+      <h2 class="mega" id="h-contact">Let’s build<br>something that moves.</h2>
       <div class="cta">
-      <a class="btn solid" href="mailto:chsu2@nd.edu">Email<i class="ar" aria-hidden="true" data-a="→"></i></a>
+      <a class="btn solid" href="mailto:chsu2@nd.edu">Email</a>
       <button type="button" class="btn copy" data-copy="chsu2@nd.edu"><span class="cp"><span>Copy address</span><span aria-hidden="true">Copied ✓</span></span></button>
-      <a class="btn" href="https://github.com/Plaqard">GitHub<i class="ar" aria-hidden="true" data-a="↗"></i></a>
-      <a class="btn" href="https://www.linkedin.com/in/charlie-hsu/">LinkedIn<i class="ar" aria-hidden="true" data-a="↗"></i></a>
-      <a class="btn" href="assets/Charlie_Hsu_Resume.pdf">Resume<i class="ar" aria-hidden="true" data-a="↓"></i></a>
+      <a class="btn" href="https://github.com/Plaqard">GitHub</a>
+      <a class="btn" href="https://www.linkedin.com/in/charlie-hsu/">LinkedIn</a>
+      <a class="btn" href="assets/Charlie_Hsu_Resume.pdf">Resume</a>
     </div>
-      <p class="foot"><span>© 2026 Charlie Hsu · Updated December 2026</span> 
+      <p class="foot"><span>© 2026 Charlie Hsu. Updated December 2026.</span> 
   <span>Built by hand. Map by RTAB-Map.</span> </p>
       </div>
     </section>
@@ -404,15 +401,15 @@
   </ol>
 </nav>
 
-<script src="main.js?v=47" defer></script>
-<script src="slam.js?v=2" defer></script>
-<script src="rust.js?v=3" defer></script>
-<script src="palette.js?v=7" defer></script>
-<script src="details.js?v=6" defer></script>
-<script src="map.js?v=53" defer></script>
+<script src="main.js?v=48" defer></script>
+<script src="slam.js?v=3" defer></script>
+<script src="rust.js?v=4" defer></script>
+<script src="palette.js?v=8" defer></script>
+<script src="details.js?v=7" defer></script>
+<script src="map.js?v=54" defer></script>
 <script type="module">
   // Home's demos bring the robot's model (400 KB): load them now if Home is what's opening, else once the map is up
-  const demos = () => import('./hero3d.js?v=47');
+  const demos = () => import('./hero3d.js?v=48');
   if (document.documentElement.classList.contains('m3-boot')) { addEventListener('map:up', demos, { once: true }); setTimeout(demos, 9000); } else demos();
 </script>
 </body>

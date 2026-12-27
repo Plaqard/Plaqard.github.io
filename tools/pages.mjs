@@ -22,7 +22,7 @@ const PAGES = {   // key: folder, room colour, card heading, camera [yaw, tilt, 
 };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const abs = (h) => (h.startsWith('#') ? '/' + h : h);
-const FONTS = 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap';
+const FONTS = 'https://fonts.googleapis.com/css2?family=National+Park:wght@400..800&family=Source+Serif+4:opsz,wght@8..60,400..600&display=swap';
 
 for (const [k, [dir, color, head]] of Object.entries(PAGES)) {
   const p = P[k], url = `${SITE}/work/${dir}/`, li = (x) => `<li>${esc(x)}</li>`;
@@ -33,7 +33,7 @@ for (const [k, [dir, color, head]] of Object.entries(PAGES)) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(head)} · Charlie Hsu</title>
+<title>${esc(head)}, Charlie Hsu</title>
 <meta name="description" content="${esc(p.lede)}">
 <meta name="theme-color" content="#0c2340">
 <link rel="canonical" href="${url}">
@@ -50,14 +50,14 @@ for (const [k, [dir, color, head]] of Object.entries(PAGES)) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="${FONTS}" rel="stylesheet">
-<link rel="stylesheet" href="/work/work.css?v=8">
+<link rel="stylesheet" href="/work/work.css?v=9">
 </head>
 <body style="--c:${color}">
 <header><a class="me" href="/?view=map"><i></i>Charlie Hsu</a><nav><a href="/assets/Charlie_Hsu_Resume.pdf">Resume</a><a href="mailto:chsu2@nd.edu">Email</a></nav></header>
 <main>
-  <a class="back" href="/?view=map">← Back to map</a>
-  <p class="meta">${esc(p.when)} · ${esc(p.org)}${p.role && p.role !== 'Developer' ? ' · ' + esc(p.role) : ''}</p>
+  <a class="back" href="/?view=map">Back to map</a>
   <h1>${esc(head)}</h1>
+  <p class="meta">${p.role && p.role !== 'Developer' ? esc(p.role) + ', ' : ''}${esc(p.org)}, ${esc(p.when)}</p>
   <p class="lede">${esc(p.lede)}</p>
   <img src="/assets/card-${dir}-art.jpg" width="1200" height="500" alt="">
   <p class="go"><a class="btn" href="/#${p.at}">See it on the map</a></p>
@@ -66,7 +66,7 @@ ${p.nums.length ? `  <dl class="nums">${p.nums.map((n) => `<div><dt>${esc(n.b)}<
   <h2>What I did</h2>
   <ul>${p.did.map(li).join('')}</ul>
   <h2>Tools</h2>
-  <p class="tools">${p.tools.map((t) => `<span>${esc(t)}</span>`).join('')}</p>
+  <p class="tools">${p.tools.map(esc).join(', ')}</p>
 ${p.links.length ? `  <ul class="links">${p.links.map((l) => `<li><a href="${esc(abs(l.href))}">${esc(l.t)}</a></li>`).join('')}</ul>\n` : ''}</main>
 <footer><h2>More work</h2><ul>${Object.entries(PAGES).filter(([j]) => j !== k).map(([, [d, c, h]]) => `<li style="--c:${c}"><a href="/work/${d}/">${esc(h)}</a></li>`).join('')}</ul></footer>
 </body>
@@ -98,19 +98,19 @@ if (process.argv.includes('--cards')) {
     await run(`(() => { const o = document.createElement('div'); o.id = 'card'; document.body.append(o);
       const s = document.createElement('style'); s.textContent = \`#card{position:fixed;inset:0;z-index:9999;background:linear-gradient(180deg,#dbe6f6 0,#e9f0fa 22%,#fffefa 46%,#fdf3d6 74%,#f6e3b0 100%);overflow:hidden;color:#0c2340}
       #card canvas{position:absolute;left:0;top:0;filter:invert(1) hue-rotate(180deg)}#card .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.75) 18%,rgba(255,255,255,.5) 42%,transparent 66%)}
-      #card h1{position:absolute;left:64px;top:150px;margin:0;width:600px;font:700 82px/1 "Space Grotesk";letter-spacing:-.035em;text-wrap:balance}#card h1.big{font-size:118px;top:176px}
-      #card p{position:absolute;left:66px;margin:0;font:500 25px/1.45 "JetBrains Mono";color:#1f3552;width:560px}
+      #card h1{position:absolute;left:64px;top:150px;margin:0;width:600px;font:700 82px/1 "National Park";letter-spacing:-.035em;text-wrap:balance}#card h1.big{font-size:118px;top:176px}
+      #card p{position:absolute;left:66px;margin:0;font:500 25px/1.45 "National Park";color:#1f3552;width:560px}
       #card .top{top:64px;color:var(--c);font-size:23px}#card .low{top:535px}#card .low.two{top:500px}
       #card .edge{position:absolute;left:0;top:0;bottom:0;width:12px;background:var(--c)}\`; document.head.append(s);
       window.__art = (w, h, k, v, side) => __m.still(w, h, (P) => ({ x: P[k].at.x - side * Math.cos(v[0]), y: 1.15, z: P[k].at.z + side * Math.sin(v[0]), yaw: v[0], el: v[1], d: v[2], calm: 1 })); })()`);
     const lay = (c, html, art) => run(`(() => { const o = document.getElementById('card'); o.style.setProperty('--c', ${JSON.stringify(c)}); o.innerHTML = ${JSON.stringify(html)}; o.prepend(${art}); return document.fonts.ready.then(() => 1); })()`);
     for (const [k, [d, c, head, v]] of Object.entries(PAGES)) {
       await size(1200, 630);
-      await lay(c, `<div class="shade"></div><div class="edge"></div><p class="top">${esc(P[k].org.split(' · ')[0])}</p><h1>${esc(head)}</h1><p class="low">Charlie Hsu</p>`, `__art(1200, 630, '${k}', ${JSON.stringify(v)}, 2.5)`); await shot(`card-${d}.jpg`, 'jpeg', 1200, 630);
+      await lay(c, `<div class="shade"></div><div class="edge"></div><p class="top">${esc(P[k].org.split(',')[0])}</p><h1>${esc(head)}</h1><p class="low">Charlie Hsu</p>`, `__art(1200, 630, '${k}', ${JSON.stringify(v)}, 2.5)`); await shot(`card-${d}.jpg`, 'jpeg', 1200, 630);
       await lay(c, '', `__art(1200, 500, '${k}', ${JSON.stringify([v[0], v[1], v[2] * 0.95])}, 0)`); await shot(`card-${d}-art.jpg`, 'jpeg', 1200, 500);
     }
     await size(1200, 630);
-    await lay('#7d6213', '<div class="shade"></div><div class="edge"></div><p class="top">Robotics + machine learning</p><h1 class="big">Charlie Hsu</h1><p class="low two">Computer science, Notre Dame<br>Incoming at Deloitte, summer 2027</p>', "__m.still(1200, 630, { x: -4.6, y: 1.6, z: 0, yaw: 0.32, el: 0.42, d: 19, calm: 1 })"); await shot('og.jpg', 'jpeg', 1200, 630);
+    await lay('#7d6213', '<div class="shade"></div><div class="edge"></div><p class="top">Robotics and machine learning</p><h1 class="big">Charlie Hsu</h1><p class="low two">Computer science, Notre Dame<br>Incoming at Deloitte, summer 2027</p>', "__m.still(1200, 630, { x: -4.6, y: 1.6, z: 0, yaw: 0.32, el: 0.42, d: 19, calm: 1 })"); await shot('og.jpg', 'jpeg', 1200, 630);
     const icon = readFileSync(join(ROOT, 'favicon.svg'), 'utf8').replace('<svg ', '<svg width="180" height="180" style="position:absolute;left:0;top:0" ').replace(/rx="\d+"( fill="#0c2340")/, 'rx="0"$1');
     await lay('#7d6213', icon, "document.createElement('span')"); await shot('apple-touch-icon.png', 'png', 180, 180);
     ws.close();

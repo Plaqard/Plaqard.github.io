@@ -15,20 +15,20 @@
 
   const DEMOS = {
     gridrace: {
-      cap: 'Four planners, one map. Cyan is what each one searched; orange is the path it found.',
+      cap: 'Four planners, one map. Blue is what each one searched; orange is the path it found.',
       hint: TAP + ' to move the goal', acts: [['New map', 0]], labels: ['Dijkstra', 'A*', 'Greedy', 'Theta*'],
-      say: (s) => { over.querySelectorAll('b').forEach((b, i) => { const l = s(4 + i); b.textContent = n0(s(i)) + ' searched' + (l > 0 ? ' · path ' + l.toFixed(1) : ''); }); return TAP + ' to move the goal'; },
+      say: (s) => { over.querySelectorAll('b').forEach((b, i) => { const l = s(4 + i); b.textContent = n0(s(i)) + ' searched' + (l > 0 ? ', path ' + l.toFixed(1) : ''); }); return TAP + ' to move the goal'; },
     },
     lostbot: {
       cap: 'Each cyan dot is one guess at where the robot is. Its laser scans rule out the wrong ones.',
       hint: TAP + ' to move the robot without telling it', acts: [['Kidnap', 0], ['Start lost', 1]],
-      say: (s) => (s(2) > 0.5 ? `Found itself: ${s(0).toFixed(2)} m off` : 'Lost. Looking around…') + ` · ${n0(s(1))} guesses`,
+      say: (s) => (s(2) > 0.5 ? `Found itself: ${s(0).toFixed(2)} m off` : 'Lost. Looking around…') + `, ${n0(s(1))} guesses`,
     },
     sandtable: {
       cap: 'Every pixel is a grain with its own rules. Pick a material and draw.',
       hint: 'Drag to draw', acts: [['Reset', 0], ['Clear', 1]],
       tools: [['Sand', 10], ['Water', 11], ['Oil', 12], ['Fire', 13], ['Lava', 14], ['Plant', 15], ['Wood', 18], ['Stone', 16], ['Erase', 17]],
-      say: (s) => `${n0(s(0))} grains · ${n0(s(1))} of ${n0(s(2))} tiles awake`,
+      say: (s) => `${n0(s(0))} grains, ${n0(s(1))} of ${n0(s(2))} tiles awake`,
     },
   };
 

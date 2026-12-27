@@ -459,7 +459,7 @@
      flat map in this file is used instead. */
   let m3 = null, m3load = null;
   function load3d() {
-    return (m3load ||= import('./map3d.js?v=18').then((m) => {
+    return (m3load ||= import('./map3d.js?v=19').then((m) => {
       m3 = m.create({
         rooms: STEPS.map((pl) => {
           const st = byPlace[pl], face = st.querySelector('.st-face span'), b = st.querySelector('.st-key b'), sp = st.querySelector('.st-key span');
@@ -793,7 +793,7 @@
   const tList = viewBtn('tour-list', ICON.list + '<span>List</span>', 'Switch to a plain list view', () => setView('list'));
   tour.append(strip, tMap, tList);   // no previous / next or progress: the rooms aren't a sequence
   document.body.append(tour);
-  const tBack = mk('to-map', '<i aria-hidden="true">←</i>Back to map');   // the way out, at the top of every room
+  const tBack = mk('to-map', 'Back to map');   // the way out, at the top of every room
   tBack.addEventListener('click', () => go('all'));
   document.body.append(tBack);
   const glideBar = glider(strip);

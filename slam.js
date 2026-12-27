@@ -160,7 +160,7 @@
   function ruler(u) {   // two metres, to scale
     const w = (2 / RES) * S, x = 10 * u, y = cv.height - 10 * u;
     ctx.strokeStyle = 'rgba(203,226,255,.75)'; ctx.lineWidth = 1.2 * u; ctx.beginPath(); ctx.moveTo(x, y - 5 * u); ctx.lineTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y - 5 * u); ctx.stroke();
-    ctx.fillStyle = 'rgba(203,226,255,.85)'; ctx.font = `500 ${10 * u}px "JetBrains Mono", monospace`; ctx.textAlign = 'left'; ctx.fillText('2 m', x + 5 * u, y - 5 * u);
+    ctx.fillStyle = 'rgba(203,226,255,.85)'; ctx.font = `500 ${12 * u}px "National Park", sans-serif`; ctx.textAlign = 'left'; ctx.fillText('2 m', x + 5 * u, y - 5 * u);
   }
 
   /* ---------- time ---------- */

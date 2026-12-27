@@ -6,7 +6,7 @@
 import {
   THREE, reduce, ACCENT, draft, demo, gridMat, Z, clamp, ease, POSES, REST, VARS, PATHS, BASE, qOf, along,
   mx0, mx1, my0, my1, ROOM, makeRobot, makeTable, buildRoom, makeBlock, makeMap, scan as scanMap, makeCone,
-} from './sim.js?v=5';
+} from './sim.js?v=6';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const el = document.getElementById('hero-3d');
@@ -197,7 +197,7 @@ function createDemo(sheet, task, delay) {
   function say() {
     const k = seq[cur];
     let s;
-    if (task.map === 'build') s = `${k.end ? 'Map done' : 'Mapping'} · ${Math.round((100 * map.free) / map.total)}% of the floor seen`;
+    if (task.map === 'build') s = `${k.end ? 'Map done' : 'Mapping'}, ${Math.round((100 * map.free) / map.total)}% of the floor seen`;
     else if (k.end) s = 'Folding the arm';
     else if (k.drive) s = held ? 'Carrying it to the far table' : seq.slice(cur).some((x) => x.grab) ? 'Driving to the block' : 'Driving back';
     else if (k.grab) s = 'Grasping';

@@ -84,7 +84,7 @@ function robotOn(g, { makeRobot, makeCone, qOf }) {
 const MODELS = {
   now(g) {   // the robot itself, looking round with its depth camera. Its file is the biggest on the site, so the map opens without it and it fades in
     let tick = null;
-    import('./sim.js?v=5').then((sim) => { tick = robotOn(g, sim); robotIn?.(); }).catch(() => {});
+    import('./sim.js?v=6').then((sim) => { tick = robotOn(g, sim); robotIn?.(); }).catch(() => {});
     return (t) => tick?.(t);
   },
   xlerobot(g, c) {   // the first real room map, its walls stood up
@@ -233,7 +233,7 @@ export function create({ rooms, onPick, onHover }) {   // rooms: [{ place, name,
   root.append(renderer.domElement);
   const tags = document.createElement('div'); tags.className = 'm3-tags'; root.append(tags);
   const help = document.createElement('p'); help.className = 'm3-help'; help.setAttribute('aria-hidden', 'true');
-  help.textContent = matchMedia('(pointer:coarse)').matches ? 'Tap a room to go in · drag to look around' : 'Click a room to go in · drag to look around · scroll to zoom'; root.append(help);
+  help.textContent = matchMedia('(pointer:coarse)').matches ? 'Tap a room to go in. Drag to look around.' : 'Click a room to go in. Drag to look around, scroll to zoom.'; root.append(help);
   document.body.append(root);
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.1, 160);
 

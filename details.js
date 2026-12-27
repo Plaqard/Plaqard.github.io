@@ -6,7 +6,7 @@
 (() => {
   const P = {
     xlerobot: {
-      title: 'XLeRobot Pro', when: 'Oct 2026 – now', org: 'Correll Lab · Notre Dame', role: 'Undergraduate Researcher', at: 'w-xlerobot',
+      title: 'XLeRobot Pro', when: 'Oct 2026 to now', org: 'Correll Lab, Notre Dame', role: 'Undergraduate Researcher', at: 'w-xlerobot',
       lede: 'I built the lab’s XLeRobot Pro and its software, then gave it SLAM and autonomous navigation from a single depth camera, so researchers can deploy vision-language-action (VLA) policies on a robot that knows where it is.',
       flowTitle: 'From camera to wheels',
       steps: [
@@ -27,7 +27,7 @@
       links: [{ t: 'Watch the simulated robot at Home, the middle of the map', href: '#now' }],
     },
     rover: {
-      title: 'Domer Rover', when: 'Sep 2026 – now', org: 'Domer Rover', role: 'Developer', at: 'w-rover',
+      title: 'Domer Rover', when: 'Sep 2026 to now', org: 'Domer Rover', role: 'Developer', at: 'w-rover',
       lede: 'Eyes for an autonomous rover: a low-latency vision pipeline that runs on the rover itself and finds its target, a hammer.',
       flowTitle: 'From camera to detection',
       steps: [
@@ -48,7 +48,7 @@
       links: [],
     },
     theater: {
-      title: 'Planetarium software', when: 'Sep 2026 – now', org: 'Digital Visualization Theater', role: 'Developer', at: 'w-theater',
+      title: 'Planetarium software', when: 'Sep 2026 to now', org: 'Digital Visualization Theater', role: 'Developer', at: 'w-theater',
       lede: 'A Python wrapper for Digistar, the engine behind the planetarium dome, plus running the live shows themselves.',
       flowTitle: 'From the dome to Python',
       steps: [
@@ -66,7 +66,7 @@
       links: [],
     },
     nist: {
-      title: 'Agents that read the schema', when: 'May – Aug 2026', org: 'NIST · Gaithersburg, Maryland', role: 'Software Developer Intern', at: 'w-nist',
+      title: 'Agents that read the schema', when: 'May to Aug 2026', org: 'NIST, Gaithersburg, Maryland', role: 'Software Developer Intern', at: 'w-nist',
       lede: 'A Model Context Protocol (MCP) server that lets AI agents answer plain-language questions from NIST databases, by reading each database’s schema before querying it.',
       flowTitle: 'One question, start to finish',
       steps: [
@@ -88,7 +88,7 @@
       links: [{ t: 'yabadaba on GitHub', href: 'https://github.com/usnistgov/yabadaba' }],
     },
     huibin: {
-      title: 'How fresh is this food?', when: 'Sep 2025 – Oct 2026', org: 'HB Lab · Notre Dame', role: 'Undergraduate Researcher', at: 'exp-huibin',
+      title: 'How fresh is this food?', when: 'Sep 2025 to Oct 2026', org: 'HB Lab, Notre Dame', role: 'Undergraduate Researcher', at: 'exp-huibin',
       lede: 'One network looks at a photo of a food sample and says both how fresh it is and how long it has been stored.',
       flowTitle: 'From photo to two answers',
       steps: [
@@ -112,7 +112,7 @@
       links: [{ t: 'Paper: edible microneedles (under review)', href: '#pub-microneedles' }, { t: 'Preprint: FiberPro 1.0', href: '#pub-fiberpro' }],
     },
     nycu: {
-      title: 'Is Gaussian Splatting VR’s silver bullet?', when: 'Dec 2023 – Aug 2024', org: 'NYCU · Hsinchu, Taiwan', role: 'Research Assistant', at: 'exp-nycu',
+      title: 'Is Gaussian Splatting VR’s silver bullet?', when: 'Dec 2023 to Aug 2024', org: 'NYCU, Hsinchu, Taiwan', role: 'Research Assistant', at: 'exp-nycu',
       lede: 'Which way of storing a 3D object makes VR feel best on a headset? I built the testbed and ran the user study to find out.',
       flowTitle: 'How the study worked',
       steps: [
@@ -191,7 +191,7 @@
   function render(key, st = 0, focusNums = false) {
     cur = key;
     const p = P[key], i = ORDER.indexOf(key);
-    $('.dt-when').textContent = `${p.when} · ${p.org}`;
+    $('.dt-when').textContent = `${p.org}, ${p.when}`;
     $('#dt-title').textContent = p.title;
     $('.dt-role').textContent = p.role;
     $('.dt-lede').textContent = p.lede;
@@ -200,7 +200,7 @@
     p.steps.forEach((s, j) => {
       const b = document.createElement('button');
       b.type = 'button'; b.role = 'tab'; b.id = 'dt-tab-' + j;
-      b.innerHTML = `<i>${String(j + 1).padStart(2, '0')}</i>${s.chip}`;
+      b.innerHTML = `<i>${j + 1}</i>${s.chip}`;
       b.addEventListener('click', () => setStep(j));
       flow.append(b);
     });
@@ -208,14 +208,14 @@
     $('.dt-numsec').hidden = !p.nums.length;
     $('.dt-nums').innerHTML = p.nums.map((n) => `<div><b>${n.b}</b><span>${n.s}</span><p>${n.m}</p></div>`).join('');
     $('.dt-did').innerHTML = p.did.map((d) => `<li>${d}</li>`).join('');
-    $('.dt-tags').innerHTML = p.tools.map((t) => `<span>${t}</span>`).join('');
+    $('.dt-tags').innerHTML = p.tools.join(', ');
     const links = [{ t: 'Show it on the map', href: '#' + p.at }, { t: 'Open as a page to share', href: '/work/' + PAGE[key] + '/' }, ...p.links];
-    $('.dt-links').innerHTML = links.map((l) => `<a class="xlink" href="${l.href}"${l.href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${l.t}${l.href.startsWith('http') ? ' ↗' : ' →'}</a>`).join('');
+    $('.dt-links').innerHTML = links.map((l) => `<a class="xlink" href="${l.href}"${l.href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${l.t}</a>`).join('');
     const prev = ORDER[(i + ORDER.length - 1) % ORDER.length], next = ORDER[(i + 1) % ORDER.length];
     const [bp, bn] = dlg.querySelectorAll('.dt-nav');
-    bp.textContent = `← ${NAME[prev]}`; bp.dataset.key = prev;
-    bn.textContent = `${NAME[next]} →`; bn.dataset.key = next;
-    $('.dt-count').textContent = `${String(i + 1).padStart(2, '0')} / ${String(ORDER.length).padStart(2, '0')}`;
+    bp.textContent = NAME[prev]; bp.dataset.key = prev;
+    bn.textContent = NAME[next]; bn.dataset.key = next;
+    $('.dt-count').textContent = `${i + 1} of ${ORDER.length}`;
     body.scrollTop = 0;
     if (focusNums && p.nums.length) requestAnimationFrame(() => $('.dt-numsec').scrollIntoView({ block: 'start' }));
     history.replaceState(history.state, '', '#more-' + key);
@@ -285,7 +285,7 @@
     });
     const more = document.createElement('button');
     more.type = 'button'; more.className = 'more'; more.dataset.more = key;
-    more.innerHTML = 'How it works<i class="ar" aria-hidden="true" data-a="→"></i>';
+    more.innerHTML = 'How it works';
     const anchor = ch.querySelector('.pipeline, .stats, .stat, .xlinks') || ch.lastElementChild;
     anchor.before(more);
   });
